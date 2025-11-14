@@ -1,0 +1,60 @@
+
+import { Link } from 'react-router-dom';
+import { X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+export default function MobileNav({ isOpen, onClose, navLinks, user }) {
+
+  const isLinkVisible = (link) => {
+    if (link.public) return true;
+    if (link.requiresAuth && user) return true;
+    if (link.requiresQAAccess && user && (user.role === 'admin' || user.show_qa_runbook)) return true;
+    if (link.requiresAdmin && user && user.role === 'admin') return true;
+    return false;
+  };
+
+  return (
+    <>
+      {/* Overlay */}
+      <div 
+        className={`fixed inset-0 bg-black/50 z-40 transition-opacity duration-300 ${isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        onClick={onClose}
+      />
+      
+      {/* Drawer */}
+      <div 
+        className={`fixed top-0 right-0 h-full w-full max-w-sm bg-[#e0e0e0] z-50 transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}
+      >
+        <div className="neumorphic-card h-full p-6 flex flex-col">
+          <div className="flex justify-between items-center mb-8">
+            <h2 className="text-2xl font-bold text-gray-800">Menu</h2>
+            <Button 
+              onClick={onClose} 
+              className="neumorphic-button-coral rounded-xl p-2"
+              aria-label="Close navigation menu"
+            >
+              <X className="w-6 h-6" />
+            </Button>
+          </div>
+          
+          <nav className="flex-grow overflow-y-auto">
+            <ul className="space-y-2">
+              {navLinks.filter(isLinkVisible).map(link => (
+                <li key={link.href}>
+                  <Link 
+                    to={link.href} 
+                    onClick={onClose}
+                    className="flex items-center gap-4 p-4 rounded-xl text-gray-700 font-medium hover:bg-gray-200/50 hover:shadow-inner transition-all duration-200"
+                  >
+                    <link.icon className="w-5 h-5" />
+                    <span>{link.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      </div>
+    </>
+  );
+}

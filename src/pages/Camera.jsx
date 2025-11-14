@@ -1,0 +1,542 @@
+
+import { useState, useRef, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Camera, Loader2, MapPin, Clock, Sparkles, ArrowLeft, AlertCircle, Ghost } from 'lucide-react';
+import { UploadFile, InvokeLLM } from '@/integrations/Core';
+import { InfoSpot } from '@/entities/InfoSpot';
+import { User } from '@/entities/User';
+import { AuditEvent } from '@/entities/AuditEvent';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import ProPackOffer from '../components/camera/ProPackOffer';
+
+// Define a list of known landmarks with their coordinates and a radius
+// The AI will prioritize identifying these if the user is nearby
+const knownLandmarks = [
+  {
+    name: "Georgia State Capitol",
+    latitude: 33.748995,
+    longitude: -84.387982,
+    radius_meters: 500, // Within 500 meters
+    keywords: ["government", "gold dome", "capitol", "historic building", "Atlanta"]
+  },
+  {
+    name: "World of Coca-Cola",
+    latitude: 33.762909,
+    longitude: -84.391583,
+    radius_meters: 300,
+    keywords: ["museum", "coke", "soda", "attraction", "downtown Atlanta"]
+  },
+  {
+    name: "Georgia Aquarium",
+    latitude: 33.763162,
+    longitude: -84.393439,
+    radius_meters: 300,
+    keywords: ["aquarium", "fish", "ocean", "attraction", "downtown Atlanta"]
+  },
+  {
+    name: "Centennial Olympic Park",
+    latitude: 33.760775,
+    longitude: -84.391782,
+    radius_meters: 500,
+    keywords: ["park", "olympics", "fountain", "public space", "downtown Atlanta"]
+  },
+  {
+    name: "High Museum of Art",
+    latitude: 33.790367,
+    longitude: -84.385732,
+    radius_meters: 400,
+    keywords: ["museum", "art", "architecture", "Midtown Atlanta"]
+  },
+  {
+    name: "Ponce City Market",
+    latitude: 33.774900,
+    longitude: -84.365800,
+    radius_meters: 400,
+    keywords: ["market", "food hall", "shopping", "historic building", "BeltLine"]
+  },
+  {
+    name: "Piedmont Park",
+    latitude: 33.787600,
+    longitude: -84.375000,
+    radius_meters: 700,
+    keywords: ["park", "green space", "Midtown", "events", "lake"]
+  },
+  {
+    name: "Fox Theatre",
+    latitude: 33.769400,
+    longitude: -84.385700,
+    radius_meters: 200,
+    keywords: ["theatre", "historic", "performance", "Moorish", "Midtown"]
+  },
+  {
+    name: "Mercedes-Benz Stadium",
+    latitude: 33.755400,
+    longitude: -84.400900,
+    radius_meters: 600,
+    keywords: ["stadium", "sports", "falcons", "united FC", "events"]
+  },
+  {
+    name: "King Center",
+    latitude: 33.754700,
+    longitude: -84.373200,
+    radius_meters: 300,
+    keywords: ["MLK", "civil rights", "history", "Ebenezer Baptist Church", "birth home"]
+  },
+];
+
+
+export default function CameraPage() {
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [selectedPreset, setSelectedPreset] = useState('Historical');
+  const [infospots, setInfospots] = useState([]);
+  const [selectedInfospot, setSelectedInfospot] = useState(null);
+  const [error, setError] = useState('');
+  const fileInputRef = useRef(null);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [hasProPack, setHasProPack] = useState(false);
+  const [hasHauntedLens, setHasHauntedLens] = useState(false); // New state for Haunted Lens
+  const [proMode, setProMode] = useState(null); // 'split-view' | 'ghost'
+  const [hauntedMode, setHauntedMode] = useState(false); // New state for Haunted Mode
+
+
+  const presets = ['Historical', 'Sports', 'Unusual/Funny', 'Restaurants & Bars', 'Events/Conventions'];
+
+  // Haversine formula to calculate distance between two lat/lon points in meters
+  const getDistance = (lat1, lon1, lat2, lon2) => {
+    const R = 6371e3; // metres
+    const φ1 = lat1 * Math.PI / 180; // φ, λ in radians
+    const φ2 = lat2 * Math.PI / 180;
+    const Δφ = (lat2 - lat1) * Math.PI / 180;
+    const Δλ = (lon2 - lon1) * Math.PI / 180;
+
+    const a = Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+              Math.cos(φ1) * Math.cos(φ2) *
+              Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+    const d = R * c; // in metres
+    return d;
+  };
+
+  const handleImageCapture = async (file) => {
+    if (!file) return;
+    
+    setIsProcessing(true);
+    setError('');
+    
+    // Step 1: Get user's current location
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        await analyzeImage(file, { latitude, longitude });
+      },
+      async (error) => {
+        console.warn(`Geolocation error: ${error.message}`);
+        // Proceed without location, but the prompt will be less effective
+        await analyzeImage(file);
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+    );
+  };
+
+  const analyzeImage = async (file, location) => {
+    try {
+      // Upload the image first
+      const { file_url } = await UploadFile({ file });
+      
+      // AGGRESSIVE HYPER-CONTEXTUAL PROMPT ENGINEERING
+      let landmarkContext = "";
+      let instructionPriority = "Your primary task is to use your general visual analysis and internet search capabilities to identify the landmark in the image.";
+      
+      if (location && knownLandmarks.length > 0) {
+        const nearbyLandmarks = knownLandmarks.filter(landmark => {
+          const distance = getDistance(location.latitude, location.longitude, landmark.latitude, landmark.longitude);
+          return distance < landmark.radius_meters;
+        });
+
+        if (nearbyLandmarks.length > 0) {
+          const landmarkDetails = nearbyLandmarks.map(l => `${l.name} (Keywords: ${l.keywords.join(', ')})`).join('; ');
+          landmarkContext = `The user is physically located near these known landmarks: ${landmarkDetails}.`;
+          instructionPriority = `Your PRIMARY, most important task is to determine if the building in the image is one of the known landmarks listed in the context. ONLY if you are certain it is NOT one of those, should you proceed with a general search.`;
+        }
+      }
+      
+      const locationContext = location 
+        ? `The photo was taken near latitude ${location.latitude} and longitude ${location.longitude}.`
+        : `The location context is unavailable, so rely solely on visual cues.`;
+
+      const analysisPrompt = `You are a highly accurate landmark identification expert for Atlanta.
+
+      **Primary Directive:**
+      ${instructionPriority}
+
+      **Context:**
+      - ${locationContext}
+      - ${landmarkContext}
+      - The user is interested in the "${selectedPreset}" aspect of this location.
+
+      **Procedure:**
+      1.  **Strictly follow your Primary Directive.** If landmark context is provided, you MUST first try to match the image to the provided landmarks.
+      2.  If you confirm a match with a known landmark, provide its official name and generate a fresh, interesting description and a fascinating fact relevant to the user's interest.
+      3.  If you determine it does NOT match any provided landmarks, OR if no context was given, then perform a general visual analysis to identify the location.
+      4.  If, after all steps, you cannot identify the location with high confidence, name it "Unidentified Architectural Gem" and describe its architecture.
+      5.  Provide your confidence level (1-100). For known landmark matches, this should be >90. For general matches, it can vary. For unidentified gems, it must be <40.`;
+
+
+      const aiResult = await InvokeLLM({
+        prompt: analysisPrompt,
+        file_urls: [file_url],
+        response_json_schema: {
+          type: "object",
+          properties: {
+            location_name: { type: "string" },
+            description: { type: "string" },
+            interesting_fact: { type: "string" },
+            confidence: { type: "number" }
+          },
+          required: ["location_name", "description", "interesting_fact", "confidence"]
+        }
+      });
+
+      // VALIDATION FIX: Ensure the AI returned a valid result before proceeding.
+      if (!aiResult || !aiResult.location_name || !aiResult.description || !aiResult.interesting_fact) {
+        console.error('Invalid or incomplete response from AI:', aiResult);
+        throw new Error("AI analysis failed to produce a valid result.");
+      }
+
+      // Create InfoSpot with the new, more accurate data
+      const newInfospot = await InfoSpot.create({
+        location_name: aiResult.location_name,
+        description: aiResult.description,
+        historical_content: aiResult.interesting_fact,
+        category: selectedPreset,
+        image_url: file_url,
+        ai_confidence: aiResult.confidence,
+        latitude: location?.latitude,
+        longitude: location?.longitude
+      });
+      
+      AuditEvent.create({ event_name: 'infospot_created', user_email: currentUser?.email, properties: { category: selectedPreset, confidence: aiResult.confidence, with_location: !!location } });
+
+      setInfospots(prev => [newInfospot, ...prev]);
+      setSelectedInfospot(newInfospot);
+      
+    } catch (error) {
+      console.error('Error processing image:', error);
+      let userErrorMessage = 'Unable to analyze the image. This could be due to a slow connection or server timeout. Please try again with a different image or check your internet connection.';
+      if (error.message && error.message.includes("AI analysis failed")) {
+        userErrorMessage = "The AI couldn't identify a location from this image. Please try a clearer picture or a different angle.";
+      }
+      setError(userErrorMessage);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+
+  const handleFileInput = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      // Check file size (limit to 5MB to avoid timeouts)
+      if (file.size > 5 * 1024 * 1024) {
+        setError('Image too large. Please choose an image smaller than 5MB.');
+        return;
+      }
+      handleImageCapture(file);
+    }
+  };
+
+  const handleTryAgain = () => {
+    setError('');
+    fileInputRef.current?.click();
+  };
+
+  useEffect(() => {
+    // Load existing infospots and user data
+    const loadData = async () => {
+      try {
+        const user = await User.me();
+        setCurrentUser(user);
+        const packs = user.unlocked_packs || [];
+        if (packs.includes('pro_photo_pack')) {
+          setHasProPack(true);
+        }
+        if (packs.includes('haunted_atl_lens')) {
+          setHasHauntedLens(true);
+        }
+        AuditEvent.create({ event_name: 'page_view', user_email: user.email, properties: { page: 'Camera' } });
+      } catch (error) {
+        console.log("User not logged in, pro features are disabled.");
+      }
+      
+      try {
+        const spots = await InfoSpot.list('-created_date', 10);
+        setInfospots(spots);
+      } catch (error) {
+        console.error('Error loading infospots:', error);
+      }
+    };
+    loadData();
+  }, []);
+
+  const handleUnlockProPack = () => {
+    setHasProPack(true);
+    AuditEvent.create({ event_name: 'pack_unlocked', user_email: currentUser?.email, properties: { pack: 'pro_photo_pack' } });
+  };
+  
+  const handleUnlockHauntedLens = () => {
+    setHasHauntedLens(true);
+     AuditEvent.create({ event_name: 'pack_unlocked', user_email: currentUser?.email, properties: { pack: 'haunted_atl_lens' } });
+  }
+
+  return (
+    <div className="min-h-screen bg-[#e0e0e0] p-4">
+      <div className="max-w-4xl mx-auto">
+        {/* Header */}
+        <div className="flex items-center gap-4 mb-6">
+          <Link to={createPageUrl('Home')}>
+            <Button className="neumorphic-button-secondary bg-[#e0e0e0] text-gray-700 rounded-xl px-4 py-2">
+              <ArrowLeft className="w-4 h-4" />
+            </Button>
+          </Link>
+          <div>
+            <h1 className="text-3xl font-bold text-gray-800">Time Bender Camera</h1>
+            <p className="text-gray-600">Discover the stories around you</p>
+          </div>
+        </div>
+
+        {/* Error Alert */}
+        {error && (
+          <Alert variant="destructive" className="mb-6 neumorphic-card border-red-200">
+            <AlertCircle className="h-4 w-4" />
+            <AlertDescription className="flex justify-between items-center">
+              <span>{error}</span>
+              <Button 
+                onClick={handleTryAgain}
+                className="ml-4 neumorphic-button-secondary bg-red-50 text-red-700 px-4 py-2 rounded-xl text-sm"
+              >
+                Try Again
+              </Button>
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {/* Preset Selector */}
+        <div className="neumorphic-card p-6 rounded-2xl mb-6">
+          <h3 className="text-lg font-semibold text-gray-800 mb-4">Choose Your Discovery Mode</h3>
+          <div className="flex flex-wrap gap-3">
+            {presets.map((preset) => (
+              <Button
+                key={preset}
+                onClick={() => setSelectedPreset(preset)}
+                className={`${
+                  selectedPreset === preset 
+                    ? 'neumorphic-button bg-blue-500 text-white' 
+                    : 'neumorphic-button-secondary bg-[#e0e0e0] text-gray-700'
+                } px-4 py-2 rounded-xl font-medium transition-all duration-300`}
+              >
+                {preset}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        {/* Camera Interface */}
+        <div className="neumorphic-card p-8 rounded-2xl mb-6 text-center">
+          <div className="neumorphic-icon-container w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center">
+            <Camera className="w-10 h-10 text-blue-500" />
+          </div>
+          
+          <h2 className="text-2xl font-bold text-gray-800 mb-4">Capture a Location</h2>
+          <p className="text-gray-600 mb-6">
+            Take a photo of a landmark, building, or area to discover its {selectedPreset.toLowerCase()} stories
+          </p>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            onChange={handleFileInput}
+            className="hidden"
+          />
+
+          <Button
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isProcessing}
+            className="neumorphic-button bg-blue-500 text-white px-8 py-4 rounded-2xl text-lg font-semibold hover:bg-blue-600 transition-all duration-300 flex items-center gap-3 mx-auto"
+          >
+            {isProcessing ? (
+              <>
+                <Loader2 className="animate-spin w-6 h-6" />
+                Analyzing... (this may take 30-60 seconds)
+              </>
+            ) : (
+              <>
+                <Camera className="w-6 h-6" />
+                Take Photo
+              </>
+            )}
+          </Button>
+          
+          {/* Step 4: Add UI Guidance */}
+          <p className="text-xs text-gray-500 mt-4">
+            For best results, allow location access and capture the entire front of the building.
+          </p>
+        </div>
+
+        {/* Pro Pack Offer */}
+        {currentUser && !hasProPack && (
+          <div className="my-6">
+            <ProPackOffer onUnlock={handleUnlockProPack} />
+          </div>
+        )}
+
+        {/* Pro & Haunted Pack Features */}
+        {(hasProPack || hasHauntedLens) && (
+          <div className="neumorphic-card p-6 rounded-2xl mb-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-purple-500" />
+              Premium Camera Modes
+            </h3>
+            <div className="flex flex-wrap gap-3">
+              {hasProPack && (
+                <>
+                  <Button
+                    onClick={() => setProMode(proMode === 'split-view' ? null : 'split-view')}
+                    className={`${
+                      proMode === 'split-view'
+                        ? 'neumorphic-button bg-purple-500 text-white'
+                        : 'neumorphic-button-secondary bg-[#e0e0e0] text-gray-700'
+                    } px-4 py-2 rounded-xl font-medium transition-all duration-300`}
+                  >
+                    Then/Now Split-View
+                  </Button>
+                  <Button
+                    onClick={() => setProMode(proMode === 'ghost' ? null : 'ghost')}
+                    className={`${
+                      proMode === 'ghost'
+                        ? 'neumorphic-button bg-purple-500 text-white'
+                        : 'neumorphic-button-secondary bg-[#e0e0e0] text-gray-700'
+                    } px-4 py-2 rounded-xl font-medium transition-all duration-300`}
+                  >
+                    Long-Exposure Ghost
+                  </Button>
+                </>
+              )}
+               {hasHauntedLens && (
+                  <Button
+                    onClick={() => setHauntedMode(!hauntedMode)}
+                    className={`${
+                      hauntedMode
+                        ? 'neumorphic-button bg-gray-800 text-white'
+                        : 'neumorphic-button-secondary bg-[#e0e0e0] text-gray-700'
+                    } px-4 py-2 rounded-xl font-medium transition-all duration-300 flex items-center gap-2`}
+                  >
+                    <Ghost className="w-4 h-4"/> Haunted Lens
+                  </Button>
+               )}
+            </div>
+          </div>
+        )}
+
+        {/* Active InfoSpot Detail */}
+        {selectedInfospot && (
+          <div className="neumorphic-card p-8 rounded-2xl mb-6">
+            <div className="flex items-center gap-3 mb-4">
+              <Sparkles className="w-6 h-6 text-yellow-500" />
+              <h3 className="text-xl font-bold text-gray-800">Discovery Found!</h3>
+              <Badge className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full">
+                {selectedInfospot.ai_confidence}% confident
+              </Badge>
+            </div>
+            
+            {/* Image display with Pro Mode effects */}
+            {selectedInfospot.image_url && (
+              <div className={`relative w-full h-64 rounded-xl mb-4 neumorphic-feature-card overflow-hidden ${hauntedMode ? 'grayscale' : ''}`}>
+                {proMode === 'split-view' ? (
+                  <div className="flex h-full">
+                    {/* Placeholder for historical image for split-view */}
+                    <img src="https://i.imgur.com/u6g06g2.jpeg" alt="Historical view" className="w-1/2 h-full object-cover"/>
+                    <img src={selectedInfospot.image_url} alt="Captured location" className="w-1/2 h-full object-cover"/>
+                  </div>
+                ) : (
+                  <>
+                    <img src={selectedInfospot.image_url} alt="Captured location" className="w-full h-full object-cover"/>
+                    {proMode === 'ghost' && (
+                       <img src="https://www.transparentpng.com/thumb/ghost/IK5zED-ghost-background.png" alt="Ghost effect" className="absolute inset-0 w-full h-full object-contain opacity-30 mix-blend-lighten pointer-events-none"/>
+                    )}
+                    {hauntedMode && (
+                        <>
+                           <div className="absolute inset-0 bg-black opacity-20 mix-blend-multiply"></div>
+                           <img src="https://i.imgur.com/m4soQ18.png" alt="Eerie ghost" className="absolute bottom-0 right-0 w-1/3 h-auto opacity-40 mix-blend-screen pointer-events-none animate-pulse"/>
+                        </>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+            
+            <h4 className="text-2xl font-semibold text-gray-800 mb-3 flex items-center gap-2">
+              <MapPin className="w-5 h-5 text-red-500" />
+              {selectedInfospot.location_name}
+            </h4>
+            
+            <p className="text-gray-700 mb-4 leading-relaxed">{selectedInfospot.description}</p>
+            
+            <div className="neumorphic-feature-card p-4 rounded-xl">
+              <div className="flex items-center gap-2 mb-3">
+                <Clock className="w-4 h-4 text-purple-500" />
+                <span className="font-semibold text-gray-800">Interesting Fact</span>
+              </div>
+              <p className="text-gray-600 leading-relaxed">{selectedInfospot.historical_content}</p>
+            </div>
+          </div>
+        )}
+
+        {/* InfoSpots History */}
+        {infospots.length > 0 && (
+          <div className="neumorphic-card p-6 rounded-2xl">
+            <h3 className="text-xl font-bold text-gray-800 mb-4">Your Discoveries ({infospots.length})</h3>
+            <div className="grid gap-4">
+              {infospots.map((spot) => (
+                <div
+                  key={spot.id}
+                  onClick={() => setSelectedInfospot(spot)}
+                  className={`neumorphic-feature-card p-4 rounded-xl cursor-pointer transition-all duration-300 ${
+                    selectedInfospot?.id === spot.id ? 'ring-2 ring-blue-400' : ''
+                  }`}
+                >
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h4 className="font-semibold text-gray-800">{spot.location_name}</h4>
+                      <p className="text-gray-600 text-sm mt-1 line-clamp-2">{spot.description}</p>
+                      <div className="flex items-center gap-2 mt-2">
+                        <Badge className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-full">
+                          {spot.category}
+                        </Badge>
+                        <span className="text-xs text-gray-500">{spot.ai_confidence}% confidence</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Demo Message */}
+        {infospots.length === 0 && !isProcessing && (
+          <div className="neumorphic-card p-6 rounded-2xl text-center">
+            <p className="text-gray-600">
+              No discoveries yet! Try taking a photo of a landmark or building to get started.
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
