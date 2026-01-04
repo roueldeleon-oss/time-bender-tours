@@ -168,17 +168,7 @@ export default function NeighborhoodDetail() {
                 {neighborhood.mode_guidance && (
                   <div>
                     <h4 className="font-semibold text-gray-900 mb-2">🚶 Getting Around</h4>
-                    <div className="grid grid-cols-2 gap-2 text-sm">
-                      {Object.entries(neighborhood.mode_guidance).map(([mode, guidance]) => (
-                        <div key={mode} className="bg-gray-50 rounded-lg p-3">
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className="text-lg">{modeIcons[mode] || '🚶'}</span>
-                            <span className="font-semibold capitalize text-gray-900">{mode}</span>
-                          </div>
-                          <p className="text-gray-600">{renderModeGuidance(guidance)}</p>
-                        </div>
-                      ))}
-                    </div>
+                    <p className="text-gray-700">{neighborhood.mode_guidance}</p>
                   </div>
                 )}
               </div>
@@ -236,17 +226,7 @@ export default function NeighborhoodDetail() {
                   <Navigation className="w-4 h-4" />
                   Getting Around
                 </h4>
-                <div className="grid md:grid-cols-4 gap-3">
-                  {Object.entries(neighborhood.mode_guidance).map(([mode, guidance]) => (
-                    <div key={mode} className="bg-gray-50 rounded-lg p-3">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="text-xl">{modeIcons[mode] || '🚶'}</span>
-                        <span className="font-semibold capitalize text-gray-900">{mode}</span>
-                      </div>
-                      <p className="text-sm text-gray-600">{renderModeGuidance(guidance)}</p>
-                    </div>
-                  ))}
-                </div>
+                <p className="text-gray-700">{neighborhood.mode_guidance}</p>
               </div>
             )}
 
