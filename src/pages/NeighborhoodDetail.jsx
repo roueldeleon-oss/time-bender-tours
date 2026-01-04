@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
@@ -67,12 +66,17 @@ export default function NeighborhoodDetail() {
   }
 
   // Get featured POIs based on active route
-  const featuredPOIIds = activeRoute === 'family' 
+  const featuredArray = activeRoute === 'family' 
     ? neighborhood.family_featured_8 || []
     : neighborhood.nightlife_featured_8 || [];
 
-  const featuredPOIs = allPOIs.filter(poi => featuredPOIIds.includes(poi.poi_id))
-    .sort((a, b) => featuredPOIIds.indexOf(a.poi_id) - featuredPOIIds.indexOf(b.poi_id));
+  // Match POIs by name from the featured array
+  const featuredPOIs = featuredArray
+    .map(featuredItem => {
+      // featuredItem is an object with {name, lat, lon}
+      return allPOIs.find(poi => poi.name === featuredItem.name);
+    })
+    .filter(Boolean); // Remove any undefined matches
 
   const modeIcons = {
     walk: '🚶',
