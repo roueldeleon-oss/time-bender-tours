@@ -70,13 +70,25 @@ export default function NeighborhoodDetail() {
     ? neighborhood.family_featured_8 || []
     : neighborhood.nightlife_featured_8 || [];
 
-  // Match POIs by name from the featured array
+  // Match POIs by name from the featured array (normalize names for matching)
   const featuredPOIs = featuredArray
     .map(featuredItem => {
       // featuredItem is an object with {name, lat, lon}
-      return allPOIs.find(poi => poi.name === featuredItem.name);
+      return allPOIs.find(poi => {
+        // Normalize both names to handle special characters
+        const poiName = poi.name.replace(/[-–—]/g, '-').toLowerCase().trim();
+        const featuredName = featuredItem.name.replace(/[-–—]/g, '-').toLowerCase().trim();
+        return poiName === featuredName;
+      });
     })
-    .filter(Boolean); // Remove any undefined matches
+    .filter(Boolean) // Remove any undefined matches
+    .map(poi => ({
+      ...poi,
+      // Convert best_modes string to array if needed
+      best_modes: typeof poi.best_modes === 'string' 
+        ? poi.best_modes.split(',').map(m => m.trim())
+        : poi.best_modes
+    }));
 
   const modeIcons = {
     walk: '🚶',
