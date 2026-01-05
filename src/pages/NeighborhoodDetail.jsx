@@ -36,7 +36,7 @@ export default function NeighborhoodDetail() {
     enabled: !!neighborhoodId
   });
 
-  const hasAccess = neighborhood?.is_free || user?.unlocked_packs?.includes('neighborhoods_food_photo_pack');
+  const hasAccess = user?.role === 'admin' || neighborhood?.is_free || user?.unlocked_packs?.includes('neighborhoods_food_photo_pack');
 
   if (loadingNeighborhood || loadingPOIs) {
     return (

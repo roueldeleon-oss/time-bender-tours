@@ -389,7 +389,7 @@ export default function AddOnsPage() {
   };
 
   const hasPack = (packId) => {
-    return user?.unlocked_packs?.includes(packId) || false;
+    return user?.role === 'admin' || user?.unlocked_packs?.includes(packId) || false;
   };
 
   const filteredPacks = selectedCategory === 'all' 

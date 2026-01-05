@@ -33,7 +33,7 @@ export default function ToursDiscovery() {
     initialData: []
   });
 
-  const hasNeighborhoodsPack = user?.unlocked_packs?.includes('neighborhoods_food_photo_pack');
+  const hasNeighborhoodsPack = user?.role === 'admin' || user?.unlocked_packs?.includes('neighborhoods_food_photo_pack');
 
   const filteredNeighborhoods = neighborhoods.filter(n => {
     const matchesSearch = n.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
