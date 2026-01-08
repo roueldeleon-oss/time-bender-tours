@@ -89,28 +89,20 @@ export default function TourExperiencePage() {
     transit: '🚇'
   };
 
-  // Optimize route based on mode
+  // Optimize route based on mode (reorder, don't remove)
   const optimizeStopsByMode = (allStops) => {
     if (!allStops || allStops.length === 0) return [];
     
-    let optimizedStops = [...allStops];
+    let optimizedStops = [...allStops].sort((a, b) => a.order - b.order);
     
-    if (selectedMode === 'drive') {
-      // For driving: prioritize parking-friendly stops and skip closely-spaced ones
-      optimizedStops = allStops.filter(stop => 
-        !['Candler Building', 'Ellis Hotel', 'Hurt Building'].includes(stop.stop_name)
-      );
-    } else if (selectedMode === 'marta') {
-      // For MARTA: prioritize stops near stations
+    if (selectedMode === 'marta') {
+      // For MARTA: prioritize stops near stations first
       const martaFriendly = ['Centennial Olympic Park', 'Peachtree Center', 'Underground Atlanta', 'Georgia State Capitol'];
       optimizedStops = allStops.sort((a, b) => {
         const aIsMarta = martaFriendly.includes(a.stop_name) ? 0 : 1;
         const bIsMarta = martaFriendly.includes(b.stop_name) ? 0 : 1;
         return aIsMarta - bIsMarta || a.order - b.order;
       });
-    } else if (selectedMode === 'bike') {
-      // For bike: full route works well
-      optimizedStops = allStops;
     }
     
     return optimizedStops;
