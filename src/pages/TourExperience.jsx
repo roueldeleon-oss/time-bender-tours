@@ -4,7 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Volume2, VolumeX, Cloud, Sun, CloudRain, Bike, Car, Train } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import TourNavigator from '../components/tours/TourNavigator';
@@ -15,6 +15,10 @@ export default function TourExperiencePage() {
   
   const [user, setUser] = useState(null);
   const [showNavigator, setShowNavigator] = useState(false);
+  const [audioEnabled, setAudioEnabled] = useState(false);
+  const [currentAudioStop, setCurrentAudioStop] = useState(null);
+  const [selectedMode, setSelectedMode] = useState('walk');
+  const [weatherCondition, setWeatherCondition] = useState('normal');
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -85,6 +89,62 @@ export default function TourExperiencePage() {
     transit: '🚇'
   };
 
+  // Optimize route based on mode
+  const optimizeStopsByMode = (allStops) => {
+    if (!allStops || allStops.length === 0) return [];
+    
+    let optimizedStops = [...allStops];
+    
+    if (selectedMode === 'drive') {
+      // For driving: prioritize parking-friendly stops and skip closely-spaced ones
+      optimizedStops = allStops.filter(stop => 
+        !['Candler Building', 'Ellis Hotel', 'Hurt Building'].includes(stop.stop_name)
+      );
+    } else if (selectedMode === 'marta') {
+      // For MARTA: prioritize stops near stations
+      const martaFriendly = ['Centennial Olympic Park', 'Peachtree Center', 'Underground Atlanta', 'Georgia State Capitol'];
+      optimizedStops = allStops.sort((a, b) => {
+        const aIsMarta = martaFriendly.includes(a.stop_name) ? 0 : 1;
+        const bIsMarta = martaFriendly.includes(b.stop_name) ? 0 : 1;
+        return aIsMarta - bIsMarta || a.order - b.order;
+      });
+    } else if (selectedMode === 'bike') {
+      // For bike: full route works well
+      optimizedStops = allStops;
+    }
+    
+    return optimizedStops;
+  };
+
+  // Weather-based alternative routing
+  const getWeatherAlternatives = () => {
+    if (weatherCondition === 'rain') {
+      return "☔ Rainy day tip: Start at Peachtree Center (indoor), then hit the museums/attractions (Georgia Aquarium, World of Coca-Cola, Civil Rights Center). Save outdoor stops like Centennial Park for when it clears.";
+    } else if (weatherCondition === 'hot') {
+      return "🌞 Hot day tip: Start early (before 10am) at outdoor stops. Take a midday break at air-conditioned attractions. Return outdoors after 4pm.";
+    }
+    return null;
+  };
+
+  // Audio playback handler
+  const playAudioScript = (stop) => {
+    if (!audioEnabled || !stop.audio_script) return;
+    
+    setCurrentAudioStop(stop.stop_name);
+    const utterance = new SpeechSynthesisUtterance(stop.audio_script);
+    utterance.rate = 0.9;
+    utterance.onend = () => setCurrentAudioStop(null);
+    window.speechSynthesis.speak(utterance);
+  };
+
+  const stopAudio = () => {
+    window.speechSynthesis.cancel();
+    setCurrentAudioStop(null);
+  };
+
+  const optimizedStops = optimizeStopsByMode(stops);
+  const weatherTip = getWeatherAlternatives();
+
   if (loadingTour || loadingStops || loadingPOIs) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
@@ -147,25 +207,83 @@ export default function TourExperiencePage() {
               </div>
             </div>
 
-            {/* Transportation Guidance */}
+            {/* Mode Selection */}
             {tour.estimated_duration && (
               <div className="mb-6">
-                <h4 className="font-semibold text-gray-900 mb-3">Getting Around</h4>
-                <div className="grid md:grid-cols-4 gap-3">
+                <h4 className="font-semibold text-gray-900 mb-3">Choose Your Mode</h4>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                   {Object.entries(tour.estimated_duration).map(([mode, time]) => (
                     time && (
-                      <div key={mode} className="bg-gray-50 rounded-lg p-3">
+                      <button
+                        key={mode}
+                        onClick={() => setSelectedMode(mode)}
+                        className={`${selectedMode === mode ? 'bg-indigo-600 text-white ring-2 ring-indigo-600' : 'bg-gray-50 text-gray-700 hover:bg-gray-100'} rounded-lg p-3 transition-all`}
+                      >
                         <div className="flex items-center gap-2 mb-1">
                           <span className="text-xl">{modeIcons[mode] || '🚶'}</span>
-                          <span className="font-semibold capitalize text-gray-900">{mode}</span>
+                          <span className="font-semibold capitalize">{mode}</span>
                         </div>
-                        <p className="text-sm text-gray-600">{time}</p>
-                      </div>
+                        <p className="text-sm opacity-80">{time}</p>
+                        {selectedMode === mode && (
+                          <p className="text-xs mt-1 opacity-90">{optimizedStops.length} stops optimized</p>
+                        )}
+                      </button>
                     )
                   ))}
                 </div>
               </div>
             )}
+
+            {/* Weather Conditions */}
+            <div className="mb-6">
+              <h4 className="font-semibold text-gray-900 mb-3">Weather Considerations</h4>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={() => setWeatherCondition('normal')}
+                  className={`${weatherCondition === 'normal' ? 'bg-green-500 text-white' : 'bg-gray-100 text-gray-700'} px-4 py-2 rounded-lg flex items-center gap-2 transition-all`}
+                >
+                  <Sun className="w-4 h-4" />
+                  Normal
+                </button>
+                <button
+                  onClick={() => setWeatherCondition('rain')}
+                  className={`${weatherCondition === 'rain' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-700'} px-4 py-2 rounded-lg flex items-center gap-2 transition-all`}
+                >
+                  <CloudRain className="w-4 h-4" />
+                  Rainy
+                </button>
+                <button
+                  onClick={() => setWeatherCondition('hot')}
+                  className={`${weatherCondition === 'hot' ? 'bg-orange-500 text-white' : 'bg-gray-100 text-gray-700'} px-4 py-2 rounded-lg flex items-center gap-2 transition-all`}
+                >
+                  <Cloud className="w-4 h-4" />
+                  Hot
+                </button>
+              </div>
+              {weatherTip && (
+                <div className="mt-3 bg-blue-50 border border-blue-200 rounded-lg p-3">
+                  <p className="text-sm text-blue-900">{weatherTip}</p>
+                </div>
+              )}
+            </div>
+
+            {/* Audio Accessibility */}
+            <div className="mb-6">
+              <h4 className="font-semibold text-gray-900 mb-3">Accessibility</h4>
+              <button
+                onClick={() => {
+                  setAudioEnabled(!audioEnabled);
+                  if (audioEnabled) stopAudio();
+                }}
+                className={`${audioEnabled ? 'bg-purple-600 text-white' : 'bg-gray-100 text-gray-700'} px-6 py-3 rounded-lg flex items-center gap-2 transition-all hover:opacity-90`}
+              >
+                {audioEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+                {audioEnabled ? 'Audio Narration ON' : 'Enable Audio Narration'}
+              </button>
+              <p className="text-xs text-gray-600 mt-2">
+                Audio narration will read stop descriptions aloud using your device's text-to-speech.
+              </p>
+            </div>
 
             {/* Action Button */}
             <div className="flex flex-col sm:flex-row gap-3">
@@ -183,23 +301,32 @@ export default function TourExperiencePage() {
 
         {showNavigator ? (
           <TourNavigator 
-            stops={stops}
+            stops={optimizedStops}
             tourId={tourId}
             pois={pois}
+            selectedMode={selectedMode}
+            audioEnabled={audioEnabled}
+            onPlayAudio={playAudioScript}
+            onStopAudio={stopAudio}
           />
         ) : (
           <>
             {/* Tour Stops Preview */}
             <div className="space-y-4">
-              <h2 className="text-2xl font-bold text-gray-900">Tour Stops</h2>
-              {stops.length === 0 ? (
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-2xl font-bold text-gray-900">Tour Stops</h2>
+                <Badge className="bg-indigo-600 text-white">
+                  {optimizedStops.length} stops • {selectedMode}
+                </Badge>
+              </div>
+              {optimizedStops.length === 0 ? (
                 <Card>
                   <CardContent className="pt-6 text-center text-gray-600">
                     <p>No stops found for this tour. Check back soon!</p>
                   </CardContent>
                 </Card>
               ) : (
-                stops.map((stop, index) => (
+                optimizedStops.map((stop, index) => (
                   <Card key={stop.id} className="hover:shadow-lg transition-shadow">
                     <CardContent className="pt-6">
                       <div className="flex items-start gap-4">
@@ -207,7 +334,29 @@ export default function TourExperiencePage() {
                           {index + 1}
                         </div>
                         <div className="flex-1">
-                          <h3 className="text-xl font-bold text-gray-900 mb-2">{stop.stop_name}</h3>
+                          <div className="flex items-start justify-between mb-2">
+                            <h3 className="text-xl font-bold text-gray-900">{stop.stop_name}</h3>
+                            {audioEnabled && stop.audio_script && (
+                              <Button
+                                onClick={() => currentAudioStop === stop.stop_name ? stopAudio() : playAudioScript(stop)}
+                                size="sm"
+                                variant={currentAudioStop === stop.stop_name ? "destructive" : "outline"}
+                                className="ml-2"
+                              >
+                                {currentAudioStop === stop.stop_name ? (
+                                  <>
+                                    <VolumeX className="w-4 h-4 mr-1" />
+                                    Stop
+                                  </>
+                                ) : (
+                                  <>
+                                    <Volume2 className="w-4 h-4 mr-1" />
+                                    Play
+                                  </>
+                                )}
+                              </Button>
+                            )}
+                          </div>
                           {stop.then_image_url && (
                             <img 
                               src={stop.then_image_url} 
