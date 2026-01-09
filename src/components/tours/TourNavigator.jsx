@@ -208,7 +208,6 @@ export default function TourNavigator({ stops, allStops = [], skippedStops = [],
   });
 
   if (!hasStarted) {
-    console.log('TourNavigator allStops:', allStops.length, 'onToggleStop:', !!onToggleStop);
     return (
       <div className="space-y-6">
         <Card className="bg-white shadow-lg">
