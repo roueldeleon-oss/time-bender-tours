@@ -45,6 +45,7 @@ export default function TourNavigator({ stops, allStops = [], skippedStops = [],
   const [selectedMode, setSelectedMode] = useState('walk');
   const [showPOIs, setShowPOIs] = useState({ restaurants: true, retail: false, historical: false });
   const [hasStarted, setHasStarted] = useState(false);
+  const [localSkippedStops, setLocalSkippedStops] = useState(skippedStops);
   const [units, setUnits] = useState(() => {
     const saved = localStorage.getItem('distanceUnits');
     return saved || 'metric';
@@ -94,6 +95,15 @@ export default function TourNavigator({ stops, allStops = [], skippedStops = [],
   }, [hasStarted]);
 
   const handleStart = () => {
+    if (onToggleStop) {
+      // Sync local skipped stops with parent
+      skippedStops.forEach(id => {
+        if (!localSkippedStops.includes(id)) onToggleStop(id);
+      });
+      localSkippedStops.forEach(id => {
+        if (!skippedStops.includes(id)) onToggleStop(id);
+      });
+    }
     setHasStarted(true);
     mapKey.current += 1;
     
@@ -264,6 +274,34 @@ export default function TourNavigator({ stops, allStops = [], skippedStops = [],
                 {units === 'metric' ? 'Meters/Kilometers' : 'Feet/Miles'}
               </Button>
             </div>
+
+            {onToggleStop && allStops.length > 0 && (
+              <div className="mb-6">
+                <h4 className="font-semibold text-gray-800 mb-3">Customize Your Route</h4>
+                <p className="text-sm text-gray-600 mb-3">Select stops to include (tap to toggle):</p>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-60 overflow-y-auto p-2 bg-gray-50 rounded-lg">
+                  {allStops.map((stop, index) => (
+                    <button
+                      key={stop.id}
+                      onClick={() => setLocalSkippedStops(prev => 
+                        prev.includes(stop.id) 
+                          ? prev.filter(id => id !== stop.id)
+                          : [...prev, stop.id]
+                      )}
+                      className={`${localSkippedStops.includes(stop.id) ? 'bg-gray-200 text-gray-500 line-through' : 'bg-white text-gray-900 border-2 border-green-500'} p-2 rounded-lg text-left text-xs transition-all hover:shadow-md`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-sm">{index + 1}</span>
+                        <span className="truncate">{stop.stop_name || stop.name}</span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-gray-500 mt-2">
+                  {allStops.length - localSkippedStops.length} of {allStops.length} stops selected
+                </p>
+              </div>
+            )}
 
             <Button
               onClick={handleStart}
