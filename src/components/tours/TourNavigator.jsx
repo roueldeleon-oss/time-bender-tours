@@ -38,7 +38,7 @@ function InvalidateMapSize() {
   return null;
 }
 
-export default function TourNavigator({ stops, tourId, pois = [] }) {
+export default function TourNavigator({ stops, allStops = [], skippedStops = [], onToggleStop, tourId, pois = [] }) {
   const [currentStopIndex, setCurrentStopIndex] = useState(0);
   const [userLocation, setUserLocation] = useState(null);
   const [locationError, setLocationError] = useState(null);
@@ -172,6 +172,19 @@ export default function TourNavigator({ stops, tourId, pois = [] }) {
       setCurrentStopIndex(currentStopIndex - 1);
     }
   };
+
+  const handleSkipCurrent = () => {
+    if (onToggleStop) {
+      onToggleStop(currentStop.id);
+      if (currentStopIndex < stops.length - 1) {
+        setCurrentStopIndex(currentStopIndex + 1);
+      } else if (currentStopIndex > 0) {
+        setCurrentStopIndex(currentStopIndex - 1);
+      }
+    }
+  };
+
+  const availableSkippedStops = allStops.filter(stop => skippedStops.includes(stop.id));
 
   const distanceToStop = userLocation 
     ? getDistance(userLocation[0], userLocation[1], currentStop.latitude, currentStop.longitude)
@@ -461,7 +474,24 @@ export default function TourNavigator({ stops, tourId, pois = [] }) {
             </div>
           )}
 
-          <div className="flex justify-between items-center mt-6">
+          {onToggleStop && availableSkippedStops.length > 0 && (
+            <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+              <p className="text-sm font-semibold text-gray-900 mb-2">Add Skipped Stops Back:</p>
+              <div className="flex flex-wrap gap-2">
+                {availableSkippedStops.map((stop) => (
+                  <button
+                    key={stop.id}
+                    onClick={() => onToggleStop(stop.id)}
+                    className="text-xs bg-white text-blue-600 border border-blue-400 px-3 py-1 rounded-full hover:bg-blue-50 transition-all"
+                  >
+                    + {stop.stop_name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="flex justify-between items-center mt-6 gap-2">
             <Button
               onClick={handlePrevStop}
               disabled={currentStopIndex === 0}
@@ -470,6 +500,16 @@ export default function TourNavigator({ stops, tourId, pois = [] }) {
             >
               Previous
             </Button>
+
+            {onToggleStop && stops.length > 1 && (
+              <Button
+                onClick={handleSkipCurrent}
+                variant="outline"
+                className="px-4 text-red-600 border-red-300 hover:bg-red-50"
+              >
+                Skip This
+              </Button>
+            )}
 
             {currentStopIndex === stops.length - 1 ? (
               <Link to={createPageUrl('TourComplete?tour_id=' + tourId)}>

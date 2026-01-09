@@ -19,6 +19,7 @@ export default function TourExperiencePage() {
   const [currentAudioStop, setCurrentAudioStop] = useState(null);
   const [selectedMode, setSelectedMode] = useState('walk');
   const [weatherCondition, setWeatherCondition] = useState('normal');
+  const [skippedStops, setSkippedStops] = useState([]);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -135,7 +136,16 @@ export default function TourExperiencePage() {
   };
 
   const optimizedStops = optimizeStopsByMode(stops);
+  const activeStops = optimizedStops.filter(stop => !skippedStops.includes(stop.id));
   const weatherTip = getWeatherAlternatives();
+
+  const toggleStopSelection = (stopId) => {
+    setSkippedStops(prev => 
+      prev.includes(stopId) 
+        ? prev.filter(id => id !== stopId)
+        : [...prev, stopId]
+    );
+  };
 
   if (loadingTour || loadingStops || loadingPOIs) {
     return (
@@ -259,6 +269,29 @@ export default function TourExperiencePage() {
               )}
             </div>
 
+            {/* Stop Customization */}
+            <div className="mb-6">
+              <h4 className="font-semibold text-gray-900 mb-3">Customize Your Route</h4>
+              <p className="text-sm text-gray-600 mb-3">Pre-select stops to skip or do the full tour:</p>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-2 max-h-60 overflow-y-auto p-2 bg-gray-50 rounded-lg">
+                {optimizedStops.map((stop, index) => (
+                  <button
+                    key={stop.id}
+                    onClick={() => toggleStopSelection(stop.id)}
+                    className={`${skippedStops.includes(stop.id) ? 'bg-gray-200 text-gray-500 line-through' : 'bg-white text-gray-900'} border-2 ${skippedStops.includes(stop.id) ? 'border-gray-300' : 'border-indigo-600'} p-2 rounded-lg text-left text-xs transition-all hover:shadow-md`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-sm">{index + 1}</span>
+                      <span className="truncate">{stop.stop_name}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-gray-500 mt-2">
+                {activeStops.length} of {optimizedStops.length} stops selected • Click to toggle
+              </p>
+            </div>
+
             {/* Audio Accessibility */}
             <div className="mb-6">
               <h4 className="font-semibold text-gray-900 mb-3">Accessibility</h4>
@@ -280,12 +313,23 @@ export default function TourExperiencePage() {
             {/* Action Button */}
             <div className="flex flex-col sm:flex-row gap-3">
               {stops.length > 0 && (
-                <Button
-                  onClick={() => setShowNavigator(!showNavigator)}
-                  className={`${showNavigator ? 'bg-red-500 hover:bg-red-600' : 'bg-green-500 hover:bg-green-600'} text-white text-sm sm:text-base px-3 sm:px-4 py-2`}
-                >
-                  {showNavigator ? 'Hide Navigation' : 'Start Navigation'}
-                </Button>
+                <>
+                  <Button
+                    onClick={() => setShowNavigator(!showNavigator)}
+                    className={`${showNavigator ? 'bg-red-500 hover:bg-red-600' : 'bg-green-500 hover:bg-green-600'} text-white text-sm sm:text-base px-3 sm:px-4 py-2`}
+                  >
+                    {showNavigator ? 'Hide Navigation' : 'Start Navigation'}
+                  </Button>
+                  {skippedStops.length > 0 && (
+                    <Button
+                      onClick={() => setSkippedStops([])}
+                      variant="outline"
+                      className="text-sm sm:text-base px-3 sm:px-4 py-2"
+                    >
+                      Reset Selection ({activeStops.length} stops)
+                    </Button>
+                  )}
+                </>
               )}
             </div>
           </CardContent>
@@ -293,7 +337,10 @@ export default function TourExperiencePage() {
 
         {showNavigator ? (
           <TourNavigator 
-            stops={optimizedStops}
+            stops={activeStops}
+            allStops={optimizedStops}
+            skippedStops={skippedStops}
+            onToggleStop={toggleStopSelection}
             tourId={tourId}
             pois={pois}
             selectedMode={selectedMode}
@@ -308,17 +355,17 @@ export default function TourExperiencePage() {
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-2xl font-bold text-gray-900">Tour Stops</h2>
                 <Badge className="bg-indigo-600 text-white">
-                  {optimizedStops.length} stops • {selectedMode}
+                  {activeStops.length} of {optimizedStops.length} stops • {selectedMode}
                 </Badge>
               </div>
-              {optimizedStops.length === 0 ? (
+              {activeStops.length === 0 ? (
                 <Card>
                   <CardContent className="pt-6 text-center text-gray-600">
-                    <p>No stops found for this tour. Check back soon!</p>
+                    <p>All stops have been skipped. Select some stops above to continue.</p>
                   </CardContent>
                 </Card>
               ) : (
-                optimizedStops.map((stop, index) => (
+                activeStops.map((stop, index) => (
                   <Card key={stop.id} className="hover:shadow-lg transition-shadow">
                     <CardContent className="pt-6">
                       <div className="flex items-start gap-4">
