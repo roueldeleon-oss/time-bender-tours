@@ -16,6 +16,7 @@ export default function NeighborhoodDetail() {
   const [activeRoute, setActiveRoute] = useState('family');
   const [user, setUser] = useState(null);
   const [showNavigator, setShowNavigator] = useState(false);
+  const [skippedStops, setSkippedStops] = useState([]);
 
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => setUser(null));
