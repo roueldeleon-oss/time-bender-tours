@@ -274,7 +274,10 @@ export default function NeighborhoodDetail() {
 
         {showNavigator ? (
           <TourNavigator 
-            stops={featuredPOIs}
+            stops={activeStops}
+            allStops={featuredPOIs}
+            skippedStops={skippedStops}
+            onToggleStop={toggleStopSelection}
             tourId={`${neighborhoodId}_${activeRoute}`}
             pois={allPOIs}
           />
