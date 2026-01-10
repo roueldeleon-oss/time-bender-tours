@@ -39,6 +39,13 @@ function InvalidateMapSize() {
 }
 
 export default function TourNavigator({ stops, allStops = [], skippedStops = [], onToggleStop, tourId, pois = [] }) {
+  console.log('TourNavigator Props:', { 
+    stopsLength: stops.length, 
+    allStopsLength: allStops.length, 
+    hasOnToggleStop: !!onToggleStop,
+    skippedStopsLength: skippedStops.length 
+  });
+  
   const [currentStopIndex, setCurrentStopIndex] = useState(0);
   const [userLocation, setUserLocation] = useState(null);
   const [locationError, setLocationError] = useState(null);
