@@ -91,6 +91,16 @@ export default function NeighborhoodDetail() {
         : poi.best_modes
     }));
 
+  const activeStops = featuredPOIs.filter(poi => !skippedStops.includes(poi.id));
+
+  const toggleStopSelection = (poiId) => {
+    setSkippedStops(prev => 
+      prev.includes(poiId) 
+        ? prev.filter(id => id !== poiId)
+        : [...prev, poiId]
+    );
+  };
+
   const modeIcons = {
     walk: '🚶',
     bike: '🚴',
