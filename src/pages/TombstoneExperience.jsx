@@ -18,9 +18,9 @@ export default function TombstoneExperiencePage() {
     const location = useLocation();
 
     const loop = new URLSearchParams(location.search).get('loop') || 'eastside';
-    const tourStops = stops.filter(s => s.loop.toLowerCase().includes(loop)).sort((a,b) => a.order - b.order);
+    const tourStops = stops.filter(s => (s.data?.loop || s.loop)?.toLowerCase().includes(loop)).sort((a,b) => (a.data?.order || a.order) - (b.data?.order || b.order)).map(s => s.data || s);
     const currentStop = tourStops[currentStopIndex];
-    const nearbyPois = currentStop ? pois.filter(p => p.near_stop_id === currentStop.stop_id) : [];
+    const nearbyPois = currentStop ? pois.filter(p => (p.data?.near_stop_id || p.near_stop_id) === currentStop.stop_id).map(p => p.data || p) : [];
 
     useEffect(() => {
         synth.current = window.speechSynthesis;

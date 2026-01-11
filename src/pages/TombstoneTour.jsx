@@ -60,8 +60,8 @@ export default function TombstoneTourPage() {
         base44.entities.AuditEvent.create({ event_name: 'start_tour', user_email: user?.email, properties: { tour_id: 'tombstone', loop: selectedLoop } });
     };
 
-    const loopStops = stops.filter(s => s.loop.toLowerCase().includes(selectedLoop));
-    const loopPois = pois.filter(p => p.loop.toLowerCase().includes(selectedLoop));
+    const loopStops = stops.filter(s => (s.data?.loop || s.loop)?.toLowerCase().includes(selectedLoop));
+    const loopPois = pois.filter(p => (p.data?.loop || p.loop)?.toLowerCase().includes(selectedLoop));
 
     return (
         <div className="min-h-screen bg-[#e0e0e0] p-4">
@@ -108,24 +108,26 @@ export default function TombstoneTourPage() {
                     <div>
                         <h3 className="text-2xl font-bold text-gray-800 mb-4">{loops[selectedLoop].name} Stops ({loopStops.length})</h3>
                         <div className="space-y-4">
-                            {loopStops.sort((a,b) => a.order - b.order).map(stop => (
-                                <div key={stop.stop_id} className="neumorphic-feature-card rounded-xl overflow-hidden">
-                                    {stop.then_image_url && (
+                            {loopStops.sort((a,b) => (a.data?.order || a.order) - (b.data?.order || b.order)).map(stop => {
+                                const stopData = stop.data || stop;
+                                return (
+                                <div key={stopData.stop_id} className="neumorphic-feature-card rounded-xl overflow-hidden">
+                                    {stopData.then_image_url && (
                                         <img 
-                                            src={stop.then_image_url} 
-                                            alt={stop.title}
+                                            src={stopData.then_image_url} 
+                                            alt={stopData.title}
                                             className="w-full h-40 object-cover"
                                         />
                                     )}
                                     <div className="p-4 flex items-center gap-4">
                                         <div className="neumorphic-icon-container w-10 h-10 flex-shrink-0 rounded-full flex items-center justify-center"><MapPin className="w-5 h-5 text-blue-500" /></div>
                                         <div>
-                                            <h4 className="font-semibold">{stop.title}</h4>
-                                            <p className="text-xs text-gray-500">{stop.stop_type}</p>
+                                            <h4 className="font-semibold">{stopData.title}</h4>
+                                            <p className="text-xs text-gray-500">{stopData.stop_type}</p>
                                         </div>
                                     </div>
                                 </div>
-                            ))}
+                            )})}
                         </div>
                     </div>
 
@@ -141,17 +143,19 @@ export default function TombstoneTourPage() {
                                     <Button onClick={handlePaywallOpen} className="neumorphic-button bg-blue-500 text-white">Unlock Detours</Button>
                                 </div>
                             )}
-                            {loopPois.slice(0, 4).map(poi => (
-                                <div key={poi.poi_id} className="neumorphic-feature-card p-4 rounded-xl flex items-center gap-4">
+                            {loopPois.slice(0, 4).map(poi => {
+                                const poiData = poi.data || poi;
+                                return (
+                                <div key={poiData.poi_id} className="neumorphic-feature-card p-4 rounded-xl flex items-center gap-4">
                                     <div className="neumorphic-icon-container w-10 h-10 flex-shrink-0 rounded-full flex items-center justify-center">
-                                        {poi.category.includes('Eat') ? <Utensils className="w-5 h-5 text-red-500"/> : <Camera className="w-5 h-5 text-purple-500" />}
+                                        {poiData.category.includes('Eat') ? <Utensils className="w-5 h-5 text-red-500"/> : <Camera className="w-5 h-5 text-purple-500" />}
                                     </div>
                                     <div>
-                                        <h4 className="font-semibold">{poi.name}</h4>
-                                        <p className="text-xs text-gray-500">{poi.notes}</p>
+                                        <h4 className="font-semibold">{poiData.name}</h4>
+                                        <p className="text-xs text-gray-500">{poiData.notes}</p>
                                     </div>
                                 </div>
-                            ))}
+                            )})}
                             <div className="text-center text-sm text-gray-500 pt-2">...and {loopPois.length - 4} more</div>
                         </div>
                     </div>
