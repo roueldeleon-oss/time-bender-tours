@@ -126,12 +126,20 @@ export default function TombstoneExperiencePage() {
                 <div className="grid lg:grid-cols-5 gap-6">
                     <div className="lg:col-span-3">
                         <div className="neumorphic-card p-6 rounded-2xl">
-                            {currentStop.then_image_url && (
+                            {currentStop.then_image_url ? (
                                 <img 
                                     src={currentStop.then_image_url} 
                                     alt={currentStop.title}
                                     className="w-full h-64 object-cover rounded-xl mb-4"
+                                    onError={(e) => console.error('Image load error:', currentStop.then_image_url)}
                                 />
+                            ) : (
+                                <div className="w-full h-64 bg-gray-200 rounded-xl mb-4 flex items-center justify-center text-gray-500">
+                                    <div className="text-center">
+                                        <p>No image available</p>
+                                        <p className="text-xs mt-2">Stop ID: {currentStop.stop_id}</p>
+                                    </div>
+                                </div>
                             )}
                              <div className="neumorphic-card-inset p-4 rounded-xl mb-4">
                                 <h2 className="text-2xl font-bold text-gray-800 mb-2 flex items-center gap-2"><MapPin className="w-5 h-5 text-blue-500"/> {currentStop.title}</h2>

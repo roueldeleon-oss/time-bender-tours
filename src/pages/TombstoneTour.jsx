@@ -114,12 +114,17 @@ export default function TombstoneTourPage() {
                                 const stopData = stop.data || stop;
                                 return (
                                 <div key={stopData.stop_id} className="neumorphic-feature-card rounded-xl overflow-hidden">
-                                    {stopData.then_image_url && (
+                                    {stopData.then_image_url ? (
                                         <img 
                                             src={stopData.then_image_url} 
                                             alt={stopData.title}
                                             className="w-full h-40 object-cover"
+                                            onError={(e) => console.error('Image failed to load:', stopData.then_image_url)}
                                         />
+                                    ) : (
+                                        <div className="w-full h-40 bg-gray-200 flex items-center justify-center text-xs text-gray-500">
+                                            No image URL
+                                        </div>
                                     )}
                                     <div className="p-4 flex items-center gap-4">
                                         <div className="neumorphic-icon-container w-10 h-10 flex-shrink-0 rounded-full flex items-center justify-center"><MapPin className="w-5 h-5 text-blue-500" /></div>
