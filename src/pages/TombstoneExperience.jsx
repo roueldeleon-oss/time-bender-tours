@@ -20,6 +20,8 @@ export default function TombstoneExperiencePage() {
     const loop = new URLSearchParams(location.search).get('loop') || 'eastside';
     const tourStops = stops.filter(s => (s.data?.loop || s.loop)?.toLowerCase().includes(loop)).sort((a,b) => (a.data?.order || a.order) - (b.data?.order || b.order)).map(s => s.data || s);
     const currentStop = tourStops[currentStopIndex];
+    console.log('Current stop:', currentStop);
+    console.log('Current stop image URL:', currentStop?.then_image_url);
     const nearbyPois = currentStop ? pois.filter(p => (p.data?.near_stop_id || p.near_stop_id) === currentStop.stop_id).map(p => p.data || p) : [];
 
     useEffect(() => {
@@ -33,7 +35,8 @@ export default function TombstoneExperiencePage() {
 
             const allStops = await base44.entities.TombstoneStop.list();
             const allPois = await base44.entities.TombstonePOI.list();
-            console.log('Fetched stops:', allStops);
+            console.log('EXPERIENCE - RAW stops:', allStops);
+            console.log('EXPERIENCE - First stop:', allStops[0]);
             setStops(allStops);
             setPois(allPois);
 
