@@ -35,8 +35,8 @@ export default function TombstoneExperiencePage() {
 
             const allStops = await TombstoneStop.list();
             const allPois = await TombstonePOI.list();
-            setStops(allStops);
-            setPois(allPois);
+            setStops(allStops.map(s => s.data || s));
+            setPois(allPois.map(p => p.data || p));
 
             if (user) {
                 AuditEvent.create({

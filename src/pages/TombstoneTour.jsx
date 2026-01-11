@@ -42,8 +42,8 @@ export default function TombstoneTourPage() {
             // Fetch stops and POIs
             const allStops = await TombstoneStop.list();
             const allPois = await TombstonePOI.list();
-            setStops(allStops);
-            setPois(allPois);
+            setStops(allStops.map(s => s.data || s));
+            setPois(allPois.map(p => p.data || p));
         };
         fetchData();
     }, []);
