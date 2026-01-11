@@ -5,9 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, ArrowRight, Play, Pause, Volume2, MapPin, Camera, Utensils } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { User } from '@/entities/User';
-import { AuditEvent } from '@/entities/AuditEvent';
-import { TombstoneStop, TombstonePOI } from '@/entities/TombstoneStop';
+import { base44 } from '@/api/base44Client';
 
 export default function TombstoneExperiencePage() {
     const [currentStopIndex, setCurrentStopIndex] = useState(0);
@@ -28,18 +26,18 @@ export default function TombstoneExperiencePage() {
         synth.current = window.speechSynthesis;
         const fetchData = async () => {
             try {
-                const currentUser = await User.me();
+                const currentUser = await base44.auth.me();
                 setUser(currentUser);
                 setHasFoodPack((currentUser.unlocked_packs || []).includes('tombstone_food_photo_pack'));
             } catch (error) { console.log("User not logged in"); }
 
-            const allStops = await TombstoneStop.list();
-            const allPois = await TombstonePOI.list();
-            setStops(allStops.map(s => s.data || s));
-            setPois(allPois.map(p => p.data || p));
+            const allStops = await base44.entities.TombstoneStop.list();
+            const allPois = await base44.entities.TombstonePOI.list();
+            setStops(allStops);
+            setPois(allPois);
 
             if (user) {
-                AuditEvent.create({
+                await base44.entities.AuditEvent.create({
                     event_name: 'route_start',
                     user_email: user.email,
                     properties: { loop: loop }
@@ -83,7 +81,7 @@ export default function TombstoneExperiencePage() {
         synth.current.speak(utterance);
         setIsPlaying(true);
          if (user) {
-            AuditEvent.create({
+            base44.entities.AuditEvent.create({
                 event_name: 'audio_play',
                 user_email: user.email,
                 properties: { stop_id: currentStop.stop_id }

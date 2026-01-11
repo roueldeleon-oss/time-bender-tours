@@ -3,9 +3,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, Play, MapPin, Camera, Utensils, Lock, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { User } from '@/entities/User';
-import { AuditEvent } from '@/entities/AuditEvent';
-import { TombstoneStop, TombstonePOI } from '@/entities/TombstoneStop';
+import { base44 } from '@/api/base44Client';
 import FoodPhotoPaywall from '../components/tours/FoodPhotoPaywall';
 
 const tourModes = {
@@ -31,19 +29,19 @@ export default function TombstoneTourPage() {
     useEffect(() => {
         const fetchData = async () => {
             try {
-                const currentUser = await User.me();
+                const currentUser = await base44.auth.me();
                 setUser(currentUser);
                 const unlocked = currentUser.unlocked_packs || [];
                 setHasFoodPack(unlocked.includes('tombstone_food_photo_pack'));
-                AuditEvent.create({ event_name: 'view_tour_overview', user_email: currentUser.email, properties: { tour_id: 'tombstone' } });
+                await base44.entities.AuditEvent.create({ event_name: 'view_tour_overview', user_email: currentUser.email, properties: { tour_id: 'tombstone' } });
             } catch (error) {
                 console.log("User not logged in");
             }
             // Fetch stops and POIs
-            const allStops = await TombstoneStop.list();
-            const allPois = await TombstonePOI.list();
-            setStops(allStops.map(s => s.data || s));
-            setPois(allPois.map(p => p.data || p));
+            const allStops = await base44.entities.TombstoneStop.list();
+            const allPois = await base44.entities.TombstonePOI.list();
+            setStops(allStops);
+            setPois(allPois);
         };
         fetchData();
     }, []);
@@ -53,12 +51,12 @@ export default function TombstoneTourPage() {
     };
     
     const handlePaywallOpen = () => {
-        AuditEvent.create({ event_name: 'view_paywall', user_email: user?.email, properties: { sku: 'tombstone_food_photo_pack', source: 'tour_overview' } });
+        base44.entities.AuditEvent.create({ event_name: 'view_paywall', user_email: user?.email, properties: { sku: 'tombstone_food_photo_pack', source: 'tour_overview' } });
         setShowPaywall(true);
     }
 
     const handleStartTour = () => {
-        AuditEvent.create({ event_name: 'start_tour', user_email: user?.email, properties: { tour_id: 'tombstone', loop: selectedLoop } });
+        base44.entities.AuditEvent.create({ event_name: 'start_tour', user_email: user?.email, properties: { tour_id: 'tombstone', loop: selectedLoop } });
     };
 
     const loopStops = stops.filter(s => s.loop.toLowerCase().includes(selectedLoop));
