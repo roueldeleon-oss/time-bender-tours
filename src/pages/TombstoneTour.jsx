@@ -61,13 +61,20 @@ export default function TombstoneTourPage() {
         base44.entities.AuditEvent.create({ event_name: 'start_tour', user_email: user?.email, properties: { tour_id: 'tombstone', loop: selectedLoop } });
     };
 
-    const loopStops = stops.filter(s => s.loop?.toLowerCase().includes(selectedLoop));
+    console.log('🔴 RENDER - Total stops:', stops.length);
+    console.log('🔴 RENDER - First stop from state:', stops[0]);
+    console.log('🔴 RENDER - selectedLoop:', selectedLoop);
+    
+    const loopStops = stops.filter(s => {
+        const match = s.loop?.toLowerCase().includes(selectedLoop);
+        console.log('🔴 Checking stop:', s.stop_id, 'loop:', s.loop, 'matches:', match);
+        return match;
+    });
     const loopPois = pois.filter(p => p.loop?.toLowerCase().includes(selectedLoop));
     
-    console.log('🔴 RENDER - Total stops:', stops.length);
     console.log('🔴 RENDER - Loop stops:', loopStops.length);
-    console.log('🔴 RENDER - First stop full object:', loopStops[0]);
-    console.log('🔴 RENDER - First stop image URL:', loopStops[0]?.data?.then_image_url);
+    console.log('🔴 RENDER - First loop stop:', loopStops[0]);
+    console.log('🔴 RENDER - First loop stop image URL:', loopStops[0]?.then_image_url);
 
     return (
         <div className="min-h-screen bg-[#e0e0e0] p-4">
