@@ -44,10 +44,14 @@ export default function ToursDiscovery() {
     return matchesSearch && matchesCategory;
   });
 
-  const filteredTours = tours.filter(t =>
-    t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    t.description.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredTours = tours.filter(t => {
+    const matchesSearch = t.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         t.description.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = selectedCategory === 'all' ||
+                           (selectedCategory === 'free' && t.tour_type === 'free') ||
+                           (selectedCategory === 'premium' && t.tour_type !== 'free');
+    return matchesSearch && matchesCategory;
+  });
 
   // Sort tours: Featured free tours first, then free, then premium
   const sortedTours = [...filteredTours].sort((a, b) => {
