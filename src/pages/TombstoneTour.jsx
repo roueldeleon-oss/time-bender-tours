@@ -148,13 +148,13 @@ export default function TombstoneTourPage() {
                                 </div>
                             )}
                             {loopPois.slice(0, 4).map(poi => (
-                                <div key={poi.data.poi_id} className="neumorphic-feature-card p-4 rounded-xl flex items-center gap-4">
+                                <div key={poi.poi_id} className="neumorphic-feature-card p-4 rounded-xl flex items-center gap-4">
                                     <div className="neumorphic-icon-container w-10 h-10 flex-shrink-0 rounded-full flex items-center justify-center">
-                                        {poi.data.category.includes('Eat') ? <Utensils className="w-5 h-5 text-red-500"/> : <Camera className="w-5 h-5 text-purple-500" />}
+                                        {poi.category.includes('Eat') ? <Utensils className="w-5 h-5 text-red-500"/> : <Camera className="w-5 h-5 text-purple-500" />}
                                     </div>
                                     <div>
-                                        <h4 className="font-semibold">{poi.data.name}</h4>
-                                        <p className="text-xs text-gray-500">{poi.data.notes}</p>
+                                        <h4 className="font-semibold">{poi.name}</h4>
+                                        <p className="text-xs text-gray-500">{poi.notes}</p>
                                     </div>
                                 </div>
                             ))}
