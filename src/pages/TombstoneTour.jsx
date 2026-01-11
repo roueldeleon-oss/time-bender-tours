@@ -6,6 +6,8 @@ import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import FoodPhotoPaywall from '../components/tours/FoodPhotoPaywall';
 
+console.log('🔵 TombstoneTour.js FILE IS LOADING');
+
 const tourModes = {
     walk: { label: 'Walk', time: '2-3 hrs', icon: '🚶‍♂️' },
     bike: { label: 'Bike/Scoot', time: '1-1.5 hrs', icon: '🚴‍♂️' },
