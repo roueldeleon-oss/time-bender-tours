@@ -536,12 +536,12 @@ export default function TourNavigator({ stops, allStops = [], skippedStops = [],
             </div>
           )}
 
-          <div className="flex justify-between items-center mt-6 gap-2">
+          <div className="flex justify-between items-center mt-6 gap-2 flex-wrap">
             <Button
               onClick={handlePrevStop}
               disabled={currentStopIndex === 0}
               variant="outline"
-              className="px-6"
+              className="px-3 sm:px-6 text-sm sm:text-base"
             >
               Previous
             </Button>
@@ -550,7 +550,7 @@ export default function TourNavigator({ stops, allStops = [], skippedStops = [],
               <Button
                 onClick={handleSkipCurrent}
                 variant="outline"
-                className="px-4 text-red-600 border-red-300 hover:bg-red-50"
+                className="px-2 sm:px-4 text-red-600 border-red-300 hover:bg-red-50 text-sm sm:text-base"
               >
                 Skip This
               </Button>
@@ -558,7 +558,7 @@ export default function TourNavigator({ stops, allStops = [], skippedStops = [],
 
             {currentStopIndex === stops.length - 1 ? (
               <Link to={createPageUrl('TourComplete?tour_id=' + tourId)}>
-                <Button className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-8">
+                <Button className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-3 sm:px-8 text-sm sm:text-base">
                   Complete Tour
                   <CheckCircle className="w-4 h-4 ml-2" />
                 </Button>
@@ -566,7 +566,7 @@ export default function TourNavigator({ stops, allStops = [], skippedStops = [],
             ) : (
               <Button
                 onClick={handleNextStop}
-                className="bg-green-500 text-white px-8 hover:bg-green-600"
+                className="bg-green-500 text-white px-3 sm:px-8 hover:bg-green-600 text-sm sm:text-base"
               >
                 Next Stop
                 <ArrowRight className="w-4 h-4 ml-2" />
