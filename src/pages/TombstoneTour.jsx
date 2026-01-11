@@ -60,6 +60,11 @@ export default function TombstoneTourPage() {
 
     const loopStops = stops.filter(s => s.data?.loop?.toLowerCase().includes(selectedLoop));
     const loopPois = pois.filter(p => p.data?.loop?.toLowerCase().includes(selectedLoop));
+    
+    console.log('🔴 RENDER - Total stops:', stops.length);
+    console.log('🔴 RENDER - Loop stops:', loopStops.length);
+    console.log('🔴 RENDER - First stop full object:', loopStops[0]);
+    console.log('🔴 RENDER - First stop image URL:', loopStops[0]?.data?.then_image_url);
 
     return (
         <div className="min-h-screen bg-[#e0e0e0] p-4">
