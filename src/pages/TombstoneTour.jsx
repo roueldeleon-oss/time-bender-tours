@@ -61,8 +61,8 @@ export default function TombstoneTourPage() {
         base44.entities.AuditEvent.create({ event_name: 'start_tour', user_email: user?.email, properties: { tour_id: 'tombstone', loop: selectedLoop } });
     };
 
-    const loopStops = stops.filter(s => s.data?.loop?.toLowerCase().includes(selectedLoop));
-    const loopPois = pois.filter(p => p.data?.loop?.toLowerCase().includes(selectedLoop));
+    const loopStops = stops.filter(s => s.loop?.toLowerCase().includes(selectedLoop));
+    const loopPois = pois.filter(p => p.loop?.toLowerCase().includes(selectedLoop));
     
     console.log('🔴 RENDER - Total stops:', stops.length);
     console.log('🔴 RENDER - Loop stops:', loopStops.length);
