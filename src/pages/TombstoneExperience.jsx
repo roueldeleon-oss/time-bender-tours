@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -125,6 +124,13 @@ export default function TombstoneExperiencePage() {
                 <div className="grid lg:grid-cols-5 gap-6">
                     <div className="lg:col-span-3">
                         <div className="neumorphic-card p-6 rounded-2xl">
+                            {currentStop.then_image_url && (
+                                <img 
+                                    src={currentStop.then_image_url} 
+                                    alt={currentStop.title}
+                                    className="w-full h-64 object-cover rounded-xl mb-4"
+                                />
+                            )}
                              <div className="neumorphic-card-inset p-4 rounded-xl mb-4">
                                 <h2 className="text-2xl font-bold text-gray-800 mb-2 flex items-center gap-2"><MapPin className="w-5 h-5 text-blue-500"/> {currentStop.title}</h2>
                                 <p className="text-gray-700 leading-relaxed">{currentStop.audio_text}</p>
