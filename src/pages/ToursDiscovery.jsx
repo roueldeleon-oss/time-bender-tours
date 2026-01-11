@@ -27,6 +27,19 @@ export default function ToursDiscovery() {
     initialData: []
   });
 
+  const { data: tourStopCounts = {} } = useQuery({
+    queryKey: ['tourStopCounts'],
+    queryFn: async () => {
+      const allStops = await base44.entities.TourStop.list();
+      const counts = {};
+      allStops.forEach(stop => {
+        counts[stop.tour_id] = (counts[stop.tour_id] || 0) + 1;
+      });
+      return counts;
+    },
+    initialData: {}
+  });
+
   const { data: neighborhoods = [], isLoading: loadingNeighborhoods } = useQuery({
     queryKey: ['neighborhoods'],
     queryFn: () => base44.entities.Neighborhood.list(),
@@ -212,7 +225,7 @@ export default function ToursDiscovery() {
                           </div>
                           <div className="flex items-center gap-1">
                             <MapPin className="w-4 h-4" />
-                            <span>{tour.stops?.length || 0} stops</span>
+                            <span>{tourStopCounts[tour.id] || 0} stops</span>
                           </div>
                           {tour.total_ratings > 0 && (
                             <div className="flex items-center gap-1">
