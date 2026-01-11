@@ -27,6 +27,7 @@ export default function TombstoneTourPage() {
     const [pois, setPois] = useState([]);
 
     useEffect(() => {
+        console.log('🔴 COMPONENT MOUNTED');
         const fetchData = async () => {
             try {
                 const currentUser = await base44.auth.me();
@@ -39,6 +40,8 @@ export default function TombstoneTourPage() {
             }
             const allStops = await base44.entities.TombstoneStop.list();
             const allPois = await base44.entities.TombstonePOI.list();
+            console.log('🔴 FETCHED - All stops:', allStops);
+            console.log('🔴 FETCHED - First stop:', allStops[0]);
             setStops(allStops);
             setPois(allPois);
         };
