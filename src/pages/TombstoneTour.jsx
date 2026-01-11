@@ -121,14 +121,22 @@ export default function TombstoneTourPage() {
                     <div>
                         <h3 className="text-2xl font-bold text-gray-800 mb-4">{loops[selectedLoop].name} Stops ({loopStops.length})</h3>
                         <div className="space-y-4">
-                            {loopStops.sort((a,b) => a.order - b.order).map(stop => (
+                            {loopStops.sort((a,b) => a.order - b.order).map(stop => {
+                                console.log('🔴 Rendering stop:', stop.stop_id, 'has image:', !!stop.then_image_url, 'URL:', stop.then_image_url);
+                                return (
                                 <div key={stop.stop_id} className="neumorphic-feature-card rounded-xl overflow-hidden">
-                                    {stop.then_image_url && (
+                                    {stop.then_image_url ? (
                                         <img 
                                             src={stop.then_image_url} 
                                             alt={stop.title}
                                             className="w-full h-40 object-cover"
+                                            onLoad={() => console.log('🟢 Image loaded:', stop.stop_id)}
+                                            onError={(e) => console.error('🔴 Image failed:', stop.stop_id, e)}
                                         />
+                                    ) : (
+                                        <div className="w-full h-40 bg-gray-200 flex items-center justify-center">
+                                            <p className="text-gray-500">No image</p>
+                                        </div>
                                     )}
                                     <div className="p-4 flex items-center gap-4">
                                         <div className="neumorphic-icon-container w-10 h-10 flex-shrink-0 rounded-full flex items-center justify-center"><MapPin className="w-5 h-5 text-blue-500" /></div>
@@ -138,7 +146,7 @@ export default function TombstoneTourPage() {
                                         </div>
                                     </div>
                                 </div>
-                            ))}
+                            )})}
                         </div>
                     </div>
 
