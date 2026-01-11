@@ -18,11 +18,9 @@ export default function TombstoneExperiencePage() {
     const location = useLocation();
 
     const loop = new URLSearchParams(location.search).get('loop') || 'eastside';
-    const tourStops = stops.filter(s => (s.data?.loop || s.loop)?.toLowerCase().includes(loop)).sort((a,b) => (a.data?.order || a.order) - (b.data?.order || b.order)).map(s => s.data || s);
+    const tourStops = stops.filter(s => s.data?.loop?.toLowerCase().includes(loop)).sort((a,b) => a.data.order - b.data.order).map(s => s.data);
     const currentStop = tourStops[currentStopIndex];
-    console.log('Current stop:', currentStop);
-    console.log('Current stop image URL:', currentStop?.then_image_url);
-    const nearbyPois = currentStop ? pois.filter(p => (p.data?.near_stop_id || p.near_stop_id) === currentStop.stop_id).map(p => p.data || p) : [];
+    const nearbyPois = currentStop ? pois.filter(p => p.data?.near_stop_id === currentStop.stop_id).map(p => p.data) : [];
 
     useEffect(() => {
         synth.current = window.speechSynthesis;
@@ -35,8 +33,6 @@ export default function TombstoneExperiencePage() {
 
             const allStops = await base44.entities.TombstoneStop.list();
             const allPois = await base44.entities.TombstonePOI.list();
-            console.log('EXPERIENCE - RAW stops:', allStops);
-            console.log('EXPERIENCE - First stop:', allStops[0]);
             setStops(allStops);
             setPois(allPois);
 
@@ -126,20 +122,12 @@ export default function TombstoneExperiencePage() {
                 <div className="grid lg:grid-cols-5 gap-6">
                     <div className="lg:col-span-3">
                         <div className="neumorphic-card p-6 rounded-2xl">
-                            {currentStop.then_image_url ? (
+                            {currentStop.then_image_url && (
                                 <img 
                                     src={currentStop.then_image_url} 
                                     alt={currentStop.title}
                                     className="w-full h-64 object-cover rounded-xl mb-4"
-                                    onError={(e) => console.error('Image load error:', currentStop.then_image_url)}
                                 />
-                            ) : (
-                                <div className="w-full h-64 bg-gray-200 rounded-xl mb-4 flex items-center justify-center text-gray-500">
-                                    <div className="text-center">
-                                        <p>No image available</p>
-                                        <p className="text-xs mt-2">Stop ID: {currentStop.stop_id}</p>
-                                    </div>
-                                </div>
                             )}
                              <div className="neumorphic-card-inset p-4 rounded-xl mb-4">
                                 <h2 className="text-2xl font-bold text-gray-800 mb-2 flex items-center gap-2"><MapPin className="w-5 h-5 text-blue-500"/> {currentStop.title}</h2>
@@ -164,11 +152,11 @@ export default function TombstoneExperiencePage() {
                                     <div key={poi.poi_id} className={`neumorphic-feature-card p-3 rounded-lg ${!hasFoodPack ? 'opacity-60' : ''}`}>
                                         <div className="flex items-center gap-3">
                                             <div className="neumorphic-icon-container w-8 h-8 flex-shrink-0 rounded-full flex items-center justify-center">
-                                                {poi.category.includes('Eat') ? <Utensils className="w-4 h-4 text-red-500"/> : <Camera className="w-4 h-4 text-purple-500" />}
+                                                {poi.category?.includes('Eat') ? <Utensils className="w-4 h-4 text-red-500"/> : <Camera className="w-4 h-4 text-purple-500" />}
                                             </div>
                                             <div>
                                                 <h5 className="font-semibold text-sm">{poi.name}</h5>
-                                                {hasFoodPack && <p className="text-xs text-gray-500">{poi.notes}</p>}
+                                                {hasFoodPack && poi.notes && <p className="text-xs text-gray-500">{poi.notes}</p>}
                                             </div>
                                         </div>
                                     </div>

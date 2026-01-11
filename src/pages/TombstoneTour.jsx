@@ -6,8 +6,6 @@ import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
 import FoodPhotoPaywall from '../components/tours/FoodPhotoPaywall';
 
-console.log('🔵 TombstoneTour.js FILE IS LOADING');
-
 const tourModes = {
     walk: { label: 'Walk', time: '2-3 hrs', icon: '🚶‍♂️' },
     bike: { label: 'Bike/Scoot', time: '1-1.5 hrs', icon: '🚴‍♂️' },
@@ -21,41 +19,30 @@ const loops = {
 };
 
 export default function TombstoneTourPage() {
-    console.log('TombstoneTourPage RENDERING');
     const [selectedLoop, setSelectedLoop] = useState('eastside');
     const [user, setUser] = useState(null);
     const [hasFoodPack, setHasFoodPack] = useState(false);
     const [showPaywall, setShowPaywall] = useState(false);
     const [stops, setStops] = useState([]);
     const [pois, setPois] = useState([]);
-    
-    console.log('Current stops state:', stops.length, stops);
 
     useEffect(() => {
-        console.log('useEffect RUNNING');
         const fetchData = async () => {
-            console.log('fetchData starting...');
             try {
                 const currentUser = await base44.auth.me();
-                console.log('Got user:', currentUser);
                 setUser(currentUser);
                 const unlocked = currentUser.unlocked_packs || [];
                 setHasFoodPack(unlocked.includes('tombstone_food_photo_pack'));
                 await base44.entities.AuditEvent.create({ event_name: 'view_tour_overview', user_email: currentUser.email, properties: { tour_id: 'tombstone' } });
             } catch (error) {
-                console.log("User not logged in", error);
+                console.log("User not logged in");
             }
-            // Fetch stops and POIs
-            console.log('About to fetch stops...');
             const allStops = await base44.entities.TombstoneStop.list();
-            console.log('GOT STOPS:', allStops);
             const allPois = await base44.entities.TombstonePOI.list();
-            console.log('GOT POIS:', allPois);
             setStops(allStops);
             setPois(allPois);
-            console.log('State updated');
         };
-        fetchData().catch(err => console.error('fetchData error:', err));
+        fetchData();
     }, []);
 
     const handleUnlock = () => {
@@ -71,10 +58,8 @@ export default function TombstoneTourPage() {
         base44.entities.AuditEvent.create({ event_name: 'start_tour', user_email: user?.email, properties: { tour_id: 'tombstone', loop: selectedLoop } });
     };
 
-    const loopStops = stops.filter(s => (s.data?.loop || s.loop)?.toLowerCase().includes(selectedLoop));
-    const loopPois = pois.filter(p => (p.data?.loop || p.loop)?.toLowerCase().includes(selectedLoop));
-    
-    console.log('loopStops:', loopStops.length, loopStops);
+    const loopStops = stops.filter(s => s.data?.loop?.toLowerCase().includes(selectedLoop));
+    const loopPois = pois.filter(p => p.data?.loop?.toLowerCase().includes(selectedLoop));
 
     return (
         <div className="min-h-screen bg-[#e0e0e0] p-4">
@@ -121,31 +106,24 @@ export default function TombstoneTourPage() {
                     <div>
                         <h3 className="text-2xl font-bold text-gray-800 mb-4">{loops[selectedLoop].name} Stops ({loopStops.length})</h3>
                         <div className="space-y-4">
-                            {loopStops.sort((a,b) => (a.data?.order || a.order) - (b.data?.order || b.order)).map(stop => {
-                                const stopData = stop.data || stop;
-                                return (
-                                <div key={stopData.stop_id} className="neumorphic-feature-card rounded-xl overflow-hidden">
-                                    {stopData.then_image_url ? (
+                            {loopStops.sort((a,b) => a.data.order - b.data.order).map(stop => (
+                                <div key={stop.data.stop_id} className="neumorphic-feature-card rounded-xl overflow-hidden">
+                                    {stop.data.then_image_url && (
                                         <img 
-                                            src={stopData.then_image_url} 
-                                            alt={stopData.title}
+                                            src={stop.data.then_image_url} 
+                                            alt={stop.data.title}
                                             className="w-full h-40 object-cover"
-                                            onError={(e) => console.error('Image failed to load:', stopData.then_image_url)}
                                         />
-                                    ) : (
-                                        <div className="w-full h-40 bg-gray-200 flex items-center justify-center text-xs text-gray-500">
-                                            No image URL
-                                        </div>
                                     )}
                                     <div className="p-4 flex items-center gap-4">
                                         <div className="neumorphic-icon-container w-10 h-10 flex-shrink-0 rounded-full flex items-center justify-center"><MapPin className="w-5 h-5 text-blue-500" /></div>
                                         <div>
-                                            <h4 className="font-semibold">{stopData.title}</h4>
-                                            <p className="text-xs text-gray-500">{stopData.stop_type}</p>
+                                            <h4 className="font-semibold">{stop.data.title}</h4>
+                                            <p className="text-xs text-gray-500">{stop.data.stop_type}</p>
                                         </div>
                                     </div>
                                 </div>
-                            )})}
+                            ))}
                         </div>
                     </div>
 
@@ -161,19 +139,17 @@ export default function TombstoneTourPage() {
                                     <Button onClick={handlePaywallOpen} className="neumorphic-button bg-blue-500 text-white">Unlock Detours</Button>
                                 </div>
                             )}
-                            {loopPois.slice(0, 4).map(poi => {
-                                const poiData = poi.data || poi;
-                                return (
-                                <div key={poiData.poi_id} className="neumorphic-feature-card p-4 rounded-xl flex items-center gap-4">
+                            {loopPois.slice(0, 4).map(poi => (
+                                <div key={poi.data.poi_id} className="neumorphic-feature-card p-4 rounded-xl flex items-center gap-4">
                                     <div className="neumorphic-icon-container w-10 h-10 flex-shrink-0 rounded-full flex items-center justify-center">
-                                        {poiData.category.includes('Eat') ? <Utensils className="w-5 h-5 text-red-500"/> : <Camera className="w-5 h-5 text-purple-500" />}
+                                        {poi.data.category.includes('Eat') ? <Utensils className="w-5 h-5 text-red-500"/> : <Camera className="w-5 h-5 text-purple-500" />}
                                     </div>
                                     <div>
-                                        <h4 className="font-semibold">{poiData.name}</h4>
-                                        <p className="text-xs text-gray-500">{poiData.notes}</p>
+                                        <h4 className="font-semibold">{poi.data.name}</h4>
+                                        <p className="text-xs text-gray-500">{poi.data.notes}</p>
                                     </div>
                                 </div>
-                            )})}
+                            ))}
                             <div className="text-center text-sm text-gray-500 pt-2">...and {loopPois.length - 4} more</div>
                         </div>
                     </div>
