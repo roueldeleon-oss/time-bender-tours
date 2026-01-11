@@ -19,34 +19,41 @@ const loops = {
 };
 
 export default function TombstoneTourPage() {
+    console.log('TombstoneTourPage RENDERING');
     const [selectedLoop, setSelectedLoop] = useState('eastside');
     const [user, setUser] = useState(null);
     const [hasFoodPack, setHasFoodPack] = useState(false);
     const [showPaywall, setShowPaywall] = useState(false);
     const [stops, setStops] = useState([]);
     const [pois, setPois] = useState([]);
+    
+    console.log('Current stops state:', stops.length, stops);
 
     useEffect(() => {
+        console.log('useEffect RUNNING');
         const fetchData = async () => {
+            console.log('fetchData starting...');
             try {
                 const currentUser = await base44.auth.me();
+                console.log('Got user:', currentUser);
                 setUser(currentUser);
                 const unlocked = currentUser.unlocked_packs || [];
                 setHasFoodPack(unlocked.includes('tombstone_food_photo_pack'));
                 await base44.entities.AuditEvent.create({ event_name: 'view_tour_overview', user_email: currentUser.email, properties: { tour_id: 'tombstone' } });
             } catch (error) {
-                console.log("User not logged in");
+                console.log("User not logged in", error);
             }
             // Fetch stops and POIs
+            console.log('About to fetch stops...');
             const allStops = await base44.entities.TombstoneStop.list();
+            console.log('GOT STOPS:', allStops);
             const allPois = await base44.entities.TombstonePOI.list();
-            console.log('RAW Fetched stops:', allStops);
-            console.log('First stop structure:', allStops[0]);
-            console.log('First stop image URL:', allStops[0]?.data?.then_image_url || allStops[0]?.then_image_url);
+            console.log('GOT POIS:', allPois);
             setStops(allStops);
             setPois(allPois);
+            console.log('State updated');
         };
-        fetchData();
+        fetchData().catch(err => console.error('fetchData error:', err));
     }, []);
 
     const handleUnlock = () => {
@@ -64,6 +71,8 @@ export default function TombstoneTourPage() {
 
     const loopStops = stops.filter(s => (s.data?.loop || s.loop)?.toLowerCase().includes(selectedLoop));
     const loopPois = pois.filter(p => (p.data?.loop || p.loop)?.toLowerCase().includes(selectedLoop));
+    
+    console.log('loopStops:', loopStops.length, loopStops);
 
     return (
         <div className="min-h-screen bg-[#e0e0e0] p-4">
