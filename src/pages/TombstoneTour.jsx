@@ -38,8 +38,8 @@ export default function TombstoneTourPage() {
             } catch (error) {
                 console.log("User not logged in");
             }
-            const allStops = await base44.entities.TombstoneStop.list();
-            const allPois = await base44.entities.TombstonePOI.list();
+            const allStops = await base44.entities.TourStop.filter({ tour_id: 'eastside' });
+                          const allPois = await base44.entities.NeighborhoodPOI.list();
             console.log('🔴 FETCHED - All stops:', allStops);
             console.log('🔴 FETCHED - First stop:', allStops[0]);
             setStops(allStops);

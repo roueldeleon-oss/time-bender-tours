@@ -31,8 +31,8 @@ export default function TombstoneExperiencePage() {
                 setHasFoodPack((currentUser.unlocked_packs || []).includes('tombstone_food_photo_pack'));
             } catch (error) { console.log("User not logged in"); }
 
-            const allStops = await base44.entities.TombstoneStop.list();
-            const allPois = await base44.entities.TombstonePOI.list();
+            const allStops = await base44.entities.TourStop.filter({ tour_id: '69054c0074cf7535721223cb' });
+                      const allPois = await base44.entities.NeighborhoodPOI.list();
             setStops(allStops);
             setPois(allPois);
 
