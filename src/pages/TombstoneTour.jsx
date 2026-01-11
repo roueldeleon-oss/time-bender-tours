@@ -40,6 +40,7 @@ export default function TombstoneTourPage() {
             // Fetch stops and POIs
             const allStops = await base44.entities.TombstoneStop.list();
             const allPois = await base44.entities.TombstonePOI.list();
+            console.log('Fetched stops:', allStops);
             setStops(allStops);
             setPois(allPois);
         };
