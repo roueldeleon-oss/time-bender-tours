@@ -23,22 +23,23 @@ export default function NeighborhoodDetail() {
   }, []);
 
   const { data: neighborhood, isLoading: loadingNeighborhood } = useQuery({
-    queryKey: ['neighborhood', neighborhoodId],
+    queryKey: ['neighborhood', neighborhoodId, Date.now()],
     queryFn: async () => {
       const neighborhoods = await base44.entities.Neighborhood.filter({ neighborhood_id: neighborhoodId });
+      console.log('Fetched neighborhood data:', neighborhoods[0]);
       return neighborhoods[0];
     },
     enabled: !!neighborhoodId,
     staleTime: 0,
-    cacheTime: 0
+    gcTime: 0
   });
 
   const { data: allPOIs = [], isLoading: loadingPOIs } = useQuery({
-    queryKey: ['neighborhoodPOIs', neighborhoodId],
+    queryKey: ['neighborhoodPOIs', neighborhoodId, Date.now()],
     queryFn: () => base44.entities.NeighborhoodPOI.filter({ neighborhood_id: neighborhoodId }),
     enabled: !!neighborhoodId,
     staleTime: 0,
-    cacheTime: 0
+    gcTime: 0
   });
 
   const hasAccess = user?.role === 'admin' || neighborhood?.is_free || user?.unlocked_packs?.includes('neighborhoods_food_photo_pack');
