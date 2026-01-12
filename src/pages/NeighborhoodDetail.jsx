@@ -72,15 +72,26 @@ export default function NeighborhoodDetail() {
     : neighborhood.nightlife_featured_8 || [];
 
   // Match POIs by name from the featured array (normalize names for matching)
+  console.log('Featured Array:', featuredArray);
+  console.log('All POIs:', allPOIs.map(p => p.name));
+  
   const featuredPOIs = featuredArray
     .map(featuredItem => {
       // featuredItem is an object with {name, lat, lon}
-      return allPOIs.find(poi => {
+      const matchedPOI = allPOIs.find(poi => {
         // Normalize both names to handle special characters
         const poiName = poi.name.replace(/[-–—]/g, '-').toLowerCase().trim();
         const featuredName = featuredItem.name.replace(/[-–—]/g, '-').toLowerCase().trim();
-        return poiName === featuredName;
+        const matches = poiName === featuredName;
+        if (!matches) {
+          console.log(`No match: "${poiName}" vs "${featuredName}"`);
+        }
+        return matches;
       });
+      if (!matchedPOI) {
+        console.warn(`Could not find POI for: "${featuredItem.name}"`);
+      }
+      return matchedPOI;
     })
     .filter(Boolean) // Remove any undefined matches
     .map(poi => ({
@@ -90,6 +101,8 @@ export default function NeighborhoodDetail() {
         ? poi.best_modes.split(',').map(m => m.trim())
         : poi.best_modes
     }));
+  
+  console.log('Matched Featured POIs:', featuredPOIs.map(p => p.name));
 
   const activeStops = featuredPOIs.filter(poi => !skippedStops.includes(poi.id));
 
