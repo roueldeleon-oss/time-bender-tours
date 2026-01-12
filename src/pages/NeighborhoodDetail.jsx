@@ -80,25 +80,21 @@ export default function NeighborhoodDetail() {
     ? neighborhood.family_featured_8 || []
     : neighborhood.nightlife_featured_8 || [];
 
-  // Match POIs by name from the featured array (normalize names for matching)
+  // Match POIs by coordinates from the featured array (more reliable than name matching)
   console.log('Featured Array:', featuredArray);
-  console.log('All POIs:', allPOIs.map(p => p.name));
+  console.log('All POIs:', allPOIs.map(p => ({ name: p.name, lat: p.latitude, lon: p.longitude })));
   
   const featuredPOIs = featuredArray
     .map(featuredItem => {
-      // featuredItem is an object with {name, lat, lon}
+      // Match by coordinates (within 50m tolerance)
       const matchedPOI = allPOIs.find(poi => {
-        // Normalize both names to handle special characters
-        const poiName = poi.name.replace(/[-–—]/g, '-').toLowerCase().trim();
-        const featuredName = featuredItem.name.replace(/[-–—]/g, '-').toLowerCase().trim();
-        const matches = poiName === featuredName;
-        if (!matches) {
-          console.log(`No match: "${poiName}" vs "${featuredName}"`);
-        }
+        const latDiff = Math.abs(poi.latitude - featuredItem.lat);
+        const lonDiff = Math.abs(poi.longitude - featuredItem.lon);
+        const matches = latDiff < 0.001 && lonDiff < 0.001; // ~100m tolerance
         return matches;
       });
       if (!matchedPOI) {
-        console.warn(`Could not find POI for: "${featuredItem.name}"`);
+        console.warn(`Could not find POI for: "${featuredItem.name}" at ${featuredItem.lat}, ${featuredItem.lon}`);
       }
       return matchedPOI;
     })
