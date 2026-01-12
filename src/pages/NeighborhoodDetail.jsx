@@ -5,17 +5,16 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { MapPin, Navigation, Users, Moon, Lock, ArrowLeft, ExternalLink, CheckCircle } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion } from 'framer-motion';
 import TourNavigator from '../components/tours/TourNavigator';
 
 export default function NeighborhoodDetail() {
-  const urlParams = new URLSearchParams(window.location.search);
-  const neighborhoodId = urlParams.get('id');
+  const [searchParams] = useSearchParams();
+  const neighborhoodId = searchParams.get('id');
   
   console.log('🔍 NeighborhoodDetail loaded');
-  console.log('🔍 URL:', window.location.href);
   console.log('🔍 neighborhoodId from URL:', neighborhoodId);
   
   const [activeRoute, setActiveRoute] = useState('family');
