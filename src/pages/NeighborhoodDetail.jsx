@@ -13,6 +13,11 @@ import TourNavigator from '../components/tours/TourNavigator';
 export default function NeighborhoodDetail() {
   const urlParams = new URLSearchParams(window.location.search);
   const neighborhoodId = urlParams.get('id');
+  
+  console.log('🔍 NeighborhoodDetail loaded');
+  console.log('🔍 URL:', window.location.href);
+  console.log('🔍 neighborhoodId from URL:', neighborhoodId);
+  
   const [activeRoute, setActiveRoute] = useState('family');
   const [user, setUser] = useState(null);
   const [showNavigator, setShowNavigator] = useState(false);
