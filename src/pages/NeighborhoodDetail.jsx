@@ -29,8 +29,12 @@ export default function NeighborhoodDetail() {
   const { data: neighborhood, isLoading: loadingNeighborhood } = useQuery({
     queryKey: ['neighborhood', neighborhoodId, Date.now()],
     queryFn: async () => {
+      console.log('🔍 Fetching neighborhood with ID:', neighborhoodId);
       const neighborhoods = await base44.entities.Neighborhood.filter({ neighborhood_id: neighborhoodId });
-      console.log('Fetched neighborhood data:', neighborhoods[0]);
+      console.log('🔍 Fetched neighborhoods:', neighborhoods);
+      console.log('🔍 First neighborhood:', neighborhoods[0]);
+      console.log('🔍 family_featured_8:', neighborhoods[0]?.family_featured_8);
+      console.log('🔍 nightlife_featured_8:', neighborhoods[0]?.nightlife_featured_8);
       return neighborhoods[0];
     },
     enabled: !!neighborhoodId,
@@ -40,7 +44,13 @@ export default function NeighborhoodDetail() {
 
   const { data: allPOIs = [], isLoading: loadingPOIs } = useQuery({
     queryKey: ['neighborhoodPOIs', neighborhoodId, Date.now()],
-    queryFn: () => base44.entities.NeighborhoodPOI.filter({ neighborhood_id: neighborhoodId }),
+    queryFn: async () => {
+      console.log('🔍 Fetching POIs for neighborhood:', neighborhoodId);
+      const pois = await base44.entities.NeighborhoodPOI.filter({ neighborhood_id: neighborhoodId });
+      console.log('🔍 Fetched POIs count:', pois.length);
+      console.log('🔍 All POI names:', pois.map(p => p.name));
+      return pois;
+    },
     enabled: !!neighborhoodId,
     staleTime: 0,
     gcTime: 0
@@ -80,9 +90,11 @@ export default function NeighborhoodDetail() {
     ? neighborhood.family_featured_8 || []
     : neighborhood.nightlife_featured_8 || [];
 
-  // Match POIs by coordinates from the featured array (more reliable than name matching)
-  console.log('Featured Array:', featuredArray);
-  console.log('All POIs:', allPOIs.map(p => ({ name: p.name, lat: p.latitude, lon: p.longitude })));
+  console.log('🔍 Active Route:', activeRoute);
+  console.log('🔍 Featured Array length:', featuredArray.length);
+  console.log('🔍 Featured Array:', featuredArray);
+  console.log('🔍 All POIs count:', allPOIs.length);
+  console.log('🔍 All POIs:', allPOIs.map(p => ({ name: p.name, lat: p.latitude, lon: p.longitude })));
   
   const featuredPOIs = featuredArray
     .map(featuredItem => {
