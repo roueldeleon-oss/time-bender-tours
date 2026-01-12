@@ -231,6 +231,23 @@ export default function NeighborhoodDetail() {
           </Button>
         </Link>
 
+        {/* DEBUG INFO */}
+        <Card className="mb-4 bg-yellow-50 border-2 border-yellow-400">
+          <CardContent className="pt-6">
+            <h3 className="font-bold text-red-600 mb-2">🔍 DEBUG INFO</h3>
+            <div className="text-xs space-y-1 font-mono">
+              <p><strong>Neighborhood ID:</strong> {neighborhoodId}</p>
+              <p><strong>Active Route:</strong> {activeRoute}</p>
+              <p><strong>Featured Array Length:</strong> {featuredArray.length}</p>
+              <p><strong>All POIs Count:</strong> {allPOIs.length}</p>
+              <p><strong>Matched Featured POIs:</strong> {featuredPOIs.length}</p>
+              <p><strong>Family Featured:</strong> {JSON.stringify(neighborhood.family_featured_8?.slice(0, 2))}</p>
+              <p><strong>Nightlife Featured:</strong> {JSON.stringify(neighborhood.nightlife_featured_8?.slice(0, 2))}</p>
+              <p><strong>Sample POI Names:</strong> {allPOIs.slice(0, 3).map(p => p.name).join(', ')}</p>
+            </div>
+          </CardContent>
+        </Card>
+
         <Card className="mb-6">
           <CardHeader>
             <div className="flex items-start justify-between">
