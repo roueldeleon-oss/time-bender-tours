@@ -28,13 +28,17 @@ export default function NeighborhoodDetail() {
       const neighborhoods = await base44.entities.Neighborhood.filter({ neighborhood_id: neighborhoodId });
       return neighborhoods[0];
     },
-    enabled: !!neighborhoodId
+    enabled: !!neighborhoodId,
+    staleTime: 0,
+    cacheTime: 0
   });
 
   const { data: allPOIs = [], isLoading: loadingPOIs } = useQuery({
     queryKey: ['neighborhoodPOIs', neighborhoodId],
     queryFn: () => base44.entities.NeighborhoodPOI.filter({ neighborhood_id: neighborhoodId }),
-    enabled: !!neighborhoodId
+    enabled: !!neighborhoodId,
+    staleTime: 0,
+    cacheTime: 0
   });
 
   const hasAccess = user?.role === 'admin' || neighborhood?.is_free || user?.unlocked_packs?.includes('neighborhoods_food_photo_pack');
@@ -72,26 +76,15 @@ export default function NeighborhoodDetail() {
     : neighborhood.nightlife_featured_8 || [];
 
   // Match POIs by name from the featured array (normalize names for matching)
-  console.log('Featured Array:', featuredArray);
-  console.log('All POIs:', allPOIs.map(p => p.name));
-  
   const featuredPOIs = featuredArray
     .map(featuredItem => {
       // featuredItem is an object with {name, lat, lon}
-      const matchedPOI = allPOIs.find(poi => {
+      return allPOIs.find(poi => {
         // Normalize both names to handle special characters
         const poiName = poi.name.replace(/[-–—]/g, '-').toLowerCase().trim();
         const featuredName = featuredItem.name.replace(/[-–—]/g, '-').toLowerCase().trim();
-        const matches = poiName === featuredName;
-        if (!matches) {
-          console.log(`No match: "${poiName}" vs "${featuredName}"`);
-        }
-        return matches;
+        return poiName === featuredName;
       });
-      if (!matchedPOI) {
-        console.warn(`Could not find POI for: "${featuredItem.name}"`);
-      }
-      return matchedPOI;
     })
     .filter(Boolean) // Remove any undefined matches
     .map(poi => ({
@@ -101,8 +94,6 @@ export default function NeighborhoodDetail() {
         ? poi.best_modes.split(',').map(m => m.trim())
         : poi.best_modes
     }));
-  
-  console.log('Matched Featured POIs:', featuredPOIs.map(p => p.name));
 
   const activeStops = featuredPOIs.filter(poi => !skippedStops.includes(poi.id));
 
