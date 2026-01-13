@@ -42,7 +42,24 @@ export default function TourExperiencePage() {
     queryKey: ['tour', tourId],
     queryFn: async () => {
       const tours = await base44.entities.Tour.filter({ id: tourId });
-      return tours[0];
+      const foundTour = tours[0];
+      
+      // Check if this tour corresponds to a neighborhood (better experience)
+      if (foundTour && foundTour.tour_type === 'city_pack') {
+        const title = foundTour.title.toLowerCase();
+        const neighborhoodId = title.split(/\s+/)[0]; // "castleberry hill" -> "castleberry"
+        
+        const neighborhoods = await base44.entities.Neighborhood.filter({ neighborhood_id: neighborhoodId });
+        if (neighborhoods.length > 0) {
+          // Redirect to neighborhood detail page
+          setTimeout(() => {
+            window.location.href = createPageUrl(`NeighborhoodDetail?id=${neighborhoodId}`);
+          }, 0);
+          return null;
+        }
+      }
+      
+      return foundTour;
     },
     enabled: !!tourId
   });
