@@ -27,7 +27,7 @@ export default function NeighborhoodDetail() {
   }, []);
 
   const { data: neighborhood, isLoading: loadingNeighborhood } = useQuery({
-    queryKey: ['neighborhood', neighborhoodId, Date.now()],
+    queryKey: ['neighborhood', neighborhoodId],
     queryFn: async () => {
       console.log('🔍 Fetching neighborhood with ID:', neighborhoodId);
       const neighborhoods = await base44.entities.Neighborhood.filter({ neighborhood_id: neighborhoodId });
@@ -37,13 +37,11 @@ export default function NeighborhoodDetail() {
       console.log('🔍 nightlife_featured_8:', neighborhoods[0]?.nightlife_featured_8);
       return neighborhoods[0];
     },
-    enabled: !!neighborhoodId,
-    staleTime: 0,
-    gcTime: 0
+    enabled: !!neighborhoodId
   });
 
   const { data: allPOIs = [], isLoading: loadingPOIs } = useQuery({
-    queryKey: ['neighborhoodPOIs', neighborhoodId, Date.now()],
+    queryKey: ['neighborhoodPOIs', neighborhoodId],
     queryFn: async () => {
       console.log('🔍 Fetching POIs for neighborhood:', neighborhoodId);
       const pois = await base44.entities.NeighborhoodPOI.filter({ neighborhood_id: neighborhoodId });
@@ -51,9 +49,7 @@ export default function NeighborhoodDetail() {
       console.log('🔍 All POI names:', pois.map(p => p.name));
       return pois;
     },
-    enabled: !!neighborhoodId,
-    staleTime: 0,
-    gcTime: 0
+    enabled: !!neighborhoodId
   });
 
   const hasAccess = user?.role === 'admin' || neighborhood?.is_free || user?.unlocked_packs?.includes('neighborhoods_food_photo_pack');
