@@ -98,22 +98,21 @@ export default function NeighborhoodDetail() {
   
   const featuredPOIs = featuredArray
     .map(featuredItem => {
-      // Match by coordinates with 500m tolerance (0.005 degrees)
-      const matchedPOI = allPOIs.find(poi => {
-        const latDiff = Math.abs(poi.latitude - featuredItem.lat);
-        const lonDiff = Math.abs(poi.longitude - featuredItem.lon);
-        const matches = latDiff < 0.005 && lonDiff < 0.005; // ~500m tolerance
-        return matches;
-      });
+      // First try exact name match
+      let matchedPOI = allPOIs.find(poi => poi.name === featuredItem.name);
+
+      // If no exact match, try coordinate matching with 10m tolerance
+      if (!matchedPOI) {
+        matchedPOI = allPOIs.find(poi => {
+          const latDiff = Math.abs(poi.latitude - featuredItem.lat);
+          const lonDiff = Math.abs(poi.longitude - featuredItem.lon);
+          return latDiff < 0.0001 && lonDiff < 0.0001; // ~10m tolerance
+        });
+      }
+
       if (!matchedPOI) {
         console.warn(`Could not find POI for: "${featuredItem.name}" at ${featuredItem.lat}, ${featuredItem.lon}`);
-        console.warn('Closest POIs:', allPOIs.slice(0, 3).map(p => ({ 
-          name: p.name, 
-          lat: p.latitude, 
-          lon: p.longitude,
-          latDiff: Math.abs(p.latitude - featuredItem.lat),
-          lonDiff: Math.abs(p.longitude - featuredItem.lon)
-        })));
+        console.warn('All POI names:', allPOIs.map(p => p.name));
       }
       return matchedPOI;
     })
