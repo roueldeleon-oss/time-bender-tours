@@ -46,13 +46,20 @@ export default function TourExperiencePage() {
       
       // Check if this tour corresponds to a neighborhood (better experience)
       if (foundTour && foundTour.tour_type === 'city_pack') {
-        const neighborhoodId = foundTour.title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-        const neighborhoods = await base44.entities.Neighborhood.filter({ neighborhood_id: neighborhoodId });
+        // Try multiple neighborhood ID formats
+        const title = foundTour.title.toLowerCase();
+        const possibleIds = [
+          title.replace(/[^a-z0-9]+/g, ''),  // "castleberryhill" -> "castleberryhill"
+          title.split(/\s+/)[0]               // "castleberry hill" -> "castleberry"
+        ];
         
-        if (neighborhoods.length > 0) {
-          // Redirect to neighborhood detail page
-          window.location.href = createPageUrl(`NeighborhoodDetail?id=${neighborhoodId}`);
-          return null;
+        for (const neighborhoodId of possibleIds) {
+          const neighborhoods = await base44.entities.Neighborhood.filter({ neighborhood_id: neighborhoodId });
+          if (neighborhoods.length > 0) {
+            // Redirect to neighborhood detail page
+            window.location.href = createPageUrl(`NeighborhoodDetail?id=${neighborhoodId}`);
+            return null;
+          }
         }
       }
       
