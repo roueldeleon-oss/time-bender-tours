@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { ArrowRight, MapPin, Camera } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -80,15 +79,7 @@ export default function HeroSection({ onCTAClick }) {
             </Button>
           </Link>
 
-          <Button 
-            onClick={() => onCTAClick('atlanta_pilot')}
-            className="neumorphic-button-blue text-white px-8 py-4 text-lg font-semibold transition-all duration-300 flex items-center gap-3"
-          >
-            <MapPin className="w-5 h-5" />
-            Join the Atlanta Pilot
-            <ArrowRight className="w-5 h-5" />
-          </Button>
-          
+
           <Link to={createPageUrl('Camera')}>
             <Button className="neumorphic-button-purple text-white px-8 py-4 text-lg font-semibold transition-all duration-300 flex items-center gap-3">
               <Camera className="w-5 h-5" />
