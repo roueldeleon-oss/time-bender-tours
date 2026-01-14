@@ -66,14 +66,13 @@ export default function ToursDiscovery() {
     return matchesSearch && matchesCategory;
   });
 
-  // Sort tours: Featured free tours first, then free, then premium
+  // Sort tours: Featured tours first, then free, then premium
   const sortedTours = [...filteredTours].sort((a, b) => {
-    const featuredTitles = ['tombstone tour', 'transformation atlanta'];
-    const aIsFeatured = featuredTitles.some(title => a.title.toLowerCase().includes(title));
-    const bIsFeatured = featuredTitles.some(title => b.title.toLowerCase().includes(title));
+    const aIsFeatured = a.is_featured === true;
+    const bIsFeatured = b.is_featured === true;
     const aIsFree = a.tour_type === 'free';
     const bIsFree = b.tour_type === 'free';
-    
+
     if (aIsFeatured && !bIsFeatured) return -1;
     if (!aIsFeatured && bIsFeatured) return 1;
     if (aIsFree && !bIsFree) return -1;
@@ -159,9 +158,8 @@ export default function ToursDiscovery() {
             <h2 className="text-2xl font-bold text-gray-900 mb-6">Themed Tours</h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {sortedTours.map(tour => {
-                const featuredTitles = ['tombstone tour', 'transformation atlanta'];
-                const isFeatured = featuredTitles.some(title => tour.title.toLowerCase().includes(title));
-                
+                const isFeatured = tour.is_featured === true;
+
                 return (
                   <Link key={tour.id} to={createPageUrl(`TourExperience?tour_id=${tour.id}`)}>
                     <Card className="h-full hover:shadow-xl transition-all cursor-pointer group overflow-hidden">
