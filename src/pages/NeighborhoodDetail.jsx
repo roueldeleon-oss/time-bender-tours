@@ -357,6 +357,15 @@ export default function NeighborhoodDetail() {
                                 </a>
                               )}
                             </div>
+                            
+                            {poi.image_url && (
+                              <img 
+                                src={poi.image_url} 
+                                alt={poi.name}
+                                className="w-full h-48 object-cover rounded-lg mb-3"
+                              />
+                            )}
+                            
                             <p className="text-gray-700 mb-3">{poi.description}</p>
                             
                             {/* Photo Tip */}
