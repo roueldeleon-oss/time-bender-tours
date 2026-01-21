@@ -487,13 +487,11 @@ export default function TourNavigator({ stops, allStops = [], skippedStops = [],
             )}
           </div>
 
-          {currentStop.description && (
-            <p className="text-gray-700 mb-4">{currentStop.description}</p>
-          )}
-
-          {currentStop.story_beat && (
+          {currentStop.story_beat ? (
             <p className="text-gray-700 mb-4">{currentStop.story_beat}</p>
-          )}
+          ) : currentStop.description ? (
+            <p className="text-gray-700 mb-4">{currentStop.description}</p>
+          ) : null}
 
           {currentStop.did_you_know && (
             <div className="bg-blue-50 p-4 rounded-xl mb-4">
