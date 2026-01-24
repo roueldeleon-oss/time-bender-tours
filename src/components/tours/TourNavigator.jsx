@@ -487,6 +487,14 @@ export default function TourNavigator({ stops, allStops = [], skippedStops = [],
             )}
           </div>
 
+          {currentStop.image_url && (
+            <img 
+              src={currentStop.image_url} 
+              alt={currentStop.stop_name || currentStop.name}
+              className="w-full h-64 object-cover rounded-lg mb-4"
+            />
+          )}
+
           {currentStop.story_beat ? (
             <p className="text-gray-700 mb-4">{currentStop.story_beat}</p>
           ) : currentStop.description ? (
