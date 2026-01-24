@@ -48,13 +48,22 @@ export default function ToursDiscovery() {
 
   const hasNeighborhoodsPack = user?.role === 'admin' || user?.unlocked_packs?.includes('neighborhoods_food_photo_pack');
 
+  const hiddenNeighborhoods = [
+    'atl_summerhill', 'cabbage_town', 'reynoldstown', 'kirkwood', 'decatur',
+    'west_side', 'grant_park', 'midtown', 'sweet_auburn', 'poncey_highland',
+    'vine_city', 'buckhead', 'edgewood', 'east_lake', 'west_end',
+    'ansley_park', 'summerhill', 'ormewood', 'south_downtown',
+    'virginia_highland', 'downtown', 'castleberry', 'inman_park'
+  ];
+
   const filteredNeighborhoods = neighborhoods.filter(n => {
     const matchesSearch = n.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          n.summary.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesCategory = selectedCategory === 'all' ||
                            (selectedCategory === 'free' && n.is_free) ||
                            (selectedCategory === 'premium' && !n.is_free);
-    return matchesSearch && matchesCategory;
+    const isNotHidden = !hiddenNeighborhoods.includes(n.neighborhood_id);
+    return matchesSearch && matchesCategory && isNotHidden;
   });
 
   const filteredTours = tours.filter(t => {
