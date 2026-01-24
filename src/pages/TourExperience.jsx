@@ -8,6 +8,7 @@ import { ArrowLeft, Volume2, VolumeX, Cloud, Sun, CloudRain, Bike, Car, Train } 
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import TourNavigator from '../components/tours/TourNavigator';
+import PremiumBundlePaywall from '../components/tours/PremiumBundlePaywall';
 
 export default function TourExperiencePage() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -20,6 +21,7 @@ export default function TourExperiencePage() {
   const [selectedMode, setSelectedMode] = useState('walk');
   const [weatherCondition, setWeatherCondition] = useState('normal');
   const [skippedStops, setSkippedStops] = useState([]);
+  const [showPaywall, setShowPaywall] = useState(false);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -99,6 +101,54 @@ export default function TourExperiencePage() {
     },
     initialData: []
   });
+
+  // Check if tour is premium and user has entitlement
+  const premiumTourIds = [
+    '6963e75fb69dbfd8037157a0', // Sweet Auburn
+    '6963e75fb69dbfd80371579c', // South Downtown
+    '6963e75fb69dbfd8037157a3', // Candler Park
+    '6963e75fb69dbfd80371579d', // Castleberry Hill
+    '6963e75fb69dbfd80371579e', // Atlanta University Center Tour (West End)
+    '6963e75fb69dbfd8037157a2', // Little Five Points
+    '6963e75fb69dbfd80371579f'  // Summerhill
+  ];
+
+  const isPremiumTour = tour && premiumTourIds.includes(tourId);
+
+  const { data: userEntitlements = [] } = useQuery({
+    queryKey: ['userEntitlements', user?.id],
+    queryFn: async () => {
+      if (!user?.id) return [];
+      return await base44.entities.UserEntitlement.filter({
+        user_id: user.id,
+        status: 'active'
+      });
+    },
+    enabled: !!user?.id && isPremiumTour,
+    initialData: []
+  });
+
+  const { data: bundle } = useQuery({
+    queryKey: ['premiumBundle'],
+    queryFn: async () => {
+      const bundles = await base44.entities.Bundle.filter({
+        bundle_id: 'atl_premium_bundle_v1'
+      });
+      return bundles[0];
+    },
+    enabled: isPremiumTour,
+  });
+
+  const hasEntitlement = userEntitlements.some(e => 
+    e.entitlement_id === 'bundle:atl_premium_bundle_v1' ||
+    e.entitlement_id === 'atl_premium_bundle_v1'
+  ) || user?.role === 'admin';
+
+  useEffect(() => {
+    if (isPremiumTour && user && !hasEntitlement && !showPaywall) {
+      setShowPaywall(true);
+    }
+  }, [isPremiumTour, user, hasEntitlement, showPaywall]);
 
   const modeIcons = {
     walk: '🚶',
