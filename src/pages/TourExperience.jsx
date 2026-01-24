@@ -164,6 +164,61 @@ export default function TourExperiencePage() {
     );
   };
 
+  const handlePurchase = async () => {
+    // Track analytics
+    await base44.analytics.track({
+      eventName: 'premium_bundle_purchase_started',
+      properties: { bundle_id: 'atl_premium_bundle_v1', tour_id: tourId }
+    });
+    
+    // In a real implementation, this would trigger the IAP flow
+    alert('Purchase flow would be triggered here. This requires IAP integration with iOS/Android stores.');
+    
+    // For demo purposes, simulate successful purchase (admin only)
+    if (user?.role === 'admin') {
+      try {
+        await base44.entities.UserEntitlement.create({
+          user_id: user.id,
+          entitlement_id: 'bundle:atl_premium_bundle_v1',
+          source: 'admin',
+          status: 'active',
+          granted_at: new Date().toISOString()
+        });
+        
+        await base44.analytics.track({
+          eventName: 'premium_bundle_purchase_success',
+          properties: { bundle_id: 'atl_premium_bundle_v1', tour_id: tourId }
+        });
+        
+        setShowPaywall(false);
+      } catch (error) {
+        console.error('Failed to grant entitlement:', error);
+      }
+    }
+  };
+
+  const handleRestore = async () => {
+    alert('Restore purchase would check for existing receipts. This requires IAP integration.');
+  };
+
+  const handleClosePaywall = () => {
+    setShowPaywall(false);
+    // Optionally redirect back to tours page
+    // window.location.href = createPageUrl('ToursDiscovery');
+  };
+
+  // Show paywall if premium tour without entitlement
+  if (showPaywall && isPremiumTour && !hasEntitlement) {
+    return (
+      <PremiumBundlePaywall
+        bundle={bundle}
+        onClose={handleClosePaywall}
+        onPurchase={handlePurchase}
+        onRestore={handleRestore}
+      />
+    );
+  }
+
   if (loadingTour || loadingStops || loadingPOIs) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
