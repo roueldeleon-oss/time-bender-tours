@@ -47,6 +47,7 @@ export default function NeighborhoodDetail() {
       const pois = await base44.entities.NeighborhoodPOI.filter({ neighborhood_id: neighborhoodId });
       console.log('🔍 Fetched POIs count:', pois.length);
       console.log('🔍 All POI names:', pois.map(p => p.name));
+      console.log('🔍 Sample POI with image_url:', pois[0]);
       return pois;
     },
     enabled: !!neighborhoodId
