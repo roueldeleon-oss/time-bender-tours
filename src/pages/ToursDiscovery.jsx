@@ -270,6 +270,8 @@ export default function ToursDiscovery() {
                   key={neighborhood.id} 
                   to={neighborhood.neighborhood_id === 'summerhill' 
                     ? createPageUrl('TourExperience?tour_id=6963e75fb69dbfd80371579f')
+                    : neighborhood.neighborhood_id === 'castleberry'
+                    ? createPageUrl('TourExperience?tour_id=6963e75fb69dbfd80371579d')
                     : createPageUrl(`NeighborhoodDetail?id=${neighborhood.neighborhood_id}`)
                   }
                 >
