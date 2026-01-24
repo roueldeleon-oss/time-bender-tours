@@ -268,7 +268,10 @@ export default function ToursDiscovery() {
               return (
                 <Link 
                   key={neighborhood.id} 
-                  to={createPageUrl(`NeighborhoodDetail?id=${neighborhood.neighborhood_id}`)}
+                  to={neighborhood.neighborhood_id === 'summerhill' 
+                    ? createPageUrl('TourExperience?tour_id=6963e75fb69dbfd80371579f')
+                    : createPageUrl(`NeighborhoodDetail?id=${neighborhood.neighborhood_id}`)
+                  }
                 >
                   <Card className="h-full hover:shadow-xl transition-all cursor-pointer group">
                     <CardHeader>
