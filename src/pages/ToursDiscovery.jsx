@@ -164,10 +164,16 @@ export default function ToursDiscovery() {
         {/* Themed Tours Section */}
         {sortedTours.length > 0 && (
           <section className="mb-12">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Themed Tours</h2>
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">Featured, Free, and Premium Add-On Tours</h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {sortedTours.map(tour => {
                 const isFeatured = tour.is_featured === true;
+                const premiumTours = [
+                  'Sweet Auburn', 'South Downtown', 'Candler Park',
+                  'Castleberry Hill', 'Atlanta University Center Tour (West End)',
+                  'Little Five Points', 'Summerhill'
+                ];
+                const isPremiumTour = premiumTours.includes(tour.title);
 
                 return (
                   <Link key={tour.id} to={createPageUrl(`TourExperience?tour_id=${tour.id}`)}>
@@ -199,6 +205,9 @@ export default function ToursDiscovery() {
                           )}
                           {tour.tour_type === 'free' && (
                             <Badge className="bg-green-500 text-white">Free</Badge>
+                          )}
+                          {isPremiumTour && (
+                            <Badge className="bg-amber-500 text-white">Premium $</Badge>
                           )}
                           {tour.theme && (
                             <Badge className="bg-gray-100 text-gray-700 capitalize">
