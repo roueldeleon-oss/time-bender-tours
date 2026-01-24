@@ -256,77 +256,7 @@ export default function ToursDiscovery() {
           </section>
         )}
 
-        {/* Neighborhood Tours Section */}
-        <section className="mb-12">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-gray-900">Neighborhood Tours</h2>
-            {!hasNeighborhoodsPack && (
-              <Link to={createPageUrl('AddOns')}>
-                <Button variant="outline" size="sm">
-                  <Lock className="w-4 h-4 mr-2" />
-                  Unlock All ($2.99)
-                </Button>
-              </Link>
-            )}
-          </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredNeighborhoods.map(neighborhood => {
-              const hasAccess = neighborhood.is_free || hasNeighborhoodsPack;
-              
-              return (
-                <Link 
-                  key={neighborhood.id} 
-                  to={neighborhood.neighborhood_id === 'summerhill' 
-                    ? createPageUrl('TourExperience?tour_id=6963e75fb69dbfd80371579f')
-                    : neighborhood.neighborhood_id === 'castleberry'
-                    ? createPageUrl('TourExperience?tour_id=6963e75fb69dbfd80371579d')
-                    : createPageUrl(`NeighborhoodDetail?id=${neighborhood.neighborhood_id}`)
-                  }
-                >
-                  <Card className="h-full hover:shadow-xl transition-all cursor-pointer group">
-                    <CardHeader>
-                      <div className="flex items-start justify-between mb-2">
-                        <CardTitle className="text-xl font-bold text-gray-900 group-hover:text-indigo-600 transition-colors">
-                          {neighborhood.name}
-                        </CardTitle>
-                        {!hasAccess && (
-                          <Lock className="w-5 h-5 text-gray-400" />
-                        )}
-                      </div>
-                      {neighborhood.is_free && (
-                        <Badge className="bg-green-500 w-fit">Free</Badge>
-                      )}
-                    </CardHeader>
-                    <CardContent>
-                      <p className="text-gray-600 text-sm mb-4 line-clamp-2">
-                        {neighborhood.summary}
-                      </p>
-                      <div className="flex items-center gap-4 text-sm text-gray-500">
-                        <div className="flex items-center gap-1">
-                          <Users className="w-4 h-4" />
-                          <span>{neighborhood.family_featured_8?.length || 0} stops</span>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Moon className="w-4 h-4" />
-                          <span>{neighborhood.nightlife_featured_8?.length || 0} stops</span>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
-              );
-            })}
-          </div>
-
-          {filteredNeighborhoods.length === 0 && (
-            <Card className="bg-white">
-              <CardContent className="pt-6 text-center text-gray-600">
-                <p>No neighborhoods found matching your search.</p>
-              </CardContent>
-            </Card>
-          )}
-        </section>
       </div>
     </div>
   );
