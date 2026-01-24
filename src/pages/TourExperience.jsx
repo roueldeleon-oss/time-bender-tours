@@ -144,11 +144,8 @@ export default function TourExperiencePage() {
     e.entitlement_id === 'atl_premium_bundle_v1'
   ) || user?.role === 'admin';
 
-  useEffect(() => {
-    if (isPremiumTour && user && !hasEntitlement && !showPaywall) {
-      setShowPaywall(true);
-    }
-  }, [isPremiumTour, user, hasEntitlement, showPaywall]);
+  // Don't auto-show paywall - let users access accessibility features
+  // Paywall only shows when trying to start navigation
 
   const modeIcons = {
     walk: '🚶',
@@ -253,21 +250,16 @@ export default function TourExperiencePage() {
 
   const handleClosePaywall = () => {
     setShowPaywall(false);
-    // Optionally redirect back to tours page
-    // window.location.href = createPageUrl('ToursDiscovery');
   };
 
-  // Show paywall if premium tour without entitlement
-  if (showPaywall && isPremiumTour && !hasEntitlement) {
-    return (
-      <PremiumBundlePaywall
-        bundle={bundle}
-        onClose={handleClosePaywall}
-        onPurchase={handlePurchase}
-        onRestore={handleRestore}
-      />
-    );
-  }
+  const handleStartNavigation = () => {
+    // Check if premium tour requires entitlement for navigation
+    if (isPremiumTour && !hasEntitlement) {
+      setShowPaywall(true);
+      return;
+    }
+    setShowNavigator(true);
+  };
 
   if (loadingTour || loadingStops || loadingPOIs) {
     return (
@@ -437,7 +429,7 @@ export default function TourExperiencePage() {
               {stops.length > 0 && (
                 <>
                   <Button
-                    onClick={() => setShowNavigator(!showNavigator)}
+                    onClick={() => showNavigator ? setShowNavigator(false) : handleStartNavigation()}
                     className={`${showNavigator ? 'bg-red-500 hover:bg-red-600' : 'bg-green-500 hover:bg-green-600'} text-white text-sm sm:text-base px-3 sm:px-4 py-2`}
                   >
                     {showNavigator ? 'Hide Navigation' : 'Start Navigation'}
@@ -456,6 +448,16 @@ export default function TourExperiencePage() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Show paywall modal if trying to access premium content */}
+        {showPaywall && isPremiumTour && !hasEntitlement && (
+          <PremiumBundlePaywall
+            bundle={bundle}
+            onClose={handleClosePaywall}
+            onPurchase={handlePurchase}
+            onRestore={handleRestore}
+          />
+        )}
 
         {showNavigator ? (
           <TourNavigator 
