@@ -7,6 +7,8 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Navigation, ArrowRight, CheckCircle, Eye, EyeOff, Utensils, ShoppingBag, Landmark, Camera, AlertCircle, Ruler } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import AIRouteOptimizer from '../maps/AIRouteOptimizer';
+import SmartMapInsights from '../maps/SmartMapInsights';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
@@ -337,6 +339,19 @@ export default function TourNavigator({ stops, allStops = [], skippedStops = [],
           </AlertDescription>
         </Alert>
       )}
+
+      {/* AI Route Optimizer */}
+      <AIRouteOptimizer 
+        stops={stops}
+        currentLocation={userLocation ? { lat: userLocation[0], lng: userLocation[1] } : null}
+        travelMode={selectedMode}
+      />
+
+      {/* Smart Map Insights */}
+      <SmartMapInsights 
+        currentLocation={userLocation ? { lat: userLocation[0], lng: userLocation[1] } : null}
+        nearbyPOIs={filteredPOIs}
+      />
 
       <Card className="bg-white shadow-lg">
         <CardContent className="pt-4">
