@@ -9,6 +9,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion } from 'framer-motion';
 import TourNavigator from '../components/tours/TourNavigator';
+import AINeighborhoodInsights from '../components/neighborhoods/AINeighborhoodInsights';
 
 export default function NeighborhoodDetail() {
   const [searchParams] = useSearchParams();
@@ -316,6 +317,13 @@ export default function NeighborhoodDetail() {
           />
         ) : (
           <>
+            {/* AI Insights */}
+            <AINeighborhoodInsights 
+              neighborhood={neighborhood}
+              pois={allPOIs}
+              userPreferences={user?.preferences}
+            />
+
             {/* POI List */}
             <div className="space-y-4">
               <h2 className="text-2xl font-bold text-gray-900">
