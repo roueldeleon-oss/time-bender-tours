@@ -10,6 +10,7 @@ import { Download, AlertTriangle, CheckCircle, Clock, Sparkles } from 'lucide-re
 import TesterLeaderboard from '../components/gamification/TesterLeaderboard';
 import AITestScriptGenerator from '../components/admin/AITestScriptGenerator';
 import AIBugTriageAssistant from '../components/admin/AIBugTriageAssistant';
+import AIPerformanceAnalyzer from '../components/admin/AIPerformanceAnalyzer';
 
 export default function AdminQAPage() {
   const [user, setUser] = useState(null);
@@ -367,6 +368,7 @@ export default function AdminQAPage() {
           <TabsContent value="ai-tools">
             <div className="space-y-6">
               <AITestScriptGenerator />
+              <AIPerformanceAnalyzer />
             </div>
           </TabsContent>
         </Tabs>
