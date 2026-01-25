@@ -36,6 +36,15 @@ export default function AdminQAPage() {
     initialData: []
   });
 
+  const { data: testers = [] } = useQuery({
+    queryKey: ['testers'],
+    queryFn: async () => {
+      const users = await base44.entities.User.list();
+      return users.filter(u => u.role === 'tester' || u.role === 'admin');
+    },
+    initialData: []
+  });
+
   const { data: runbooks = [] } = useQuery({
     queryKey: ['qaRunbooks'],
     queryFn: () => base44.entities.QARunbook.list(),
@@ -118,7 +127,13 @@ export default function AdminQAPage() {
         </div>
 
         {/* KPIs */}
-        <div className="grid md:grid-cols-4 gap-4 mb-6">
+        <div className="grid md:grid-cols-5 gap-4 mb-6">
+          <Card>
+            <CardContent className="pt-6">
+              <p className="text-gray-600 text-sm">Active Testers</p>
+              <p className="text-3xl font-bold text-purple-600">{testers.length}</p>
+            </CardContent>
+          </Card>
           <Card>
             <CardContent className="pt-6">
               <p className="text-gray-600 text-sm">Total Issues</p>
@@ -148,9 +163,10 @@ export default function AdminQAPage() {
         </div>
 
         <Tabs defaultValue="issues">
-          <TabsList className="grid w-full grid-cols-2 mb-6">
+          <TabsList className="grid w-full grid-cols-3 mb-6">
             <TabsTrigger value="issues">Issues Triage</TabsTrigger>
             <TabsTrigger value="runs">Test Runs</TabsTrigger>
+            <TabsTrigger value="testers">Testers</TabsTrigger>
           </TabsList>
 
           <TabsContent value="issues">
@@ -269,6 +285,7 @@ export default function AdminQAPage() {
                 const runResults = testResults.filter(r => r.test_run_id === run.test_run_id);
                 const passCount = runResults.filter(r => r.status === 'pass').length;
                 const failCount = runResults.filter(r => r.status === 'fail').length;
+                const tester = testers.find(t => t.id === run.tester_user_id);
 
                 return (
                   <Card key={run.id}>
@@ -277,7 +294,7 @@ export default function AdminQAPage() {
                         <div>
                           <h3 className="font-semibold text-gray-900">{runbook?.title}</h3>
                           <p className="text-sm text-gray-600">
-                            {run.environment} • {run.device?.platform} • {new Date(run.started_at).toLocaleString()}
+                            Tester: {tester?.full_name || 'Unknown'} • {run.environment} • {run.device?.platform} • {new Date(run.started_at).toLocaleString()}
                           </p>
                           <div className="flex gap-3 mt-2">
                             <Badge className="bg-green-500">{passCount} passed</Badge>
@@ -286,6 +303,41 @@ export default function AdminQAPage() {
                         </div>
                         <Badge className={run.status === 'completed' ? 'bg-green-500' : 'bg-yellow-500'}>
                           {run.status}
+                        </Badge>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="testers">
+            <div className="space-y-4">
+              {testers.map(tester => {
+                const testerRuns = testRuns.filter(r => r.tester_user_id === tester.id);
+                const testerResults = testResults.filter(r => 
+                  testerRuns.some(run => run.test_run_id === r.test_run_id)
+                );
+                const totalTests = testerResults.length;
+                const passedTests = testerResults.filter(r => r.status === 'pass').length;
+                const failedTests = testerResults.filter(r => r.status === 'fail').length;
+
+                return (
+                  <Card key={tester.id}>
+                    <CardContent className="pt-6">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h3 className="font-semibold text-gray-900">{tester.full_name}</h3>
+                          <p className="text-sm text-gray-600">{tester.email}</p>
+                          <div className="flex gap-3 mt-2">
+                            <Badge variant="outline">{testerRuns.length} runs</Badge>
+                            <Badge className="bg-green-500">{passedTests} passed</Badge>
+                            <Badge className="bg-red-500">{failedTests} failed</Badge>
+                          </div>
+                        </div>
+                        <Badge className={tester.role === 'admin' ? 'bg-red-500' : 'bg-blue-500'}>
+                          {tester.role}
                         </Badge>
                       </div>
                     </CardContent>

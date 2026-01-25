@@ -149,13 +149,22 @@ export default function QARunbooksPage() {
     alert('Result submitted!');
   };
 
-  if (!user || (user.role !== 'admin' && user.role !== 'tester')) {
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
+      </div>
+    );
+  }
+
+  if (user.role !== 'admin' && user.role !== 'tester') {
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-6">
         <Card className="max-w-md">
           <CardContent className="pt-6 text-center">
             <h2 className="text-2xl font-bold text-gray-900 mb-2">Access Restricted</h2>
-            <p className="text-gray-600 mb-4">QA Runbooks require tester or admin role.</p>
+            <p className="text-gray-600 mb-4">QA Runbooks require tester or admin role. Contact admin to get tester access.</p>
+            <p className="text-sm text-gray-500 mb-4">Your role: {user.role}</p>
             <Button onClick={() => window.history.back()}>Go Back</Button>
           </CardContent>
         </Card>
