@@ -461,6 +461,14 @@ export default function TourExperiencePage() {
           />
         )}
 
+        {/* Reviews Section */}
+        {!showNavigator && (
+          <>
+            <AIReviewSummary tourId={tourId} />
+            <TourReviews tourId={tourId} />
+          </>
+        )}
+
         {/* Show paywall modal if trying to access premium content */}
         {showPaywall && isPremiumTour && !hasEntitlement && (
           <PremiumBundlePaywall
