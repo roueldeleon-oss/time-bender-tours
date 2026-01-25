@@ -1,0 +1,391 @@
+import { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ArrowLeft, CheckCircle, XCircle, Clock, AlertTriangle, Play } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+
+export default function QARunbooksPage() {
+  const [user, setUser] = useState(null);
+  const [selectedRunbook, setSelectedRunbook] = useState(null);
+  const [activeTestRun, setActiveTestRun] = useState(null);
+  const [testResults, setTestResults] = useState({});
+  const [environment, setEnvironment] = useState('staging');
+  const [deviceInfo, setDeviceInfo] = useState({
+    platform: 'ios',
+    model: 'iPhone 15',
+    os_version: 'iOS 19.1',
+    app_version: '1.9.0'
+  });
+
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    base44.auth.me().then(setUser).catch(() => setUser(null));
+  }, []);
+
+  const { data: runbooks = [] } = useQuery({
+    queryKey: ['qaRunbooks'],
+    queryFn: () => base44.entities.QARunbook.list(),
+    initialData: []
+  });
+
+  const { data: myRuns = [] } = useQuery({
+    queryKey: ['testRuns', user?.id],
+    queryFn: async () => {
+      if (!user) return [];
+      return await base44.entities.TestRun.filter({ tester_user_id: user.id }, '-created_date', 20);
+    },
+    enabled: !!user
+  });
+
+  const startTestRunMutation = useMutation({
+    mutationFn: async (runbookId) => {
+      const runId = `tr_${Date.now()}`;
+      const run = await base44.entities.TestRun.create({
+        test_run_id: runId,
+        runbook_id: runbookId,
+        tester_user_id: user.id,
+        environment,
+        device: deviceInfo,
+        started_at: new Date().toISOString(),
+        status: 'in_progress'
+      });
+      return run;
+    },
+    onSuccess: (run) => {
+      setActiveTestRun(run);
+      queryClient.invalidateQueries({ queryKey: ['testRuns'] });
+    }
+  });
+
+  const submitResultMutation = useMutation({
+    mutationFn: async ({ caseId, status, notes, failReport }) => {
+      await base44.entities.TestResult.create({
+        test_run_id: activeTestRun.test_run_id,
+        case_id: caseId,
+        status,
+        notes: notes || '',
+        fail_report: failReport || null
+      });
+
+      if (status === 'fail' && failReport) {
+        const runbook = runbooks.find(r => r.id === activeTestRun.runbook_id);
+        await base44.entities.QAIssue.create({
+          source: 'test_result_fail',
+          addon_id: runbook.addon_id,
+          runbook_id: activeTestRun.runbook_id,
+          test_run_id: activeTestRun.test_run_id,
+          case_id: caseId,
+          status: 'open'
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['testRuns'] });
+    }
+  });
+
+  const completeTestRunMutation = useMutation({
+    mutationFn: async () => {
+      await base44.entities.TestRun.update(activeTestRun.id, {
+        completed_at: new Date().toISOString(),
+        status: 'completed'
+      });
+    },
+    onSuccess: () => {
+      setActiveTestRun(null);
+      setTestResults({});
+      queryClient.invalidateQueries({ queryKey: ['testRuns'] });
+      alert('Test run completed!');
+    }
+  });
+
+  const handleResultChange = (caseId, status) => {
+    setTestResults(prev => ({
+      ...prev,
+      [caseId]: { ...prev[caseId], status }
+    }));
+  };
+
+  const handleFailReportChange = (caseId, field, value) => {
+    setTestResults(prev => ({
+      ...prev,
+      [caseId]: {
+        ...prev[caseId],
+        failReport: {
+          ...prev[caseId]?.failReport,
+          [field]: value
+        }
+      }
+    }));
+  };
+
+  const submitTestCase = async (testCase) => {
+    const result = testResults[testCase.case_id];
+    if (!result?.status) {
+      alert('Please select Pass or Fail');
+      return;
+    }
+
+    if (result.status === 'fail' && !result.failReport?.summary) {
+      alert('Please fill out the fail report');
+      return;
+    }
+
+    await submitResultMutation.mutateAsync({
+      caseId: testCase.case_id,
+      status: result.status,
+      notes: result.notes,
+      failReport: result.failReport
+    });
+
+    alert('Result submitted!');
+  };
+
+  if (!user || (user.role !== 'admin' && user.role !== 'tester')) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center p-6">
+        <Card className="max-w-md">
+          <CardContent className="pt-6 text-center">
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">Access Restricted</h2>
+            <p className="text-gray-600 mb-4">QA Runbooks require tester or admin role.</p>
+            <Button onClick={() => window.history.back()}>Go Back</Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (activeTestRun) {
+    const runbook = runbooks.find(r => r.id === activeTestRun.runbook_id);
+    if (!runbook) return null;
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
+        <div className="max-w-4xl mx-auto">
+          <Button variant="ghost" onClick={() => setActiveTestRun(null)} className="mb-6">
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Exit Test Run
+          </Button>
+
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle className="text-2xl font-bold text-gray-900">{runbook.title}</CardTitle>
+              <div className="flex gap-2 mt-2">
+                <Badge>{environment}</Badge>
+                <Badge variant="outline">{deviceInfo.platform}</Badge>
+              </div>
+            </CardHeader>
+          </Card>
+
+          <div className="space-y-4">
+            {runbook.test_cases.map((testCase, idx) => (
+              <Card key={testCase.case_id}>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <Badge className={testCase.priority === 'P0' ? 'bg-red-500' : 'bg-blue-500'}>
+                        {testCase.priority}
+                      </Badge>
+                      <CardTitle className="text-lg mt-2">{testCase.title}</CardTitle>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <h4 className="font-semibold text-gray-900 mb-2">Steps:</h4>
+                    <ol className="list-decimal ml-5 space-y-1 text-gray-700">
+                      {testCase.steps.map((step, i) => <li key={i}>{step}</li>)}
+                    </ol>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-gray-900 mb-2">Expected:</h4>
+                    <ul className="list-disc ml-5 space-y-1 text-gray-700">
+                      {testCase.expected.map((exp, i) => <li key={i}>{exp}</li>)}
+                    </ul>
+                  </div>
+
+                  <div className="flex gap-3 pt-4 border-t">
+                    <Button
+                      variant={testResults[testCase.case_id]?.status === 'pass' ? 'default' : 'outline'}
+                      onClick={() => handleResultChange(testCase.case_id, 'pass')}
+                      className={testResults[testCase.case_id]?.status === 'pass' ? 'bg-green-600' : ''}
+                    >
+                      <CheckCircle className="w-4 h-4 mr-2" />
+                      Pass
+                    </Button>
+                    <Button
+                      variant={testResults[testCase.case_id]?.status === 'fail' ? 'default' : 'outline'}
+                      onClick={() => handleResultChange(testCase.case_id, 'fail')}
+                      className={testResults[testCase.case_id]?.status === 'fail' ? 'bg-red-600' : ''}
+                    >
+                      <XCircle className="w-4 h-4 mr-2" />
+                      Fail
+                    </Button>
+                  </div>
+
+                  {testResults[testCase.case_id]?.status === 'fail' && (
+                    <div className="space-y-3 bg-red-50 p-4 rounded-lg">
+                      <h4 className="font-semibold text-red-900">Fail Report (Required)</h4>
+                      <Input
+                        placeholder="Summary *"
+                        value={testResults[testCase.case_id]?.failReport?.summary || ''}
+                        onChange={(e) => handleFailReportChange(testCase.case_id, 'summary', e.target.value)}
+                      />
+                      <Textarea
+                        placeholder="Expected behavior *"
+                        value={testResults[testCase.case_id]?.failReport?.expected || ''}
+                        onChange={(e) => handleFailReportChange(testCase.case_id, 'expected', e.target.value)}
+                      />
+                      <Textarea
+                        placeholder="Actual behavior *"
+                        value={testResults[testCase.case_id]?.failReport?.actual || ''}
+                        onChange={(e) => handleFailReportChange(testCase.case_id, 'actual', e.target.value)}
+                      />
+                      <Input
+                        placeholder="Frequency (e.g., 100%, intermittent)"
+                        value={testResults[testCase.case_id]?.failReport?.frequency || ''}
+                        onChange={(e) => handleFailReportChange(testCase.case_id, 'frequency', e.target.value)}
+                      />
+                      <Textarea
+                        placeholder="Suggested fix or feature idea (optional)"
+                        value={testResults[testCase.case_id]?.failReport?.suggested_fix_or_change || ''}
+                        onChange={(e) => handleFailReportChange(testCase.case_id, 'suggested_fix_or_change', e.target.value)}
+                      />
+                    </div>
+                  )}
+
+                  <Button onClick={() => submitTestCase(testCase)} disabled={submitResultMutation.isPending}>
+                    Submit Result
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          <Card className="mt-6">
+            <CardContent className="pt-6">
+              <Button onClick={() => completeTestRunMutation.mutate()} className="w-full bg-indigo-600">
+                Complete Test Run
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
+      <div className="max-w-6xl mx-auto">
+        <h1 className="text-3xl font-bold text-gray-900 mb-6">QA Runbooks</h1>
+
+        <Tabs defaultValue="runbooks">
+          <TabsList className="grid w-full grid-cols-2 mb-6">
+            <TabsTrigger value="runbooks">Available Runbooks</TabsTrigger>
+            <TabsTrigger value="my-runs">My Test Runs</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="runbooks" className="space-y-4">
+            <Card className="mb-6">
+              <CardHeader>
+                <CardTitle>Test Environment Setup</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Environment</label>
+                  <select
+                    value={environment}
+                    onChange={(e) => setEnvironment(e.target.value)}
+                    className="w-full p-2 border rounded"
+                  >
+                    <option value="dev">Development</option>
+                    <option value="staging">Staging</option>
+                    <option value="prod_like">Production-like</option>
+                  </select>
+                </div>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <Input
+                    placeholder="Device Model"
+                    value={deviceInfo.model}
+                    onChange={(e) => setDeviceInfo({...deviceInfo, model: e.target.value})}
+                  />
+                  <Input
+                    placeholder="OS Version"
+                    value={deviceInfo.os_version}
+                    onChange={(e) => setDeviceInfo({...deviceInfo, os_version: e.target.value})}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              {runbooks.map(runbook => (
+                <Card key={runbook.id} className="hover:shadow-lg transition-shadow">
+                  <CardHeader>
+                    <CardTitle>{runbook.title}</CardTitle>
+                    <div className="flex gap-2 mt-2">
+                      <Badge variant="outline">v{runbook.version}</Badge>
+                      <Badge>{runbook.test_cases.length} tests</Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-gray-600 mb-4">
+                      Target: {runbook.release_target}
+                    </p>
+                    <Button
+                      onClick={() => startTestRunMutation.mutate(runbook.id)}
+                      disabled={startTestRunMutation.isPending}
+                      className="w-full bg-indigo-600"
+                    >
+                      <Play className="w-4 h-4 mr-2" />
+                      Start Test Run
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="my-runs" className="space-y-4">
+            {myRuns.length === 0 ? (
+              <Card>
+                <CardContent className="pt-6 text-center text-gray-600">
+                  No test runs yet. Start a runbook to begin testing.
+                </CardContent>
+              </Card>
+            ) : (
+              myRuns.map(run => {
+                const runbook = runbooks.find(r => r.id === run.runbook_id);
+                return (
+                  <Card key={run.id}>
+                    <CardContent className="pt-6">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h3 className="font-semibold text-gray-900">{runbook?.title}</h3>
+                          <p className="text-sm text-gray-600">
+                            {run.environment} • {new Date(run.started_at).toLocaleString()}
+                          </p>
+                        </div>
+                        <Badge className={run.status === 'completed' ? 'bg-green-500' : 'bg-yellow-500'}>
+                          {run.status}
+                        </Badge>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })
+            )}
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}

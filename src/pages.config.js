@@ -1,14 +1,21 @@
 import About from './pages/About';
 import Accessibility from './pages/Accessibility';
+import AccessibilitySettings from './pages/AccessibilitySettings';
 import AddOns from './pages/AddOns';
 import AdminConsole from './pages/AdminConsole';
 import Camera from './pages/Camera';
+import CreatorSupport from './pages/CreatorSupport';
 import DataManagement from './pages/DataManagement';
+import EventBuilder from './pages/EventBuilder';
+import EventDashboard from './pages/EventDashboard';
+import EventLanding from './pages/EventLanding';
+import GroupSession from './pages/GroupSession';
 import Home from './pages/Home';
 import IncidentResponse from './pages/IncidentResponse';
 import KeepsakeGenerator from './pages/KeepsakeGenerator';
 import MyPacks from './pages/MyPacks';
 import NeighborhoodDetail from './pages/NeighborhoodDetail';
+import OrgAdmin from './pages/OrgAdmin';
 import PricingAndPaywall from './pages/PricingAndPaywall';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Profile from './pages/Profile';
@@ -23,28 +30,30 @@ import TourExperience from './pages/TourExperience';
 import ToursDiscovery from './pages/ToursDiscovery';
 import TransformationAtlanta from './pages/TransformationAtlanta';
 import Welcome from './pages/Welcome';
-import AccessibilitySettings from './pages/AccessibilitySettings';
-import GroupSession from './pages/GroupSession';
-import CreatorSupport from './pages/CreatorSupport';
-import OrgAdmin from './pages/OrgAdmin';
-import EventBuilder from './pages/EventBuilder';
-import EventDashboard from './pages/EventDashboard';
-import EventLanding from './pages/EventLanding';
+import QARunbooks from './pages/QARunbooks';
+import AdminQA from './pages/AdminQA';
 import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
     "About": About,
     "Accessibility": Accessibility,
+    "AccessibilitySettings": AccessibilitySettings,
     "AddOns": AddOns,
     "AdminConsole": AdminConsole,
     "Camera": Camera,
+    "CreatorSupport": CreatorSupport,
     "DataManagement": DataManagement,
+    "EventBuilder": EventBuilder,
+    "EventDashboard": EventDashboard,
+    "EventLanding": EventLanding,
+    "GroupSession": GroupSession,
     "Home": Home,
     "IncidentResponse": IncidentResponse,
     "KeepsakeGenerator": KeepsakeGenerator,
     "MyPacks": MyPacks,
     "NeighborhoodDetail": NeighborhoodDetail,
+    "OrgAdmin": OrgAdmin,
     "PricingAndPaywall": PricingAndPaywall,
     "PrivacyPolicy": PrivacyPolicy,
     "Profile": Profile,
@@ -59,13 +68,8 @@ export const PAGES = {
     "ToursDiscovery": ToursDiscovery,
     "TransformationAtlanta": TransformationAtlanta,
     "Welcome": Welcome,
-    "AccessibilitySettings": AccessibilitySettings,
-    "GroupSession": GroupSession,
-    "CreatorSupport": CreatorSupport,
-    "OrgAdmin": OrgAdmin,
-    "EventBuilder": EventBuilder,
-    "EventDashboard": EventDashboard,
-    "EventLanding": EventLanding,
+    "QARunbooks": QARunbooks,
+    "AdminQA": AdminQA,
 }
 
 export const pagesConfig = {
