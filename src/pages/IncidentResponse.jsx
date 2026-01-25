@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { ArrowLeft, Shield, Phone, Mail, Clock, AlertTriangle } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -161,7 +160,7 @@ export default function IncidentResponsePage() {
               <h3 className="font-semibold text-gray-800 mb-4">When to Notify Users</h3>
               <ul className="list-disc ml-6 space-y-2 text-gray-700">
                 <li>Personal data potentially accessed or breached</li>
-                <li>Service outage affecting core functionality (>2 hours)</li>
+                <li>Service outage affecting core functionality (&gt;2 hours)</li>
                 <li>Security vulnerability that requires user action</li>
                 <li>Changes to privacy policy or terms of service</li>
               </ul>
