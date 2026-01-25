@@ -50,151 +50,11 @@ const packs = [
       'And 13 more neighborhoods!'
     ]
   },
-  {
-    id: 'scavenger_quest_pack_downtown',
-    category: 'content',
-    name: 'Scavenger Quest: Downtown Mysteries',
-    price: 1.99,
-    icon: <Search className="w-8 h-8" />,
-    tagline: 'Time-travel riddles with unlockable badges',
-    description: 'Solve 5 historical riddles across Downtown Atlanta. Perfect for families and groups!',
-    features: [
-      '5 time-travel riddles',
-      'Unlockable badges & rewards',
-      'Family-friendly difficulty',
-      'Hint system (limited per quest)',
-      'Confetti micro-moments',
-      'Lore snippets at each stop',
-      'Shareable completion card',
-      'Discount on next quest'
-    ]
-  },
-  {
-    id: 'scavenger_quest_pack_midtown',
-    category: 'content',
-    name: 'Scavenger Quest: Midtown Arts Trail',
-    price: 1.99,
-    icon: <Search className="w-8 h-8" />,
-    tagline: 'Discover hidden art installations and cultural gems',
-    description: 'Navigate through Midtown\'s art scene with creative challenges and artistic discoveries.',
-    features: [
-      '5 art-focused riddles',
-      'Photo challenges',
-      'Artist backstories',
-      'Museum tie-ins',
-      'Badge: "Art Detective"',
-      'Hint system included',
-      'Shareable gallery card'
-    ]
-  },
-  {
-    id: 'audio_story_mlk',
-    category: 'content',
-    name: 'Audio Story: MLK Birth Home',
-    price: 1.49,
-    icon: <Mic className="w-8 h-8" />,
-    tagline: '5-minute immersive documentary with ambient sound',
-    description: 'Professional narration with historical context and neighborhood sounds from the 1920s-60s.',
-    features: [
-      '5-minute micro-documentary',
-      'Ambient historical sounds',
-      'Lock screen controls',
-      'Save for later option',
-      'Auto-captioning included',
-      'Mono mix available',
-      'Related shorts recommendations'
-    ]
-  },
-  {
-    id: 'audio_story_ponce',
-    category: 'content',
-    name: 'Audio Story: Ponce City Market Rooftop',
-    price: 0.99,
-    icon: <Mic className="w-8 h-8" />,
-    tagline: '3-minute journey from Sears warehouse to urban hub',
-    description: 'The transformation of Atlanta\'s iconic industrial complex told through voices and archival audio.',
-    features: [
-      '3-minute story',
-      'Archival radio clips',
-      'Modern transformation narrative',
-      'Save & replay anytime',
-      'Captioning always on',
-      'Quiet mode toggle'
-    ]
-  },
-  {
-    id: 'audio_story_fox',
-    category: 'content',
-    name: 'Audio Story: The Fox Theatre',
-    price: 1.49,
-    icon: <Mic className="w-8 h-8" />,
-    tagline: '4-minute tale of saving Atlanta\'s grand movie palace',
-    description: 'How a community rallied to save this Moorish masterpiece from demolition.',
-    features: [
-      '4-minute documentary',
-      'Community voices',
-      'Architectural details',
-      'Behind-the-scenes access',
-      'Full captioning',
-      'Related venue stories'
-    ]
-  },
-  {
-    id: 'festival_pack_dragoncon',
-    category: 'content',
-    name: 'Festival Pack: Dragon Con Navigator',
-    price: 3.99,
-    icon: <Building className="w-8 h-8" />,
-    tagline: 'Survive the con with wayfinding, food, and late-night eats',
-    description: 'Pop-up maps, walk times between hotels, nearby restaurants, and photo spot recommendations.',
-    features: [
-      'Hotel/hall wayfinding',
-      'Walk time estimates',
-      'Late-night food map',
-      'Photo spot recommendations',
-      'Session tracking',
-      'Real-time crowd notices',
-      'Accessible routing',
-      'Daily recap stickers'
-    ]
-  },
-  {
-    id: 'festival_pack_music_midtown',
-    category: 'content',
-    name: 'Festival Pack: Music Midtown Guide',
-    price: 2.99,
-    icon: <Building className="w-8 h-8" />,
-    tagline: 'Stage schedules, meet-up points, and nearby amenities',
-    description: 'Navigate Piedmont Park stages, find friends, and discover nearby spots for food and rest.',
-    features: [
-      'Stage location maps',
-      'Set time notifications',
-      'Meet-at-midpoint routing',
-      'Nearby food & restrooms',
-      'Accessibility info',
-      'Day-of updates',
-      'Fest survival badge'
-    ]
-  },
-  {
-    id: 'future_city_pack',
-    category: 'content',
-    name: '"Future of the City" Pack',
-    price: 2.99,
-    icon: <Building className="w-8 h-8" />,
-    tagline: 'Approved development visualizations & skyline changes',
-    description: 'See what Atlanta will look like in 5-10 years with 3D mockups, timelines, and transit updates.',
-    features: [
-      'Future skyline overlays',
-      '3D development mockups',
-      'Transit expansion plans',
-      'Timeline visualizations',
-      'Deep links to city docs',
-      'Partner project info',
-      'Source attribution',
-      '"Future Explorer" badge'
-    ]
-  },
+  // HIDDEN: Scavenger Quest packs (no riddle system yet)
+  // HIDDEN: Audio Story packs (no audio playback system)
+  // HIDDEN: Festival packs (seasonal/event-specific)
+  // HIDDEN: Future City Pack (requires 3D overlay infrastructure)
+  // Uncomment when ready to launch
 
   // EXPERIENCE PACKS
   {
@@ -307,26 +167,7 @@ const packs = [
     ],
     note: 'Enables tipping system. Actual tips are separate purchases that go to creators.'
   },
-  {
-    id: 'local_perks',
-    category: 'social',
-    name: 'Local Perks Tie-ins',
-    price: 0,
-    priceLabel: 'Free with Partners',
-    icon: <Gift className="w-8 h-8" />,
-    tagline: 'Coffee flights, museum discounts, cocktail deals',
-    description: 'Redeem exclusive discounts at partner merchants near your tour stops (affiliate partnerships).',
-    features: [
-      '15-25% partner discounts',
-      'QR code redemption',
-      'Nearby merchant alerts',
-      'Post-route offers',
-      'Reservation links',
-      'Rate merchant system',
-      'Wallet stamp collection',
-      'Clear sponsorship labels'
-    ]
-  },
+  // HIDDEN: Local Perks (requires merchant partnership infrastructure)
 
   // BUSINESS PACKS
   {

@@ -3,7 +3,6 @@ import Accessibility from './pages/Accessibility';
 import AddOns from './pages/AddOns';
 import AdminConsole from './pages/AdminConsole';
 import Camera from './pages/Camera';
-import CreatorSupport from './pages/CreatorSupport';
 import DataManagement from './pages/DataManagement';
 import Home from './pages/Home';
 import IncidentResponse from './pages/IncidentResponse';
@@ -26,6 +25,7 @@ import TransformationAtlanta from './pages/TransformationAtlanta';
 import Welcome from './pages/Welcome';
 import AccessibilitySettings from './pages/AccessibilitySettings';
 import GroupSession from './pages/GroupSession';
+import CreatorSupport from './pages/CreatorSupport';
 import __Layout from './Layout.jsx';
 
 
@@ -35,7 +35,6 @@ export const PAGES = {
     "AddOns": AddOns,
     "AdminConsole": AdminConsole,
     "Camera": Camera,
-    "CreatorSupport": CreatorSupport,
     "DataManagement": DataManagement,
     "Home": Home,
     "IncidentResponse": IncidentResponse,
@@ -58,6 +57,7 @@ export const PAGES = {
     "Welcome": Welcome,
     "AccessibilitySettings": AccessibilitySettings,
     "GroupSession": GroupSession,
+    "CreatorSupport": CreatorSupport,
 }
 
 export const pagesConfig = {
