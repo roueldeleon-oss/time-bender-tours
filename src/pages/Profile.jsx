@@ -2,9 +2,11 @@ import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { Loader2, ArrowLeft, UserCircle, LogOut, Eye, Settings } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Loader2, ArrowLeft, UserCircle, LogOut, Eye, Settings, Award, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import BadgeDisplay from '../components/gamification/BadgeDisplay';
 
 export default function ProfilePage() {
     const [user, setUser] = useState(null);
@@ -61,6 +63,41 @@ export default function ProfilePage() {
                     <h2 className="text-2xl font-bold text-gray-800">{user.full_name}</h2>
                     <p className="text-gray-600">{user.email}</p>
                 </div>
+
+                {(user.role === 'tester' || user.role === 'admin') && (
+                  <Card className="neumorphic-card mb-6">
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Award className="w-5 h-5 text-yellow-500" />
+                        QA Achievements
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                      <div className="flex items-center justify-between p-4 bg-indigo-50 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <TrendingUp className="w-8 h-8 text-indigo-600" />
+                          <div>
+                            <p className="text-sm text-gray-600">Total Points</p>
+                            <p className="text-3xl font-bold text-indigo-600">{user.qa_points || 0}</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {user.qa_badges && user.qa_badges.length > 0 && (
+                        <div>
+                          <p className="text-sm text-gray-600 mb-3">Earned Badges ({user.qa_badges.length})</p>
+                          <BadgeDisplay badges={user.qa_badges} />
+                        </div>
+                      )}
+
+                      {(!user.qa_badges || user.qa_badges.length === 0) && (
+                        <p className="text-sm text-gray-500 text-center py-4">
+                          Complete test runs to earn badges!
+                        </p>
+                      )}
+                    </CardContent>
+                  </Card>
+                )}
 
                 <div className="neumorphic-card p-8 rounded-2xl space-y-6">
                     <h3 className="text-xl font-bold text-gray-800">Settings</h3>
