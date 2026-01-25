@@ -6,7 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Download, AlertTriangle, CheckCircle, Clock } from 'lucide-react';
+import { Download, AlertTriangle, CheckCircle, Clock, Sparkles } from 'lucide-react';
+import TesterLeaderboard from '../components/gamification/TesterLeaderboard';
+import AITestScriptGenerator from '../components/admin/AITestScriptGenerator';
+import AIBugTriageAssistant from '../components/admin/AIBugTriageAssistant';
 
 export default function AdminQAPage() {
   const [user, setUser] = useState(null);
@@ -276,6 +279,11 @@ export default function AdminQAPage() {
                           Mark Fixed
                         </Button>
                       </div>
+
+                      {/* AI Bug Triage Assistant */}
+                      {issue.status === 'open' && result?.fail_report && (
+                        <AIBugTriageAssistant issue={issue} allIssues={issues} />
+                      )}
                     </CardContent>
                   </Card>
                 );
