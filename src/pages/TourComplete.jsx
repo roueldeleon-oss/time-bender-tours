@@ -1,11 +1,10 @@
-
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { CheckCircle, Star, Share2, ArrowLeft } from 'lucide-react';
+import { CheckCircle, Star, Share2, ArrowLeft, Video } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion } from 'framer-motion';
@@ -315,23 +314,35 @@ export default function TourCompletePage() {
               <p className="text-xs text-gray-500 mt-1">{reviewText.length}/500 characters</p>
             </div>
 
-            {/* Submit Button */}
-            <Button
-              onClick={handleSubmitRating}
-              disabled={rating === 0 || submitRatingMutation.isPending}
-              className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-6 text-lg"
-            >
-              {submitRatingMutation.isPending ? (
-                <>
-                  <div className="animate-spin w-5 h-5 mr-2 border-2 border-white border-t-transparent rounded-full"></div>
-                  Submitting...
-                </>
-              ) : hasRated ? (
-                'Update Rating'
-              ) : (
-                'Submit Rating'
-              )}
-            </Button>
+            {/* Submit and Keepsake Buttons */}
+            <div className="space-y-3">
+              <Link to={createPageUrl(`KeepsakeGenerator?tour_id=${tourId}`)}>
+                <Button
+                  variant="outline"
+                  className="w-full py-6 text-lg border-2 border-indigo-600 text-indigo-600 hover:bg-indigo-50"
+                >
+                  <Video className="w-5 h-5 mr-2" />
+                  Create Time-Capsule Keepsake
+                </Button>
+              </Link>
+              
+              <Button
+                onClick={handleSubmitRating}
+                disabled={rating === 0 || submitRatingMutation.isPending}
+                className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-6 text-lg"
+              >
+                {submitRatingMutation.isPending ? (
+                  <>
+                    <div className="animate-spin w-5 h-5 mr-2 border-2 border-white border-t-transparent rounded-full"></div>
+                    Submitting...
+                  </>
+                ) : hasRated ? (
+                  'Update Rating'
+                ) : (
+                  'Submit Rating'
+                )}
+              </Button>
+            </div>
 
             {hasRated && (
               <p className="text-center text-sm text-green-600">
