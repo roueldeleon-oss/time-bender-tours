@@ -198,22 +198,20 @@ const packs = [
 
   // EXPERIENCE PACKS
   {
-    id: 'pro_photo_pack',
+    id: 'pro_photo_tools_v1',
     category: 'experience',
-    name: 'Pro Photo Pack',
+    name: 'Pro Photo Tools',
     price: 2.99,
     icon: <Camera className="w-8 h-8" />,
-    tagline: 'Long-exposure ghost effects & Then/Now split-view',
-    description: 'Professional photo tools including long-exposure mode and historical overlay compositor.',
+    tagline: 'Capture Then/Now moments like a pro',
+    description: 'Professional photo tools for capturing historical comparisons and long-exposure effects.',
     features: [
-      'Long-exposure "ghost" mode',
+      'Ghost Mode long-exposure',
       'Then/Now split-view compositor',
-      'Live capture guidance',
+      'Live capture guidance & alignment tools',
+      'Geo-stamped exports for your map',
       'Overlay alignment tools',
-      'Map geo-stamp exports',
-      'Postcard print upsell',
-      'Pro gallery tagging',
-      'Tripod detection'
+      'Postcard print upsell'
     ]
   },
   {

@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +10,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import ProPackOffer from '../components/camera/ProPackOffer';
+import ProPhotoToolsPaywall from '../components/camera/ProPhotoToolsPaywall';
 
 // Define a list of known landmarks with their coordinates and a radius
 // The AI will prioritize identifying these if the user is nearby
@@ -100,6 +100,7 @@ export default function CameraPage() {
   const [hasHauntedLens, setHasHauntedLens] = useState(false); // New state for Haunted Lens
   const [proMode, setProMode] = useState(null); // 'split-view' | 'ghost'
   const [hauntedMode, setHauntedMode] = useState(false); // New state for Haunted Mode
+  const [showProPaywall, setShowProPaywall] = useState(false);
 
 
   const presets = ['Historical', 'Sports', 'Unusual/Funny', 'Restaurants & Bars', 'Events/Conventions'];
@@ -261,7 +262,7 @@ export default function CameraPage() {
         const user = await User.me();
         setCurrentUser(user);
         const packs = user.unlocked_packs || [];
-        if (packs.includes('pro_photo_pack')) {
+        if (packs.includes('pro_photo_pack') || packs.includes('pro_photo_tools_v1')) {
           setHasProPack(true);
         }
         if (packs.includes('haunted_atl_lens')) {
@@ -282,9 +283,41 @@ export default function CameraPage() {
     loadData();
   }, []);
 
-  const handleUnlockProPack = () => {
+  const handleUnlockProPack = async () => {
+    if (!currentUser) {
+      return;
+    }
+    
+    const updatedPacks = [...(currentUser.unlocked_packs || []), 'pro_photo_tools_v1'];
+    await User.updateMe({ unlocked_packs: updatedPacks });
     setHasProPack(true);
-    AuditEvent.create({ event_name: 'pack_unlocked', user_email: currentUser?.email, properties: { pack: 'pro_photo_pack' } });
+    setShowProPaywall(false);
+    
+    await AuditEvent.create({ 
+      event_name: 'pro_photo_purchase_success', 
+      user_email: currentUser?.email, 
+      properties: { pack: 'pro_photo_tools_v1' } 
+    });
+  };
+
+  const handlePurchaseProTools = async () => {
+    await AuditEvent.create({ 
+      event_name: 'pro_photo_purchase_started', 
+      user_email: currentUser?.email, 
+      properties: { source: 'camera' } 
+    });
+    
+    // In production, this would trigger IAP flow
+    // For now, simulate purchase for admins/demo
+    if (currentUser?.role === 'admin') {
+      await handleUnlockProPack();
+    } else {
+      alert('Purchase flow would be triggered here. This requires IAP integration with iOS/Android stores.');
+    }
+  };
+
+  const handleRestoreProTools = () => {
+    alert('Restore purchase would check for existing receipts. This requires IAP integration.');
   };
   
   const handleUnlockHauntedLens = () => {
@@ -395,6 +428,50 @@ export default function CameraPage() {
           </div>
         )}
 
+        {/* Pro Tools Teaser for Non-Unlocked Users */}
+        {currentUser && !hasProPack && (
+          <div className="neumorphic-card p-6 rounded-2xl mb-6 border-2 border-purple-200">
+            <div className="flex items-start justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                  <Camera className="w-6 h-6 text-purple-600" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-800">Pro Photo Tools</h3>
+                  <p className="text-sm text-gray-600">Professional capture features</p>
+                </div>
+              </div>
+              <Badge className="bg-purple-600 text-white">$2.99</Badge>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 mb-4 text-sm text-gray-700">
+              <div className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-green-500" />
+                Ghost Mode
+              </div>
+              <div className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-green-500" />
+                Then/Now View
+              </div>
+              <div className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-green-500" />
+                Capture Guidance
+              </div>
+              <div className="flex items-center gap-2">
+                <Check className="w-4 h-4 text-green-500" />
+                Geo-Stamps
+              </div>
+            </div>
+
+            <Button
+              onClick={() => setShowProPaywall(true)}
+              className="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-xl"
+            >
+              Unlock Pro Tools
+            </Button>
+          </div>
+        )}
+
         {/* Pro & Haunted Pack Features */}
         {(hasProPack || hasHauntedLens) && (
           <div className="neumorphic-card p-6 rounded-2xl mb-6">
@@ -438,9 +515,18 @@ export default function CameraPage() {
                   >
                     <Ghost className="w-4 h-4"/> Haunted Lens
                   </Button>
-               )}
+                )}
             </div>
           </div>
+        )}
+
+        {/* Pro Photo Tools Paywall Modal */}
+        {showProPaywall && (
+          <ProPhotoToolsPaywall
+            onClose={() => setShowProPaywall(false)}
+            onPurchase={handlePurchaseProTools}
+            onRestore={handleRestoreProTools}
+          />
         )}
 
         {/* Active InfoSpot Detail */}
