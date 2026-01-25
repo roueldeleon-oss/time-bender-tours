@@ -24,6 +24,7 @@ import ToursDiscovery from './pages/ToursDiscovery';
 import TransformationAtlanta from './pages/TransformationAtlanta';
 import Welcome from './pages/Welcome';
 import AccessibilitySettings from './pages/AccessibilitySettings';
+import GroupSession from './pages/GroupSession';
 import __Layout from './Layout.jsx';
 
 
@@ -54,6 +55,7 @@ export const PAGES = {
     "TransformationAtlanta": TransformationAtlanta,
     "Welcome": Welcome,
     "AccessibilitySettings": AccessibilitySettings,
+    "GroupSession": GroupSession,
 }
 
 export const pagesConfig = {

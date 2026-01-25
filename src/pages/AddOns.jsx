@@ -269,13 +269,13 @@ const packs = [
 
   // SOCIAL & SHARING PACKS
   {
-    id: 'friends_teams_mode',
+    id: 'friends_teams_mode_v1',
     category: 'social',
     name: 'Friends & Teams Mode',
     price: 2.99,
     icon: <Users className="w-8 h-8" />,
     tagline: 'Live group progress & meet-at-midpoint routing',
-    description: 'Tour with friends! See live locations, coordinate meetups, and compete on team leaderboards.',
+    description: 'Tour together with live progress, meet-at-midpoint routing, and team leaderboards. Invite with a link or QR and keep everyone synced.',
     features: [
       'Live group progress map',
       'Meet-at-midpoint routing',
