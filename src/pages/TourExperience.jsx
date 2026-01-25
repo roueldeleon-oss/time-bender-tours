@@ -10,6 +10,8 @@ import { createPageUrl } from '@/utils';
 import TourNavigator from '../components/tours/TourNavigator';
 import PremiumBundlePaywall from '../components/tours/PremiumBundlePaywall';
 import TourCollaboration from '../components/social/TourCollaboration';
+import TourReviews from '../components/tours/TourReviews';
+import AIReviewSummary from '../components/tours/AIReviewSummary';
 
 export default function TourExperiencePage() {
   const urlParams = new URLSearchParams(window.location.search);
