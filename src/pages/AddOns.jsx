@@ -249,24 +249,22 @@ const packs = [
     ]
   },
   {
-    id: 'accessibility_plus',
+    id: 'accessibility_enhancements_plus_v1',
     category: 'experience',
     name: 'Accessibility Enhancements Plus',
-    price: 1.99,
+    price: 0.99,
     icon: <Accessibility className="w-8 h-8" />,
-    tagline: 'High-contrast AR overlays & large-type maps',
-    description: 'Premium accessibility features beyond our free core (captions, voiceover, step-free routes always free).',
+    tagline: 'Advanced accessibility features for an inclusive tour experience',
+    description: 'Enhanced voiceover descriptions, high-contrast AR overlays, large-type maps, and customizable haptic feedback.',
     features: [
       'High-contrast AR overlays',
       'Large-type map mode',
       'Enhanced voiceover descriptions',
       'Haptic feedback options',
-      'Persistent device profile',
-      'Export preferences',
-      'Priority support',
-      'Core a11y always free'
+      'Persistent accessibility profile',
+      'Export/import preferences'
     ],
-    note: 'Critical accessibility features (captions, voiceover, step-free routes) are always FREE'
+    note: 'Core accessibility (captions, standard voiceover, step-free routes) always free'
   },
 
   // SOCIAL & SHARING PACKS

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { User } from '@/entities/User';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { Loader2, ArrowLeft, UserCircle, LogOut } from 'lucide-react';
+import { Loader2, ArrowLeft, UserCircle, LogOut, Eye } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 
@@ -71,6 +71,16 @@ export default function ProfilePage() {
                         </div>
                         <Switch id="qa-toggle" checked={user.show_qa_runbook} onCheckedChange={handleToggleQA} />
                     </div>
+                </div>
+
+                <div className="neumorphic-card p-8 rounded-2xl mt-6">
+                    <h3 className="text-xl font-bold text-gray-800 mb-4">Quick Access</h3>
+                    <Link to={createPageUrl('AccessibilitySettings')}>
+                        <Button className="w-full neumorphic-button py-4 mb-3">
+                            <Eye className="w-5 h-5 mr-2" />
+                            Accessibility Settings
+                        </Button>
+                    </Link>
                 </div>
 
                 <div className="text-center mt-8">
