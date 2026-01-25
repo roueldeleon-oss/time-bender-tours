@@ -163,11 +163,15 @@ export default function AdminQAPage() {
         </div>
 
         <Tabs defaultValue="issues">
-          <TabsList className="grid w-full grid-cols-4 mb-6">
+          <TabsList className="grid w-full grid-cols-5 mb-6">
             <TabsTrigger value="issues">Issues Triage</TabsTrigger>
             <TabsTrigger value="runs">Test Runs</TabsTrigger>
             <TabsTrigger value="testers">Testers</TabsTrigger>
             <TabsTrigger value="leaderboard">Leaderboard</TabsTrigger>
+            <TabsTrigger value="ai-tools">
+              <Sparkles className="w-4 h-4 mr-2" />
+              AI Tools
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="issues">
@@ -350,6 +354,12 @@ export default function AdminQAPage() {
 
           <TabsContent value="leaderboard">
             <TesterLeaderboard />
+          </TabsContent>
+
+          <TabsContent value="ai-tools">
+            <div className="space-y-6">
+              <AITestScriptGenerator />
+            </div>
           </TabsContent>
         </Tabs>
       </div>
