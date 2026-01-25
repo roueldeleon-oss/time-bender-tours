@@ -6,6 +6,7 @@ import Camera from './pages/Camera';
 import DataManagement from './pages/DataManagement';
 import Home from './pages/Home';
 import IncidentResponse from './pages/IncidentResponse';
+import KeepsakeGenerator from './pages/KeepsakeGenerator';
 import MyPacks from './pages/MyPacks';
 import NeighborhoodDetail from './pages/NeighborhoodDetail';
 import PricingAndPaywall from './pages/PricingAndPaywall';
@@ -22,7 +23,7 @@ import TourExperience from './pages/TourExperience';
 import ToursDiscovery from './pages/ToursDiscovery';
 import TransformationAtlanta from './pages/TransformationAtlanta';
 import Welcome from './pages/Welcome';
-import KeepsakeGenerator from './pages/KeepsakeGenerator';
+import AccessibilitySettings from './pages/AccessibilitySettings';
 import __Layout from './Layout.jsx';
 
 
@@ -35,6 +36,7 @@ export const PAGES = {
     "DataManagement": DataManagement,
     "Home": Home,
     "IncidentResponse": IncidentResponse,
+    "KeepsakeGenerator": KeepsakeGenerator,
     "MyPacks": MyPacks,
     "NeighborhoodDetail": NeighborhoodDetail,
     "PricingAndPaywall": PricingAndPaywall,
@@ -51,7 +53,7 @@ export const PAGES = {
     "ToursDiscovery": ToursDiscovery,
     "TransformationAtlanta": TransformationAtlanta,
     "Welcome": Welcome,
-    "KeepsakeGenerator": KeepsakeGenerator,
+    "AccessibilitySettings": AccessibilitySettings,
 }
 
 export const pagesConfig = {
