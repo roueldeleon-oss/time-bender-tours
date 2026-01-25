@@ -8,6 +8,7 @@ import { CheckCircle, Star, Share2, ArrowLeft, Video } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion } from 'framer-motion';
+import AISocialPostGenerator from '../components/social/AISocialPostGenerator';
 
 const availableTags = [
   { id: 'great_locations', label: 'Great Locations', emoji: '📍' },
@@ -351,6 +352,18 @@ export default function TourCompletePage() {
             )}
           </CardContent>
         </Card>
+
+        {/* AI Social Post Generator */}
+        {hasRated && (
+          <AISocialPostGenerator 
+            tourData={{
+              title: tour.title,
+              description: tour.description,
+              location: 'Atlanta, GA'
+            }}
+            userExperience={reviewText}
+          />
+        )}
 
         {/* Actions */}
         <div className="grid md:grid-cols-2 gap-4">
