@@ -3,8 +3,14 @@ import Accessibility from './pages/Accessibility';
 import AddOns from './pages/AddOns';
 import AdminConsole from './pages/AdminConsole';
 import Camera from './pages/Camera';
+import CreatorSupport from './pages/CreatorSupport';
 import DataManagement from './pages/DataManagement';
+import EventBuilder from './pages/EventBuilder';
+import EventDashboard from './pages/EventDashboard';
+import EventLanding from './pages/EventLanding';
+import GroupSession from './pages/GroupSession';
 import Home from './pages/Home';
+import OrgAdmin from './pages/OrgAdmin';
 import IncidentResponse from './pages/IncidentResponse';
 import KeepsakeGenerator from './pages/KeepsakeGenerator';
 import MyPacks from './pages/MyPacks';
@@ -24,12 +30,6 @@ import ToursDiscovery from './pages/ToursDiscovery';
 import TransformationAtlanta from './pages/TransformationAtlanta';
 import Welcome from './pages/Welcome';
 import AccessibilitySettings from './pages/AccessibilitySettings';
-import GroupSession from './pages/GroupSession';
-import CreatorSupport from './pages/CreatorSupport';
-import OrgAdmin from './pages/OrgAdmin';
-import EventBuilder from './pages/EventBuilder';
-import EventDashboard from './pages/EventDashboard';
-import EventLanding from './pages/EventLanding';
 import __Layout from './Layout.jsx';
 
 
@@ -39,8 +39,14 @@ export const PAGES = {
     "AddOns": AddOns,
     "AdminConsole": AdminConsole,
     "Camera": Camera,
+    "CreatorSupport": CreatorSupport,
     "DataManagement": DataManagement,
+    "EventBuilder": EventBuilder,
+    "EventDashboard": EventDashboard,
+    "EventLanding": EventLanding,
+    "GroupSession": GroupSession,
     "Home": Home,
+    "OrgAdmin": OrgAdmin,
     "IncidentResponse": IncidentResponse,
     "KeepsakeGenerator": KeepsakeGenerator,
     "MyPacks": MyPacks,
@@ -60,12 +66,6 @@ export const PAGES = {
     "TransformationAtlanta": TransformationAtlanta,
     "Welcome": Welcome,
     "AccessibilitySettings": AccessibilitySettings,
-    "GroupSession": GroupSession,
-    "CreatorSupport": CreatorSupport,
-    "OrgAdmin": OrgAdmin,
-    "EventBuilder": EventBuilder,
-    "EventDashboard": EventDashboard,
-    "EventLanding": EventLanding,
 }
 
 export const pagesConfig = {
