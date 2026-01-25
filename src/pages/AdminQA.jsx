@@ -163,10 +163,11 @@ export default function AdminQAPage() {
         </div>
 
         <Tabs defaultValue="issues">
-          <TabsList className="grid w-full grid-cols-3 mb-6">
+          <TabsList className="grid w-full grid-cols-4 mb-6">
             <TabsTrigger value="issues">Issues Triage</TabsTrigger>
             <TabsTrigger value="runs">Test Runs</TabsTrigger>
             <TabsTrigger value="testers">Testers</TabsTrigger>
+            <TabsTrigger value="leaderboard">Leaderboard</TabsTrigger>
           </TabsList>
 
           <TabsContent value="issues">
@@ -345,6 +346,10 @@ export default function AdminQAPage() {
                 );
               })}
             </div>
+          </TabsContent>
+
+          <TabsContent value="leaderboard">
+            <TesterLeaderboard />
           </TabsContent>
         </Tabs>
       </div>
