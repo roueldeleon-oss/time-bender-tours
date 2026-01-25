@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import TourNavigator from '../components/tours/TourNavigator';
 import PremiumBundlePaywall from '../components/tours/PremiumBundlePaywall';
+import TourCollaboration from '../components/social/TourCollaboration';
 
 export default function TourExperiencePage() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -448,6 +449,15 @@ export default function TourExperiencePage() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Tour Collaboration */}
+        {!showNavigator && (
+          <TourCollaboration 
+            tourId={tourId}
+            tourTitle={tour.title}
+            stops={activeStops}
+          />
+        )}
 
         {/* Show paywall modal if trying to access premium content */}
         {showPaywall && isPremiumTour && !hasEntitlement && (
