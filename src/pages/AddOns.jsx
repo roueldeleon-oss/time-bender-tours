@@ -215,20 +215,20 @@ const packs = [
     ]
   },
   {
-    id: 'haunted_atl_lens',
+    id: 'haunted_atl_lens_v1',
     category: 'experience',
     name: 'Haunted ATL Lens',
-    price: 1.99,
+    price: 2.99,
     icon: <Ghost className="w-8 h-8" />,
-    tagline: 'Spooky overlays and eerie effects for haunted locations',
-    description: 'Transform your photos with ghostly effects, vintage filters, and creepy overlays at Atlanta\'s most haunted spots.',
+    tagline: 'Spooky overlays + eerie effects for Atlanta\'s haunted spots',
+    description: 'Transform your photos with ghost overlays, vintage sepia filters, and eerie sounds at Atlanta\'s most haunted locations.',
     features: [
-      'Ghost overlay effects',
-      'Vintage sepia filters',
-      'Eerie ambiance sounds',
-      'Haunted location markers',
-      'Share to social media',
-      'Halloween special content'
+      'Ghost overlays + creepy textures',
+      'Vintage sepia + haunted noir filters',
+      'Eerie ambiance sounds while you shoot',
+      'Haunted location marker layer on the map',
+      'Social media export with effects',
+      'Halloween special content (seasonal)'
     ]
   },
   {

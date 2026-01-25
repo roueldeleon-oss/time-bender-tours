@@ -11,6 +11,7 @@ import { createPageUrl } from '@/utils';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import ProPackOffer from '../components/camera/ProPackOffer';
 import ProPhotoToolsPaywall from '../components/camera/ProPhotoToolsPaywall';
+import HauntedLensPaywall from '../components/camera/HauntedLensPaywall';
 
 // Define a list of known landmarks with their coordinates and a radius
 // The AI will prioritize identifying these if the user is nearby
@@ -101,6 +102,10 @@ export default function CameraPage() {
   const [proMode, setProMode] = useState(null); // 'split-view' | 'ghost'
   const [hauntedMode, setHauntedMode] = useState(false); // New state for Haunted Mode
   const [showProPaywall, setShowProPaywall] = useState(false);
+  const [showHauntedPaywall, setShowHauntedPaywall] = useState(false);
+  const [selectedOverlay, setSelectedOverlay] = useState(null);
+  const [selectedFilter, setSelectedFilter] = useState(null);
+  const [ambianceSound, setAmbianceSound] = useState(null);
 
 
   const presets = ['Historical', 'Sports', 'Unusual/Funny', 'Restaurants & Bars', 'Events/Conventions'];
@@ -265,7 +270,7 @@ export default function CameraPage() {
         if (packs.includes('pro_photo_pack') || packs.includes('pro_photo_tools_v1')) {
           setHasProPack(true);
         }
-        if (packs.includes('haunted_atl_lens')) {
+        if (packs.includes('haunted_atl_lens') || packs.includes('haunted_atl_lens_v1')) {
           setHasHauntedLens(true);
         }
         AuditEvent.create({ event_name: 'page_view', user_email: user.email, properties: { page: 'Camera' } });
@@ -320,10 +325,39 @@ export default function CameraPage() {
     alert('Restore purchase would check for existing receipts. This requires IAP integration.');
   };
   
-  const handleUnlockHauntedLens = () => {
+  const handleUnlockHauntedLens = async () => {
+    if (!currentUser) return;
+    
+    const updatedPacks = [...(currentUser.unlocked_packs || []), 'haunted_atl_lens_v1'];
+    await User.updateMe({ unlocked_packs: updatedPacks });
     setHasHauntedLens(true);
-     AuditEvent.create({ event_name: 'pack_unlocked', user_email: currentUser?.email, properties: { pack: 'haunted_atl_lens' } });
-  }
+    setShowHauntedPaywall(false);
+    
+    await AuditEvent.create({ 
+      event_name: 'haunted_lens_purchase_success', 
+      user_email: currentUser?.email, 
+      properties: { pack: 'haunted_atl_lens_v1' } 
+    });
+  };
+
+  const handlePurchaseHauntedLens = async () => {
+    await AuditEvent.create({ 
+      event_name: 'haunted_lens_paywall_viewed', 
+      user_email: currentUser?.email, 
+      properties: { source: 'camera' } 
+    });
+    
+    // In production, this would trigger IAP flow
+    if (currentUser?.role === 'admin') {
+      await handleUnlockHauntedLens();
+    } else {
+      alert('Purchase flow would be triggered here. This requires IAP integration with iOS/Android stores.');
+    }
+  };
+
+  const handleRestoreHauntedLens = () => {
+    alert('Restore purchase would check for existing receipts. This requires IAP integration.');
+  };
 
   return (
     <div className="min-h-screen bg-[#e0e0e0] p-4">
@@ -428,47 +462,94 @@ export default function CameraPage() {
           </div>
         )}
 
-        {/* Pro Tools Teaser for Non-Unlocked Users */}
-        {currentUser && !hasProPack && (
-          <div className="neumorphic-card p-6 rounded-2xl mb-6 border-2 border-purple-200">
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
-                  <Camera className="w-6 h-6 text-purple-600" />
+        {/* Add-on Teasers for Non-Unlocked Users */}
+        {currentUser && (!hasProPack || !hasHauntedLens) && (
+          <div className="space-y-4 mb-6">
+            {!hasProPack && (
+              <div className="neumorphic-card p-6 rounded-2xl border-2 border-purple-200">
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                      <Camera className="w-6 h-6 text-purple-600" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-800">Pro Photo Tools</h3>
+                      <p className="text-sm text-gray-600">Professional capture features</p>
+                    </div>
+                  </div>
+                  <Badge className="bg-purple-600 text-white">$2.99</Badge>
                 </div>
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-800">Pro Photo Tools</h3>
-                  <p className="text-sm text-gray-600">Professional capture features</p>
+
+                <div className="grid grid-cols-2 gap-2 mb-4 text-sm text-gray-700">
+                  <div className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-green-500" />
+                    Ghost Mode
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-green-500" />
+                    Then/Now View
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-green-500" />
+                    Capture Guidance
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-green-500" />
+                    Geo-Stamps
+                  </div>
                 </div>
-              </div>
-              <Badge className="bg-purple-600 text-white">$2.99</Badge>
-            </div>
 
-            <div className="grid grid-cols-2 gap-2 mb-4 text-sm text-gray-700">
-              <div className="flex items-center gap-2">
-                <Check className="w-4 h-4 text-green-500" />
-                Ghost Mode
+                <Button
+                  onClick={() => setShowProPaywall(true)}
+                  className="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-xl"
+                >
+                  Unlock Pro Tools
+                </Button>
               </div>
-              <div className="flex items-center gap-2">
-                <Check className="w-4 h-4 text-green-500" />
-                Then/Now View
-              </div>
-              <div className="flex items-center gap-2">
-                <Check className="w-4 h-4 text-green-500" />
-                Capture Guidance
-              </div>
-              <div className="flex items-center gap-2">
-                <Check className="w-4 h-4 text-green-500" />
-                Geo-Stamps
-              </div>
-            </div>
+            )}
 
-            <Button
-              onClick={() => setShowProPaywall(true)}
-              className="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-xl"
-            >
-              Unlock Pro Tools
-            </Button>
+            {!hasHauntedLens && (
+              <div className="neumorphic-card p-6 rounded-2xl border-2 border-gray-700">
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 bg-gray-800 rounded-full flex items-center justify-center">
+                      <Ghost className="w-6 h-6 text-gray-300" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-800">Haunted ATL Lens</h3>
+                      <p className="text-sm text-gray-600">Spooky effects & haunted spots</p>
+                    </div>
+                  </div>
+                  <Badge className="bg-gray-800 text-white">$2.99</Badge>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 mb-4 text-sm text-gray-700">
+                  <div className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-green-500" />
+                    Ghost Overlays
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-green-500" />
+                    Vintage Filters
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-green-500" />
+                    Eerie Sounds
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Check className="w-4 h-4 text-green-500" />
+                    Haunted Map
+                  </div>
+                </div>
+
+                <Button
+                  onClick={() => setShowHauntedPaywall(true)}
+                  className="w-full bg-gray-800 hover:bg-gray-900 text-white py-3 rounded-xl"
+                >
+                  Unlock Haunted Lens
+                </Button>
+              </div>
+            )}
           </div>
         )}
 
@@ -505,16 +586,27 @@ export default function CameraPage() {
                 </>
               )}
                {hasHauntedLens && (
-                  <Button
-                    onClick={() => setHauntedMode(!hauntedMode)}
-                    className={`${
-                      hauntedMode
-                        ? 'neumorphic-button bg-gray-800 text-white'
-                        : 'neumorphic-button-secondary bg-[#e0e0e0] text-gray-700'
-                    } px-4 py-2 rounded-xl font-medium transition-all duration-300 flex items-center gap-2`}
-                  >
-                    <Ghost className="w-4 h-4"/> Haunted Lens
-                  </Button>
+                  <>
+                    <Button
+                      onClick={() => {
+                        setHauntedMode(!hauntedMode);
+                        if (!hauntedMode) {
+                          AuditEvent.create({ 
+                            event_name: 'haunted_lens_effect_applied', 
+                            user_email: currentUser?.email, 
+                            properties: { effect_type: 'haunted_mode_toggle' } 
+                          });
+                        }
+                      }}
+                      className={`${
+                        hauntedMode
+                          ? 'neumorphic-button bg-gray-800 text-white'
+                          : 'neumorphic-button-secondary bg-[#e0e0e0] text-gray-700'
+                      } px-4 py-2 rounded-xl font-medium transition-all duration-300 flex items-center gap-2`}
+                    >
+                      <Ghost className="w-4 h-4"/> Haunted Mode
+                    </Button>
+                  </>
                 )}
             </div>
           </div>
@@ -526,6 +618,15 @@ export default function CameraPage() {
             onClose={() => setShowProPaywall(false)}
             onPurchase={handlePurchaseProTools}
             onRestore={handleRestoreProTools}
+          />
+        )}
+
+        {/* Haunted Lens Paywall Modal */}
+        {showHauntedPaywall && (
+          <HauntedLensPaywall
+            onClose={() => setShowHauntedPaywall(false)}
+            onPurchase={handlePurchaseHauntedLens}
+            onRestore={handleRestoreHauntedLens}
           />
         )}
 
