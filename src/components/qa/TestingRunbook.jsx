@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { TestResult } from '@/entities/TestResult';
+import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, XCircle, RefreshCw, Wrench, ArrowLeft, Loader2 } from 'lucide-react';
+import { CheckCircle, XCircle, RefreshCw, Wrench, ArrowLeft, Loader2, Award, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import { awardPoints, checkAndAwardBadges } from '../gamification/GamificationUtils';
 
 const testCases = [
   { id: 'landing-1', category: 'Landing Page', description: 'Hero section CTA buttons are visible and have correct colors.' },
@@ -34,10 +35,15 @@ const statusConfig = {
 export default function TestingRunbook() {
   const queryClient = useQueryClient();
   const [testResults, setTestResults] = useState({});
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    base44.auth.me().then(setUser).catch(() => setUser(null));
+  }, []);
 
   const { data, isLoading } = useQuery({
     queryKey: ['testResults'],
-    queryFn: () => TestResult.list('-created_date', 500),
+    queryFn: () => base44.entities.TestResult.list('-created_date', 500),
   });
 
   useEffect(() => {
@@ -53,9 +59,25 @@ export default function TestingRunbook() {
   }, [data]);
 
   const mutation = useMutation({
-    mutationFn: (newResult) => TestResult.create(newResult),
-    onSuccess: () => {
+    mutationFn: (newResult) => base44.entities.TestResult.create(newResult),
+    onSuccess: async (data, variables) => {
       queryClient.invalidateQueries(['testResults']);
+      
+      // Award points for gamification
+      if (user && (user.role === 'tester' || user.role === 'admin')) {
+        if (variables.status === 'passed') {
+          await awardPoints(user.id, 'TEST_PASS');
+        } else if (variables.status === 'failed') {
+          await awardPoints(user.id, 'TEST_FAIL');
+        }
+        
+        // Check for new badges
+        const newBadges = await checkAndAwardBadges(user.id);
+        if (newBadges.length > 0) {
+          alert(`🎉 You earned ${newBadges.length} new badge(s)!`);
+          window.location.reload(); // Refresh to show new badges
+        }
+      }
     },
   });
 
@@ -80,10 +102,17 @@ export default function TestingRunbook() {
               <ArrowLeft className="w-4 h-4" />
             </Button>
           </Link>
-          <div>
+          <div className="flex-1">
             <h1 className="text-3xl font-bold text-gray-800">QA Testing Runbook</h1>
-            <p className="text-gray-600">Track the status of core application features.</p>
+            <p className="text-gray-600">Track status and earn points for testing!</p>
           </div>
+          {user && (user.role === 'tester' || user.role === 'admin') && (
+            <div className="neumorphic-feature-card p-4 rounded-xl text-center">
+              <Award className="w-6 h-6 text-yellow-500 mx-auto mb-1" />
+              <p className="text-2xl font-bold text-indigo-600">{user.qa_points || 0}</p>
+              <p className="text-xs text-gray-600">Points</p>
+            </div>
+          )}
         </div>
 
         {isLoading ? (
