@@ -232,20 +232,18 @@ const packs = [
     ]
   },
   {
-    id: 'time_capsule_keepsake',
+    id: 'time_capsule_keepsake_v1',
     category: 'experience',
     name: 'Time-Capsule Keepsake',
-    price: 3.99,
+    price: 2.99,
     icon: <Video className="w-8 h-8" />,
-    tagline: 'Auto-generated recap video with geo-stamps & era overlays',
-    description: 'Turn your tour into a shareable video memory with music, maps, and historical overlays.',
+    tagline: 'Auto-generate a tour recap video with geo-stamps + era overlays',
+    description: 'Turn your tour into a shareable video memory with animated geo-stamps, route maps, theme music, and historical overlays.',
     features: [
-      'Auto-generated recap video',
-      'Geo-stamp animations',
-      'Era overlay effects',
-      'Theme music selection',
-      '16:9 and 9:16 formats',
-      'Cloud backup link',
+      'Instant recap video from your tour',
+      'Animated geo-stamps + route map moments',
+      'Era overlays + theme music selection',
+      'Export in 16:9 or 9:16 + cloud backup link',
       'High-quality export',
       'Privacy-safe rendering'
     ]

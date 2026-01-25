@@ -22,6 +22,7 @@ import TourExperience from './pages/TourExperience';
 import ToursDiscovery from './pages/ToursDiscovery';
 import TransformationAtlanta from './pages/TransformationAtlanta';
 import Welcome from './pages/Welcome';
+import KeepsakeGenerator from './pages/KeepsakeGenerator';
 import __Layout from './Layout.jsx';
 
 
@@ -50,6 +51,7 @@ export const PAGES = {
     "ToursDiscovery": ToursDiscovery,
     "TransformationAtlanta": TransformationAtlanta,
     "Welcome": Welcome,
+    "KeepsakeGenerator": KeepsakeGenerator,
 }
 
 export const pagesConfig = {
