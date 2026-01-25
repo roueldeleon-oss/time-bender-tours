@@ -25,6 +25,7 @@ import TransformationAtlanta from './pages/TransformationAtlanta';
 import Welcome from './pages/Welcome';
 import AccessibilitySettings from './pages/AccessibilitySettings';
 import GroupSession from './pages/GroupSession';
+import CreatorSupport from './pages/CreatorSupport';
 import __Layout from './Layout.jsx';
 
 
@@ -56,6 +57,7 @@ export const PAGES = {
     "Welcome": Welcome,
     "AccessibilitySettings": AccessibilitySettings,
     "GroupSession": GroupSession,
+    "CreatorSupport": CreatorSupport,
 }
 
 export const pagesConfig = {

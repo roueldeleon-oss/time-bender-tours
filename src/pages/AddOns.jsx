@@ -288,16 +288,15 @@ const packs = [
     ]
   },
   {
-    id: 'creator_tip_jar',
+    id: 'creator_tip_jar_unlockables_v1',
     category: 'social',
     name: 'Creator Tip Jar + Unlockables',
-    price: 0,
-    priceLabel: 'Pay What You Want',
+    price: 2.99,
     icon: <Heart className="w-8 h-8" />,
     tagline: 'Support creators & unlock bonus content',
-    description: 'Tip tour creators ($2/$5/$10) and unlock exclusive POIs, bonus audio, and behind-the-scenes content.',
+    description: 'Tip tour creators and unlock bonus POIs, behind-the-scenes audio, and exclusive map layers.',
     features: [
-      'Flexible tipping ($2/$5/$10+)',
+      'Flexible tipping ($2/$5/$10)',
       'Unlock bonus POIs',
       'Behind-the-scenes audio',
       'Exclusive map layers',
@@ -305,7 +304,8 @@ const packs = [
       'Visible on creator pages',
       'Transparent rev share',
       'Refund policy protected'
-    ]
+    ],
+    note: 'Enables tipping system. Actual tips are separate purchases that go to creators.'
   },
   {
     id: 'local_perks',
