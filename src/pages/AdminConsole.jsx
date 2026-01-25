@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { User } from '@/entities/User';
+import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
-import { Loader2, Shield, BarChart2, Map, Users } from 'lucide-react';
+import { Loader2, Shield, BarChart2, Map, Users, FileText } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import AnalyticsDashboard from '../components/admin/AnalyticsDashboard';
@@ -16,7 +16,7 @@ export default function AdminConsolePage() {
     useEffect(() => {
         const fetchUser = async () => {
             try {
-                const currentUser = await User.me();
+                const currentUser = await base44.auth.me();
                 setUser(currentUser);
             } catch (error) {
                 // Not logged in or not an admin
@@ -50,13 +50,18 @@ export default function AdminConsolePage() {
                 <h1 className="text-4xl font-bold text-gray-800 mb-2">Admin Console</h1>
                 <p className="text-gray-600 mb-8">App management, analytics, and user settings.</p>
 
-                <div className="neumorphic-card p-2 rounded-2xl mb-8 inline-flex gap-2">
+                <div className="neumorphic-card p-2 rounded-2xl mb-8 inline-flex gap-2 flex-wrap">
                     <Button onClick={() => setActiveTab('analytics')} className={activeTab === 'analytics' ? 'neumorphic-button bg-blue-500 text-white' : 'neumorphic-button-secondary'}>
                         <BarChart2 className="w-4 h-4 mr-2"/>Analytics
                     </Button>
                     <Button onClick={() => setActiveTab('users')} className={activeTab === 'users' ? 'neumorphic-button bg-blue-500 text-white' : 'neumorphic-button-secondary'}>
                         <Users className="w-4 h-4 mr-2"/>User Management
                     </Button>
+                    <Link to={createPageUrl('AdminQA')}>
+                        <Button className="neumorphic-button-secondary">
+                            <FileText className="w-4 h-4 mr-2"/>QA Dashboard
+                        </Button>
+                    </Link>
                     <Button onClick={() => setActiveTab('roadmap')} className={activeTab === 'roadmap' ? 'neumorphic-button bg-blue-500 text-white' : 'neumorphic-button-secondary'}>
                         <Map className="w-4 h-4 mr-2"/>Roadmap
                     </Button>
