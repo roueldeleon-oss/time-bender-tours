@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { User } from '@/entities/User';
+import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { Loader2, ArrowLeft, UserCircle, LogOut, Eye } from 'lucide-react';
+import { Loader2, ArrowLeft, UserCircle, LogOut, Eye, Settings } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 
@@ -13,7 +13,7 @@ export default function ProfilePage() {
     useEffect(() => {
         const fetchUser = async () => {
             try {
-                const currentUser = await User.me();
+                const currentUser = await base44.auth.me();
                 setUser(currentUser);
             } catch (error) {
                 console.error("User not logged in", error);
@@ -27,7 +27,7 @@ export default function ProfilePage() {
     const handleToggleQA = async (checked) => {
         setUser({ ...user, show_qa_runbook: checked }); // Optimistic update
         try {
-            await User.updateMyUserData({ show_qa_runbook: checked });
+            await base44.auth.updateMe({ show_qa_runbook: checked });
         } catch (error) {
             console.error("Failed to update user preferences", error);
             setUser({ ...user, show_qa_runbook: !checked }); // Revert
@@ -35,7 +35,7 @@ export default function ProfilePage() {
     };
 
     const handleLogout = async () => {
-        await User.logout();
+        await base44.auth.logout();
         window.location.href = createPageUrl('Home');
     }
 
@@ -81,6 +81,24 @@ export default function ProfilePage() {
                             Accessibility Settings
                         </Button>
                     </Link>
+
+                    {(user.role === 'admin' || user.role === 'tester') && (
+                      <Link to={createPageUrl('QARunbooks')}>
+                        <Button className="w-full neumorphic-button py-4 mb-3">
+                          <Settings className="w-5 h-5 mr-2" />
+                          QA Runbooks
+                        </Button>
+                      </Link>
+                    )}
+
+                    {user.role === 'admin' && (
+                      <Link to={createPageUrl('AdminQA')}>
+                        <Button className="w-full neumorphic-button py-4 mb-3">
+                          <Settings className="w-5 h-5 mr-2" />
+                          Admin QA Dashboard
+                        </Button>
+                      </Link>
+                    )}
                 </div>
 
                 <div className="text-center mt-8">
