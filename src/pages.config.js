@@ -26,6 +26,10 @@ import Welcome from './pages/Welcome';
 import AccessibilitySettings from './pages/AccessibilitySettings';
 import GroupSession from './pages/GroupSession';
 import CreatorSupport from './pages/CreatorSupport';
+import OrgAdmin from './pages/OrgAdmin';
+import EventBuilder from './pages/EventBuilder';
+import EventDashboard from './pages/EventDashboard';
+import EventLanding from './pages/EventLanding';
 import __Layout from './Layout.jsx';
 
 
@@ -58,6 +62,10 @@ export const PAGES = {
     "AccessibilitySettings": AccessibilitySettings,
     "GroupSession": GroupSession,
     "CreatorSupport": CreatorSupport,
+    "OrgAdmin": OrgAdmin,
+    "EventBuilder": EventBuilder,
+    "EventDashboard": EventDashboard,
+    "EventLanding": EventLanding,
 }
 
 export const pagesConfig = {

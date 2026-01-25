@@ -171,11 +171,11 @@ const packs = [
 
   // BUSINESS PACKS
   {
-    id: 'corporate_whitelabel',
+    id: 'corp_event_white_label_v1',
     category: 'business',
     name: 'Corporate/Event White-Label',
-    price: 0,
-    priceLabel: 'Contact Sales',
+    price: 499,
+    priceLabel: '$499/event',
     icon: <Briefcase className="w-8 h-8" />,
     tagline: 'Branded routes, join-by-QR, analytics dashboard',
     description: 'Custom branded tours for corporate events, conferences, and team building with full analytics.',
@@ -183,18 +183,19 @@ const packs = [
       'Branded landing pages',
       'Custom route creation',
       'QR code check-in',
-      'SSO integration',
+      'SSO integration (optional)',
       'Live analytics dashboard',
       'Team challenges',
-      'Event badges',
+      'Quest packs + badges',
       'Admin web console',
       'KPI tracking',
-      'Export reports',
-      'Data retention SLA',
+      'Export reports (CSV)',
+      'Up to 500 participants',
       'GDPR/CCPA compliant'
     ],
     cta: 'Contact Sales',
-    ctaLink: 'mailto:business@timebendertours.com'
+    ctaLink: 'mailto:business@timebendertours.com',
+    note: 'B2B offering. Pricing: $499/event or custom enterprise plans available.'
   }
 ];
 
