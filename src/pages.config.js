@@ -3,6 +3,7 @@ import Accessibility from './pages/Accessibility';
 import AccessibilitySettings from './pages/AccessibilitySettings';
 import AddOns from './pages/AddOns';
 import AdminConsole from './pages/AdminConsole';
+import AdminQA from './pages/AdminQA';
 import Camera from './pages/Camera';
 import CreatorSupport from './pages/CreatorSupport';
 import DataManagement from './pages/DataManagement';
@@ -20,6 +21,7 @@ import PricingAndPaywall from './pages/PricingAndPaywall';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Profile from './pages/Profile';
 import QARunbook from './pages/QARunbook';
+import QARunbooks from './pages/QARunbooks';
 import Security from './pages/Security';
 import SecurityAudit from './pages/SecurityAudit';
 import TombstoneExperience from './pages/TombstoneExperience';
@@ -30,8 +32,6 @@ import TourExperience from './pages/TourExperience';
 import ToursDiscovery from './pages/ToursDiscovery';
 import TransformationAtlanta from './pages/TransformationAtlanta';
 import Welcome from './pages/Welcome';
-import QARunbooks from './pages/QARunbooks';
-import AdminQA from './pages/AdminQA';
 import __Layout from './Layout.jsx';
 
 
@@ -41,6 +41,7 @@ export const PAGES = {
     "AccessibilitySettings": AccessibilitySettings,
     "AddOns": AddOns,
     "AdminConsole": AdminConsole,
+    "AdminQA": AdminQA,
     "Camera": Camera,
     "CreatorSupport": CreatorSupport,
     "DataManagement": DataManagement,
@@ -58,6 +59,7 @@ export const PAGES = {
     "PrivacyPolicy": PrivacyPolicy,
     "Profile": Profile,
     "QARunbook": QARunbook,
+    "QARunbooks": QARunbooks,
     "Security": Security,
     "SecurityAudit": SecurityAudit,
     "TombstoneExperience": TombstoneExperience,
@@ -68,8 +70,6 @@ export const PAGES = {
     "ToursDiscovery": ToursDiscovery,
     "TransformationAtlanta": TransformationAtlanta,
     "Welcome": Welcome,
-    "QARunbooks": QARunbooks,
-    "AdminQA": AdminQA,
 }
 
 export const pagesConfig = {

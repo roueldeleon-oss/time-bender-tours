@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { MapPin, Clock, Users, Moon, Lock, Search, Star, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import AITourRecommendations from '../components/tours/AITourRecommendations';
 
 export default function ToursDiscovery() {
   const [user, setUser] = useState(null);
@@ -123,6 +124,15 @@ export default function ToursDiscovery() {
             </Button>
           </Link>
         </div>
+
+        {/* AI Tour Recommendations */}
+        {tours.length > 0 && (
+          <AITourRecommendations 
+            tours={tours}
+            user={user}
+            tourStopCounts={tourStopCounts}
+          />
+        )}
 
         {/* Search and Filters */}
         <div className="mb-8 space-y-4">
