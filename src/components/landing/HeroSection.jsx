@@ -90,7 +90,7 @@ export default function HeroSection({ onCTAClick }) {
 
         {/* Year Badge */}
         <div className="neumorphic-badge inline-block mt-12 px-6 py-3 rounded-full">
-          <span className="text-gray-600 font-semibold">Est. 2025</span>
+          <span className="text-gray-600 font-semibold">Time Bender Tours <span className="text-[#C5765E] font-bold">ATL</span> • Est. 2025</span>
         </div>
       </div>
 
