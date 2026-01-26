@@ -1,14 +1,18 @@
-
 import { Accessibility, Route, Contrast, Volume2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/components/context/LanguageContext';
+import { getTranslations } from '@/components/translations/translations';
 
 export default function AccessibilityCard() {
+  const { language } = useLanguage();
+  const t = getTranslations(language);
+  
   const features = [
-    { icon: Contrast, text: "High Contrast" },
-    { icon: Volume2, text: "Screen Readers" },
-    { icon: Route, text: "Step-Free Routes" },
+    { icon: Contrast, text: t.highContrast },
+    { icon: Volume2, text: t.screenReaders },
+    { icon: Route, text: t.stepFreeRoutes },
   ];
 
   return (
@@ -19,8 +23,8 @@ export default function AccessibilityCard() {
             <Accessibility className="w-8 h-8 text-blue-500" />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-gray-800">Designed for Everyone</h3>
-            <p className="text-gray-600">Built with inclusivity at its core.</p>
+            <h3 className="text-xl font-bold text-gray-800">{t.designedForEveryone}</h3>
+            <p className="text-gray-600">{t.builtWithInclusivity}</p>
           </div>
         </div>
 
@@ -35,7 +39,7 @@ export default function AccessibilityCard() {
         
         <Link to={createPageUrl('Accessibility')}>
           <Button className="neumorphic-button-secondary bg-[#e0e0e0] text-gray-700 px-6 py-3 rounded-xl font-semibold hover:text-gray-800">
-            Learn More
+            {t.learnMore}
           </Button>
         </Link>
       </div>
