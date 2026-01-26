@@ -1,5 +1,5 @@
 
-import { Shield, Home, FileCheck, Camera, Gift, ClipboardList, UserCircle, Settings, MapPin, Accessibility, LogOut, Info, Sparkles, Trophy } from 'lucide-react';
+import { Shield, Home, FileCheck, Camera, Gift, ClipboardList, UserCircle, Settings, MapPin, Accessibility, LogOut, Info, Sparkles, Trophy, Calendar } from 'lucide-react';
 import { createPageUrl } from '@/utils';
 
 export const getNavLinks = (user) => [
@@ -12,6 +12,7 @@ export const getNavLinks = (user) => [
   { href: createPageUrl('Accessibility'), label: 'Accessibility', icon: Accessibility, public: true },
   { href: createPageUrl('Profile'), label: 'Profile', icon: UserCircle, requiresAuth: true },
   { href: createPageUrl('Achievements'), label: 'Achievements', icon: Trophy, requiresAuth: true },
+  { href: createPageUrl('MyItineraries'), label: 'My Itineraries', icon: Calendar, requiresAuth: true },
   { href: createPageUrl('MyPacks'), label: 'My Tours & Add-Ons', icon: Gift, requiresAuth: true },
   { href: createPageUrl('QARunbook'), label: 'QA Testing', icon: ClipboardList, requiresQAAccess: true },
   { href: createPageUrl('Security'), label: 'Security', icon: Shield, requiresAdmin: true },
