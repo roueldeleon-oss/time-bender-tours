@@ -55,6 +55,16 @@ export default function HeroSection({ onCTAClick }) {
         {/* Hero Carousel */}
         <HeroCarousel />
         
+        {/* Language Toggle - Prominent */}
+        <div className="mb-8 flex justify-center">
+          <LanguageToggle variant="prominent" />
+        </div>
+
+        {/* AI Tour Guide Search */}
+        <div className="mb-12">
+          <AITourGuideSearch />
+        </div>
+
         {/* Description/Tagline */}
         <div className="mb-16">
           <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-6">
