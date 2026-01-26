@@ -107,12 +107,12 @@ export default function TourSharing({ tourId, tourTitle, tourDescription, compac
         {navigator.share && (
           <Button size="sm" variant="outline" onClick={useWebShare}>
             <Share2 className="w-4 h-4 mr-1" />
-            Share
+            {t.share}
           </Button>
         )}
         <Button size="sm" variant="outline" onClick={copyToClipboard}>
           {copied ? <Check className="w-4 h-4 mr-1" /> : <Copy className="w-4 h-4 mr-1" />}
-          {copied ? 'Copied!' : 'Copy Link'}
+          {copied ? (language === 'es' ? '¡Copiado!' : 'Copied!') : t.copyLink}
         </Button>
       </div>
     );
