@@ -94,6 +94,9 @@ export const translations = {
     stops: 'paradas',
     reviews: 'reseñas',
     review: 'reseña',
+    copyLink: 'Copiar Enlace',
+    historical: 'Histórico',
+    foodBeverage: 'Comida y Bebida',
     
     // Tour Experience
     customizeRoute: 'Personaliza Tu Ruta',
