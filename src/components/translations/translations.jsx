@@ -75,6 +75,11 @@ export const translations = {
     secretAchievement: 'Secret Achievement',
     unlockByExploring: 'Unlock by exploring',
     
+    // AI Tour Guide
+    whereDoYouWantToGo: 'Where do you want to go?',
+    tourGuidePlaceholder: 'Ask My Tour Guide anything about Atlanta...',
+    tourGuideThinking: 'My Tour Guide is thinking...',
+    
     // Common
     back: 'Back',
     next: 'Next',
@@ -161,6 +166,11 @@ export const translations = {
     locked: 'Bloqueado',
     secretAchievement: 'Logro Secreto',
     unlockByExploring: 'Desbloquea explorando',
+    
+    // AI Tour Guide
+    whereDoYouWantToGo: '¿A dónde quieres ir?',
+    tourGuidePlaceholder: 'Pregúntale a Mi Guía Turístico sobre Atlanta...',
+    tourGuideThinking: 'Mi Guía Turístico está pensando...',
     
     // Common
     back: 'Atrás',
