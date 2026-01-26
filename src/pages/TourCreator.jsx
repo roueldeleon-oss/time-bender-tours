@@ -47,6 +47,7 @@ export default function TourCreatorPage() {
   const [uploadingImage, setUploadingImage] = useState(false);
   const [imagePreview, setImagePreview] = useState('');
   const [showAITools, setShowAITools] = useState(false);
+  const [showAIAssistant, setShowAIAssistant] = useState(false);
 
   useEffect(() => {
     const fetchUser = async () => {
