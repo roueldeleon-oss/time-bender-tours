@@ -228,7 +228,9 @@ export default function ToursDiscovery() {
                           )}
                           {tour.theme && (
                             <Badge className="bg-gray-100 text-gray-700 capitalize">
-                              {tour.theme.replace('_', ' ')}
+                              {tour.theme === 'historical' ? t.historical : 
+                               tour.theme === 'food_beverage' ? t.foodBeverage : 
+                               tour.theme.replace('_', ' ')}
                             </Badge>
                           )}
                         </div>
