@@ -26,6 +26,9 @@ export const translations = {
     stops: 'stops',
     reviews: 'reviews',
     review: 'review',
+    copyLink: 'Copy Link',
+    historical: 'Historical',
+    foodBeverage: 'Food Beverage',
     
     // Tour Experience
     customizeRoute: 'Customize Your Route',
