@@ -1,0 +1,137 @@
+export const translations = {
+  en: {
+    // Header
+    home: 'Home',
+    tours: 'Explore Tours',
+    myPacks: 'My Packs',
+    profile: 'Profile',
+    achievements: 'Achievements',
+    
+    // Home page
+    heroTitle: 'Explore Atlanta Through Time',
+    heroSubtitle: 'Discover hidden stories, historic moments, and must-see neighborhoods with AI-powered tours',
+    getStarted: 'Get Started',
+    learnMore: 'Learn More',
+    
+    // Tours Discovery
+    discoverAtlanta: 'Discover Atlanta',
+    exploreNeighborhoods: 'Explore neighborhoods and curated tours',
+    searchPlaceholder: 'Search neighborhoods or tours...',
+    all: 'All',
+    free: 'Free',
+    premium: 'Premium',
+    browseAddOns: 'Browse Add-Ons',
+    myToursAddOns: 'My Tours & Add-Ons',
+    featured: 'Featured',
+    stops: 'stops',
+    reviews: 'reviews',
+    review: 'review',
+    
+    // Tour Experience
+    customizeRoute: 'Customize Your Route',
+    selectMode: 'Select Travel Mode',
+    walking: 'Walking',
+    biking: 'Biking',
+    driving: 'Driving',
+    marta: 'MARTA',
+    startTour: 'Start Tour',
+    loading: 'Loading',
+    tourNotFound: 'Tour Not Found',
+    
+    // Profile
+    myProfile: 'My Profile',
+    totalPoints: 'Total Points',
+    level: 'Level',
+    toursCompleted: 'Tours Completed',
+    logout: 'Logout',
+    settings: 'Settings',
+    
+    // Achievements
+    myAchievements: 'My Achievements',
+    unlocked: 'Unlocked',
+    locked: 'Locked',
+    secretAchievement: 'Secret Achievement',
+    unlockByExploring: 'Unlock by exploring',
+    
+    // Common
+    back: 'Back',
+    next: 'Next',
+    save: 'Save',
+    cancel: 'Cancel',
+    submit: 'Submit',
+    delete: 'Delete',
+    edit: 'Edit',
+    share: 'Share',
+    close: 'Close'
+  },
+  es: {
+    // Header
+    home: 'Inicio',
+    tours: 'Explorar Tours',
+    myPacks: 'Mis Paquetes',
+    profile: 'Perfil',
+    achievements: 'Logros',
+    
+    // Home page
+    heroTitle: 'Explora Atlanta a Través del Tiempo',
+    heroSubtitle: 'Descubre historias ocultas, momentos históricos y vecindarios imperdibles con tours impulsados por IA',
+    getStarted: 'Comenzar',
+    learnMore: 'Saber Más',
+    
+    // Tours Discovery
+    discoverAtlanta: 'Descubre Atlanta',
+    exploreNeighborhoods: 'Explora vecindarios y tours curados',
+    searchPlaceholder: 'Buscar vecindarios o tours...',
+    all: 'Todos',
+    free: 'Gratis',
+    premium: 'Premium',
+    browseAddOns: 'Explorar Complementos',
+    myToursAddOns: 'Mis Tours y Complementos',
+    featured: 'Destacado',
+    stops: 'paradas',
+    reviews: 'reseñas',
+    review: 'reseña',
+    
+    // Tour Experience
+    customizeRoute: 'Personaliza Tu Ruta',
+    selectMode: 'Selecciona Modo de Viaje',
+    walking: 'Caminando',
+    biking: 'Bicicleta',
+    driving: 'Conduciendo',
+    marta: 'MARTA',
+    startTour: 'Iniciar Tour',
+    loading: 'Cargando',
+    tourNotFound: 'Tour No Encontrado',
+    
+    // Profile
+    myProfile: 'Mi Perfil',
+    totalPoints: 'Puntos Totales',
+    level: 'Nivel',
+    toursCompleted: 'Tours Completados',
+    logout: 'Cerrar Sesión',
+    settings: 'Configuración',
+    
+    // Achievements
+    myAchievements: 'Mis Logros',
+    unlocked: 'Desbloqueado',
+    locked: 'Bloqueado',
+    secretAchievement: 'Logro Secreto',
+    unlockByExploring: 'Desbloquea explorando',
+    
+    // Common
+    back: 'Atrás',
+    next: 'Siguiente',
+    save: 'Guardar',
+    cancel: 'Cancelar',
+    submit: 'Enviar',
+    delete: 'Eliminar',
+    edit: 'Editar',
+    share: 'Compartir',
+    close: 'Cerrar'
+  }
+};
+
+export function useTranslations() {
+  const { language } = useLanguage();
+  return translations[language] || translations.en;
+}
