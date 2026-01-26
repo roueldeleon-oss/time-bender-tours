@@ -1,4 +1,5 @@
 import { base44 } from '@/api/base44Client';
+import { notifyAchievementUnlocked, notifyTourComplete } from './notifications';
 
 /**
  * Award points and update user progress
@@ -128,6 +129,9 @@ export async function checkAchievements(userEmail) {
           badges_earned: updatedBadges,
           total_points: progress.total_points + achievement.points
         });
+
+        // Send notification
+        await notifyAchievementUnlocked(userEmail, achievement);
 
         unlockedAchievements.push(achievement);
       }

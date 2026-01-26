@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { User } from '@/entities/User';
 import { getNavLinks } from '../navLinks';
 import MobileNav from './MobileNav';
+import NotificationBell from '../notifications/NotificationBell';
 
 export default function Header() {
   const [isNavOpen, setIsNavOpen] = useState(false);
@@ -38,13 +39,16 @@ export default function Header() {
               />
               <span className="text-gray-700 font-bold text-lg">Time Bender Tours</span>
             </Link>
-            <Button 
-              onClick={() => setIsNavOpen(true)} 
-              className="neumorphic-button-coral rounded-xl p-2"
-              aria-label="Open navigation menu"
-            >
-              <Menu className="w-6 h-6" />
-            </Button>
+            <div className="flex items-center gap-2">
+              {user && <NotificationBell userEmail={user.email} />}
+              <Button 
+                onClick={() => setIsNavOpen(true)} 
+                className="neumorphic-button-coral rounded-xl p-2"
+                aria-label="Open navigation menu"
+              >
+                <Menu className="w-6 h-6" />
+              </Button>
+            </div>
           </div>
         </div>
       </header>

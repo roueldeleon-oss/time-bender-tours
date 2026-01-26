@@ -35,6 +35,7 @@ import Welcome from './pages/Welcome';
 import Achievements from './pages/Achievements';
 import ItineraryBuilder from './pages/ItineraryBuilder';
 import MyItineraries from './pages/MyItineraries';
+import Notifications from './pages/Notifications';
 import __Layout from './Layout.jsx';
 
 
@@ -76,6 +77,7 @@ export const PAGES = {
     "Achievements": Achievements,
     "ItineraryBuilder": ItineraryBuilder,
     "MyItineraries": MyItineraries,
+    "Notifications": Notifications,
 }
 
 export const pagesConfig = {
