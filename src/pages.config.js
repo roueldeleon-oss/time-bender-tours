@@ -1,6 +1,7 @@
 import About from './pages/About';
 import Accessibility from './pages/Accessibility';
 import AccessibilitySettings from './pages/AccessibilitySettings';
+import Achievements from './pages/Achievements';
 import AddOns from './pages/AddOns';
 import AdminConsole from './pages/AdminConsole';
 import AdminQA from './pages/AdminQA';
@@ -13,9 +14,12 @@ import EventLanding from './pages/EventLanding';
 import GroupSession from './pages/GroupSession';
 import Home from './pages/Home';
 import IncidentResponse from './pages/IncidentResponse';
+import ItineraryBuilder from './pages/ItineraryBuilder';
 import KeepsakeGenerator from './pages/KeepsakeGenerator';
+import MyItineraries from './pages/MyItineraries';
 import MyPacks from './pages/MyPacks';
 import NeighborhoodDetail from './pages/NeighborhoodDetail';
+import Notifications from './pages/Notifications';
 import OrgAdmin from './pages/OrgAdmin';
 import PricingAndPaywall from './pages/PricingAndPaywall';
 import PrivacyPolicy from './pages/PrivacyPolicy';
@@ -32,10 +36,7 @@ import TourExperience from './pages/TourExperience';
 import ToursDiscovery from './pages/ToursDiscovery';
 import TransformationAtlanta from './pages/TransformationAtlanta';
 import Welcome from './pages/Welcome';
-import Achievements from './pages/Achievements';
-import ItineraryBuilder from './pages/ItineraryBuilder';
-import MyItineraries from './pages/MyItineraries';
-import Notifications from './pages/Notifications';
+import app from './pages/_app';
 import __Layout from './Layout.jsx';
 
 
@@ -43,6 +44,7 @@ export const PAGES = {
     "About": About,
     "Accessibility": Accessibility,
     "AccessibilitySettings": AccessibilitySettings,
+    "Achievements": Achievements,
     "AddOns": AddOns,
     "AdminConsole": AdminConsole,
     "AdminQA": AdminQA,
@@ -55,9 +57,12 @@ export const PAGES = {
     "GroupSession": GroupSession,
     "Home": Home,
     "IncidentResponse": IncidentResponse,
+    "ItineraryBuilder": ItineraryBuilder,
     "KeepsakeGenerator": KeepsakeGenerator,
+    "MyItineraries": MyItineraries,
     "MyPacks": MyPacks,
     "NeighborhoodDetail": NeighborhoodDetail,
+    "Notifications": Notifications,
     "OrgAdmin": OrgAdmin,
     "PricingAndPaywall": PricingAndPaywall,
     "PrivacyPolicy": PrivacyPolicy,
@@ -74,10 +79,7 @@ export const PAGES = {
     "ToursDiscovery": ToursDiscovery,
     "TransformationAtlanta": TransformationAtlanta,
     "Welcome": Welcome,
-    "Achievements": Achievements,
-    "ItineraryBuilder": ItineraryBuilder,
-    "MyItineraries": MyItineraries,
-    "Notifications": Notifications,
+    "_app": app,
 }
 
 export const pagesConfig = {

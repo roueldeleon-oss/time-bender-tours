@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import Footer from './components/landing/Footer';
 import Header from './components/layout/Header';
 import AIAssistantWidget from './components/ai/AIAssistantWidget';
+import OfflineDetector from './components/utils/OfflineDetector';
+import AndroidBackHandler from './components/utils/AndroidBackHandler';
 import { base44 } from '@/api/base44Client';
 
 export default function Layout({ children }) {
@@ -13,9 +15,24 @@ export default function Layout({ children }) {
 
   return (
     <div className="min-h-screen bg-[#e0e0e0] neumorphic-page">
+      <AndroidBackHandler />
+      <OfflineDetector />
       <style>{`
         .neumorphic-page {
           background-color: #e0e0e0;
+        }
+
+        /* Safe area support for notch/home indicator */
+        body {
+          padding-top: env(safe-area-inset-top);
+          padding-bottom: env(safe-area-inset-bottom);
+          padding-left: env(safe-area-inset-left);
+          padding-right: env(safe-area-inset-right);
+        }
+
+        /* Keyboard handling for mobile */
+        input:focus, textarea:focus {
+          scroll-margin-bottom: 120px;
         }
 
         .neumorphic-card {
