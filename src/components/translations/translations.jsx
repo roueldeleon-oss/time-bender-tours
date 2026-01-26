@@ -22,6 +22,16 @@ export const translations = {
     screenReaders: 'Screen Readers',
     stepFreeRoutes: 'Step-Free Routes',
     
+    // What It Is Section
+    whatItIs: 'What It Is',
+    whatItIsDescription: 'Time Bender Tours is an AI-enhanced mobile app that lets you point your camera at places around you and instantly see stories, images, and "eras" tied to that spot—then save, map, and tour them. Built for locals and visitors who want immersive, living history and culture—without the textbook vibe.',
+    arCamera: 'AR Camera',
+    arCameraDesc: 'Point and discover stories hidden in every corner of your city',
+    customTours: 'Custom Tours',
+    customToursDesc: 'Create personalized journeys through time and space',
+    community: 'Community',
+    communityDesc: 'Share discoveries with fellow urban explorers',
+    
     // Tours Discovery
     discoverAtlanta: 'Discover Atlanta',
     exploreNeighborhoods: 'Explore neighborhoods and curated tours',
@@ -98,6 +108,16 @@ export const translations = {
     highContrast: 'Alto Contraste',
     screenReaders: 'Lectores de Pantalla',
     stepFreeRoutes: 'Rutas Sin Escalones',
+    
+    // What It Is Section
+    whatItIs: 'Qué Es',
+    whatItIsDescription: 'Time Bender Tours es una aplicación móvil mejorada con IA que te permite apuntar tu cámara a lugares a tu alrededor e instantáneamente ver historias, imágenes y "eras" vinculadas a ese lugar—luego guardarlas, mapearlas y recorrerlas. Construido para locales y visitantes que quieren historia y cultura inmersivas y vivas—sin el estilo de libro de texto.',
+    arCamera: 'Cámara AR',
+    arCameraDesc: 'Apunta y descubre historias ocultas en cada rincón de tu ciudad',
+    customTours: 'Tours Personalizados',
+    customToursDesc: 'Crea viajes personalizados a través del tiempo y el espacio',
+    community: 'Comunidad',
+    communityDesc: 'Comparte descubrimientos con otros exploradores urbanos',
     
     // Tours Discovery
     discoverAtlanta: 'Descubre Atlanta',
