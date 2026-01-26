@@ -8,6 +8,8 @@ import { ArrowLeft, Plus, MapPin, Trash2, Save, Upload, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
+import AITourAssistant from '../components/creator/AITourAssistant';
+import SmartStopSuggestions from '../components/creator/SmartStopSuggestions';
 import AITourBuilder from '../components/creator/AITourBuilder';
 import AITourOptimizer from '../components/creator/AITourOptimizer';
 import RouteDrawingTool from '../components/creator/RouteDrawingTool';
@@ -119,26 +121,34 @@ export default function TourCreatorPage() {
     setStops(stops.filter((_, i) => i !== index));
   };
 
-  const handleAITourGenerated = (aiTour) => {
+  const handleAITourGenerated = (generatedData) => {
     setTourData({
       ...tourData,
-      title: aiTour.title,
-      description: aiTour.description,
-      theme: aiTour.theme,
-      estimated_duration: aiTour.estimated_duration,
-      total_distance_km: aiTour.total_distance_km
+      title: generatedData.title,
+      description: generatedData.description,
+      theme: generatedData.theme,
+      estimated_duration: generatedData.estimated_duration
     });
     
-    if (aiTour.stops) {
-      setStops(aiTour.stops.map((stop, idx) => ({
+    if (generatedData.stops) {
+      setStops(generatedData.stops.map((stop, idx) => ({
         ...stop,
         order: idx + 1,
         latitude: stop.latitude?.toString() || '',
-        longitude: stop.longitude?.toString() || ''
+        longitude: stop.longitude?.toString() || '',
+        photo_prompts: stop.photo_prompts || ['']
       })));
     }
     
-    setShowAITools(false);
+    setShowAIAssistant(false);
+  };
+
+  const handleAddSuggestedStop = (stopData) => {
+    setStops([...stops, {
+      ...stopData,
+      order: stops.length + 1,
+      photo_prompts: ['']
+    }]);
   };
 
   const handleRouteCreated = (waypoints) => {
@@ -239,19 +249,45 @@ export default function TourCreatorPage() {
               <p className="text-gray-600">Share your favorite spots with the community</p>
             </div>
           </div>
-          <Button
-            onClick={() => setShowAITools(!showAITools)}
-            className="neumorphic-button bg-purple-500 text-white px-6 py-3 rounded-xl hover:bg-purple-600"
-          >
-            {showAITools ? 'Hide AI Tools' : 'AI Assistant'}
-          </Button>
+          <div className="flex gap-2">
+            <Button
+              onClick={() => setShowAIAssistant(!showAIAssistant)}
+              className="neumorphic-button bg-purple-500 text-white px-6 py-3 rounded-xl hover:bg-purple-600"
+            >
+              AI Assistant
+            </Button>
+            <Button
+              onClick={() => setShowAITools(!showAITools)}
+              className="neumorphic-button-secondary bg-[#e0e0e0] text-gray-700 px-6 py-3 rounded-xl"
+            >
+              {showAITools ? 'Hide Tools' : 'Advanced Tools'}
+            </Button>
+          </div>
         </div>
+
+        {/* AI Assistant */}
+        {showAIAssistant && (
+          <div className="mb-6">
+            <AITourAssistant onTourGenerated={handleAITourGenerated} />
+          </div>
+        )}
 
         {/* AI Tools Section */}
         {showAITools && (
           <div className="grid md:grid-cols-2 gap-6 mb-6">
             <AITourBuilder onTourGenerated={handleAITourGenerated} />
             <RouteDrawingTool onRouteCreated={handleRouteCreated} />
+          </div>
+        )}
+
+        {/* Smart Suggestions */}
+        {tourData.theme && stops.length > 0 && stops.length < 8 && (
+          <div className="mb-6">
+            <SmartStopSuggestions
+              tourTheme={tourData.theme}
+              existingStops={stops}
+              onAddStop={handleAddSuggestedStop}
+            />
           </div>
         )}
 
