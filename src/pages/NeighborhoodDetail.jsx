@@ -24,6 +24,7 @@ export default function NeighborhoodDetail() {
   const [user, setUser] = useState(null);
   const [showNavigator, setShowNavigator] = useState(false);
   const [skippedStops, setSkippedStops] = useState([]);
+  const [reviewModalPOI, setReviewModalPOI] = useState(null);
 
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => setUser(null));
@@ -392,6 +393,20 @@ export default function NeighborhoodDetail() {
                               </div>
                             )}
 
+                            {/* POI Reviews */}
+                            <div className="mb-3">
+                              <POIReviews poiId={poi.poi_id} compact />
+                            </div>
+                            
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setReviewModalPOI(poi)}
+                              className="w-full mb-3"
+                            >
+                              Rate This Spot
+                            </Button>
+
                             {/* Transportation Modes */}
                             {poi.best_modes && Array.isArray(poi.best_modes) && (
                               <div className="flex flex-wrap gap-2">
@@ -423,6 +438,14 @@ export default function NeighborhoodDetail() {
               </div>
             )}
           </>
+        )}
+
+        {/* Review Modal */}
+        {reviewModalPOI && (
+          <POIReviewModal
+            poi={reviewModalPOI}
+            onClose={() => setReviewModalPOI(null)}
+          />
         )}
       </div>
     </div>
