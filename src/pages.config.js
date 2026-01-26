@@ -32,6 +32,7 @@ import TourExperience from './pages/TourExperience';
 import ToursDiscovery from './pages/ToursDiscovery';
 import TransformationAtlanta from './pages/TransformationAtlanta';
 import Welcome from './pages/Welcome';
+import Achievements from './pages/Achievements';
 import __Layout from './Layout.jsx';
 
 
@@ -70,6 +71,7 @@ export const PAGES = {
     "ToursDiscovery": ToursDiscovery,
     "TransformationAtlanta": TransformationAtlanta,
     "Welcome": Welcome,
+    "Achievements": Achievements,
 }
 
 export const pagesConfig = {

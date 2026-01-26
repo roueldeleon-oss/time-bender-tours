@@ -393,6 +393,21 @@ export default function TourCompletePage() {
           </Card>
         )}
       </div>
+
+      {/* Achievement Unlock Modal */}
+      {currentAchievement && (
+        <AchievementUnlockModal
+          achievement={currentAchievement}
+          onClose={() => {
+            const nextIndex = unlockedAchievements.indexOf(currentAchievement) + 1;
+            if (nextIndex < unlockedAchievements.length) {
+              setCurrentAchievement(unlockedAchievements[nextIndex]);
+            } else {
+              setCurrentAchievement(null);
+            }
+          }}
+        />
+      )}
     </div>
   );
 }
