@@ -154,11 +154,11 @@ export default function Layout({ children }) {
         .neumorphic-button-purple:hover { box-shadow: 4px 4px 8px #7b4fe8, -4px -4px 8px #9c69ff; }
         .neumorphic-button-purple:active { box-shadow: inset 4px 4px 8px #7b4fe8, inset -4px -4px 8px #9c69ff; }
       `}</style>
-      <Header />
-      <main>{children}</main>
-      <Footer />
-      <AIAssistantWidget user={user} />
+        <Header />
+        <main>{children}</main>
+        <Footer />
+        <AIAssistantWidget user={user} />
       </div>
-      </LanguageProvider>
-      );
-      }
+    </LanguageProvider>
+  );
+}
