@@ -1,440 +1,472 @@
-# Time Bender Tours - Capacitor Handoff Documentation
+# Capacitor Handoff Guide - Time Bender Tours
 
-## Table of Contents
-1. [Current Status](#current-status)
-2. [Quick Start](#quick-start)
-3. [Setup Instructions](#setup-instructions)
-4. [Testing Checklist](#testing-checklist)
-5. [Store Submission](#store-submission)
-6. [Architecture Overview](#architecture-overview)
-7. [Known Issues & Limitations](#known-issues--limitations)
+## Project Overview
 
----
+**App Name:** Time Bender Tours  
+**Platform:** React + Base44 Backend + Capacitor  
+**Target:** iOS and Android  
+**Version:** 1.0 (Pilot - Atlanta)  
+**Bundle ID:** com.timebendertours.app
 
-## Current Status
+## Architecture Summary
 
-✅ **Completed:**
-- Web app hardened for mobile (error boundaries, offline handling)
-- Safe area CSS for notch/home indicator support
-- Android back button handler
-- Network retry logic with exponential backoff
-- Native plugin wrappers with web fallbacks (Camera, Geolocation, Push, Share, Haptics)
-- Environment-based configuration (dev/staging/prod)
-- Permission request UI with explanations
-- Offline detection with visual feedback
-- Performance optimization utilities
-- Enhanced POI schema with hours/fees/accessibility/weather data
-- AI chat assistant with voice support
+### Tech Stack
+- **Frontend:** React 18, Tailwind CSS, Framer Motion
+- **Backend:** Base44 (BaaS with built-in auth, database, integrations)
+- **Native Wrapper:** Capacitor 5+
+- **State Management:** TanStack Query (React Query)
+- **UI Components:** shadcn/ui + custom neumorphic design system
+- **Maps:** React Leaflet
+- **Internationalization:** EN/ES support via LanguageContext
 
-🟡 **Ready for Native Setup:**
-- Capacitor installation and configuration
-- iOS/Android project generation
-- App icons and splash screens
-- Native plugin integration
-- Real device testing
+### Key Features
 
-🔴 **Not Yet Started:**
-- Crash reporting (Sentry)
-- Push notification backend
-- CI/CD pipeline
-- App Store listings
-- Beta testing distribution
+#### 1. AI Tour Guide
+- **Location:** `components/landing/AITourGuideSearch.js`
+- Uses Base44's `InvokeLLM` integration with internet context
+- Geolocation-aware recommendations
+- Bilingual support (EN/ES)
 
----
+#### 2. Camera-Based Discovery
+- **Location:** `pages/Camera.js`
+- Uses Capacitor Camera plugin
+- AI vision analysis via Base44 integrations
+- Landmark detection with predefined coordinates
+- Creates InfoSpot entities from discoveries
 
-## Quick Start
+#### 3. Tour Navigation
+- **Location:** `pages/TourExperience.js`, `components/tours/TourNavigator.js`
+- Multi-modal routing (walk, bike, MARTA, drive)
+- Real-time proximity detection
+- Weather-based route optimization
+- Audio narration support
 
-### Prerequisites
-- Node.js 18+
-- Xcode 14+ (for iOS, macOS only)
-- Android Studio (for Android)
-- Apple Developer account ($99/year)
-- Google Play Developer account ($25 one-time)
+#### 4. Premium Features (IAP)
+- **Location:** `components/tours/PremiumBundlePaywall.js`
+- In-App Purchases for tour bundles
+- Entitlement system via UserEntitlement entity
+- Restoration flow for reinstalls
 
-### Installation Commands
-```bash
-# 1. Install Capacitor
-npm install @capacitor/core @capacitor/cli
-npm install @capacitor/ios @capacitor/android
+#### 5. Group Sessions
+- **Location:** `pages/GroupSession.js`
+- Real-time location sharing
+- Team-based gamification
+- Invite code system
 
-# 2. Install plugins
-npm install @capacitor/camera @capacitor/geolocation
-npm install @capacitor/push-notifications @capacitor/share
-npm install @capacitor/haptics @capacitor/app
-npm install @capacitor/splash-screen @capacitor/status-bar @capacitor/keyboard
+#### 6. Accessibility
+- **Location:** `pages/AccessibilitySettings.js`
+- High contrast modes
+- Haptic feedback controls
+- Text scaling
+- Screen reader optimization
 
-# 3. Initialize Capacitor
-npx cap init "Time Bender Tours" "com.timebender.tours" --web-dir=dist
+## Database Entities
 
-# 4. Add platforms
-npx cap add ios
-npx cap add android
+### Core Entities
+1. **Tour** - Tour definitions with themes, types, and metadata
+2. **TourStop** - Individual stops with coordinates and narratives
+3. **Neighborhood** - City districts with featured POIs
+4. **NeighborhoodPOI** - Points of interest with rich metadata
+5. **InfoSpot** - User-discovered locations via camera
+6. **TourRating** - User reviews and ratings
+7. **KnownLandmark** - Predefined landmarks for AI matching
 
-# 5. Build and sync
-npm run build
-npx cap sync
+### User & Access
+8. **User** - Built-in Base44 entity (email, role, full_name)
+9. **UserEntitlement** - Premium access tracking
+10. **Purchase** - IAP transaction records
+11. **AccessibilityProfile** - Per-user accessibility settings
 
-# 6. Open native IDEs
-npx cap open ios      # Requires macOS
-npx cap open android
-```
+### Gamification
+12. **Achievement** - Unlockable achievements
+13. **UserProgress** - User stats and progress
+14. **LeaderboardEvent** - Group session scoring
 
----
+### Commerce
+15. **Product** - IAP product definitions
+16. **Bundle** - Tour bundle packages
+17. **CreatorProfile** - User-generated content creator profiles
+18. **SupportTransaction** - Tip jar transactions
 
-## Setup Instructions
+### Events & Groups
+19. **GroupSession** - Multi-user tour sessions
+20. **MemberPresence** - Real-time location data
+21. **Team** - Group session teams
+22. **Event** - Organized tour events
+23. **EventTour** - Event-specific tours
 
-### 1. Capacitor Configuration
+### Content Management
+24. **UserItinerary** - Custom trip planning
+25. **ItineraryItem** - Individual itinerary entries
+26. **QuestPack** - Themed quest collections
 
-Create `capacitor.config.ts`:
+### Admin & QA
+27. **AuditEvent** - Analytics tracking
+28. **TestResult** - QA test results
+29. **QARunbook** - Testing procedures
+30. **QAIssue** - Bug tracking
+31. **Notification** - Push notifications
 
-```typescript
-import { CapacitorConfig } from '@capacitor/cli';
+## Key Components
 
-const config: CapacitorConfig = {
-  appId: 'com.timebender.tours',
-  appName: 'Time Bender Tours',
-  webDir: 'dist',
-  bundledWebRuntime: false,
-  server: {
-    androidScheme: 'https',
-    iosScheme: 'https',
-    hostname: 'app.timebendertours.com',
-    allowNavigation: [
-      '*.timebendertours.com',
-      '*.base44.com',
-      'maps.google.com',
-      '*.googleapis.com'
-    ]
-  },
-  plugins: {
-    SplashScreen: {
-      launchShowDuration: 2000,
-      backgroundColor: '#e0e0e0'
-    },
-    Keyboard: {
-      resize: 'body',
-      style: 'dark'
-    },
-    StatusBar: {
-      style: 'light',
-      backgroundColor: '#991933'
-    }
-  }
-};
+### Layout & Navigation
+- `Layout.js` - Main app wrapper with neumorphic theme
+- `components/layout/Header.js` - Top navigation (no language toggle, just notification bell)
+- `components/layout/MobileNav.js` - Mobile slide-out menu
+- `components/landing/Footer.js` - App footer
 
-export default config;
-```
+### Context Providers
+- `components/context/LanguageContext.js` - EN/ES language switching
+- Wrapped in Layout.js for global access
 
-### 2. iOS Configuration
+### Native Integration
+- `components/utils/AndroidBackHandler.js` - Hardware back button
+- `components/utils/OfflineDetector.js` - Network status monitoring
+- `components/utils/PermissionRequest.js` - Permission handling
+- `components/utils/NativePlugins.js` - Plugin initialization
 
-**File:** `ios/App/App/Info.plist`
+### Reusable Components
+- `components/landing/LanguageToggle.js` - Language switcher (on home page only)
+- `components/ai/AIAssistantWidget.js` - Floating AI chat widget
+- `components/notifications/NotificationBell.js` - Push notification UI
+- `components/tours/TourSharing.js` - Social sharing with QR codes
+- `components/tours/AITourRecommendations.js` - Personalized suggestions
 
-Add permission descriptions:
-```xml
-<key>NSCameraUsageDescription</key>
-<string>Take photos during tours and compare historical images</string>
+## Styling System
 
-<key>NSLocationWhenInUseUsageDescription</key>
-<string>Show nearby tours and track your tour progress</string>
+### Neumorphic Design
+Custom CSS in `Layout.js`:
+- `.neumorphic-card` - Main card style
+- `.neumorphic-button` - Primary buttons
+- `.neumorphic-button-coral` - Accent buttons (#C5765E)
+- `.neumorphic-button-green/teal/blue/purple` - Themed buttons
+- `.neumorphic-input` - Form inputs
+- `.neumorphic-badge` - Small labels
 
-<key>NSPhotoLibraryUsageDescription</key>
-<string>Save and share tour photos</string>
+### Brand Colors
+- Primary: #C5765E (coral)
+- Background: #e0e0e0 (light gray)
+- Shadows: #bebebe / #ffffff
 
-<key>NSMicrophoneUsageDescription</key>
-<string>Use voice commands with AI assistant</string>
-```
-
-**In Xcode:**
-- Set Bundle Identifier: `com.timebender.tours`
-- Set Team for code signing
-- Set Deployment Target: iOS 13.0+
-- Enable capabilities: Push Notifications, Background Modes
-
-### 3. Android Configuration
-
-**File:** `android/app/src/main/AndroidManifest.xml`
-
-Add permissions:
-```xml
-<uses-permission android:name="android.permission.CAMERA" />
-<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-<uses-permission android:name="android.permission.RECORD_AUDIO" />
-<uses-permission android:name="android.permission.INTERNET" />
-```
-
-**File:** `android/app/build.gradle`
-
-```gradle
-android {
-    compileSdkVersion 34
-    defaultConfig {
-        applicationId "com.timebender.tours"
-        minSdkVersion 22
-        targetSdkVersion 34
-        versionCode 1
-        versionName "1.0.0"
-    }
+### Safe Area Support
+```css
+body {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  /* ... */
 }
 ```
 
-### 4. Environment Variables
+## Translations
 
-Create `.env.production`:
-```
-VITE_APP_ENV=production
-VITE_API_BASE_URL=https://api.timebendertours.com
-VITE_ENABLE_ANALYTICS=true
-VITE_ENABLE_CRASH_REPORTING=true
+**Location:** `components/translations/translations.js`
+
+Bilingual support for:
+- Navigation labels
+- Tour discovery
+- Profile and settings
+- AI tour guide
+- Common actions
+
+Usage:
+```javascript
+import { useLanguage } from '@/components/context/LanguageContext';
+import { getTranslations } from '@/components/translations/translations';
+
+const { language } = useLanguage();
+const t = getTranslations(language);
 ```
 
----
+## Base44 SDK Usage
+
+### Authentication
+```javascript
+import { base44 } from '@/api/base44Client';
+
+const user = await base44.auth.me(); // Get current user
+await base44.auth.updateMe(data); // Update user
+base44.auth.logout(); // Logout
+base44.auth.redirectToLogin(); // Redirect to login
+```
+
+### Entities
+```javascript
+// List
+const tours = await base44.entities.Tour.list('-updated_date', 20);
+
+// Filter
+const tours = await base44.entities.Tour.filter({tour_type: 'free'}, '-created_date', 10);
+
+// Create
+const tour = await base44.entities.Tour.create(tourData);
+
+// Update
+await base44.entities.Tour.update(id, updatedData);
+
+// Delete
+await base44.entities.Tour.delete(id);
+
+// Real-time subscriptions
+const unsubscribe = base44.entities.MemberPresence.subscribe((event) => {
+  // Handle create, update, delete events
+});
+```
+
+### Integrations
+```javascript
+// AI Analysis
+const result = await base44.integrations.Core.InvokeLLM({
+  prompt: "Analyze this location...",
+  add_context_from_internet: true,
+  response_json_schema: {...}
+});
+
+// File Upload
+const {file_url} = await base44.integrations.Core.UploadFile({file});
+
+// Image Generation
+const {url} = await base44.integrations.Core.GenerateImage({
+  prompt: "Historic Atlanta landmark..."
+});
+
+// Email
+await base44.integrations.Core.SendEmail({
+  to: email,
+  subject: "Welcome to Time Bender Tours",
+  body: "..."
+});
+```
+
+### Analytics
+```javascript
+base44.analytics.track({
+  eventName: "tour_started",
+  properties: { tour_id: "atl_downtown", mode: "walking" }
+});
+```
+
+## Capacitor Plugins Used
+
+### Official Plugins
+1. **@capacitor/geolocation** - Location services
+2. **@capacitor/camera** - Photo capture
+3. **@capacitor/filesystem** - File storage
+4. **@capacitor/app** - App lifecycle events
+5. **@capacitor/haptics** - Vibration feedback
+6. **@capacitor/status-bar** - Status bar styling
+7. **@capacitor/network** - Connectivity monitoring
+8. **@capacitor/share** - Native sharing
+9. **@capacitor/browser** - In-app browser
+10. **@capacitor/toast** - Native toast messages
+11. **@capacitor/push-notifications** - Push notifications
+
+### Community Plugins
+12. **@capacitor-community/in-app-purchases** - IAP for premium bundles
+13. **@capacitor-community/speech-recognition** - Voice input
+
+## Environment Setup
+
+### Required Environment Variables
+```
+VITE_APP_NAME=Time Bender Tours
+VITE_BASE44_API_URL=<your_base44_url>
+```
+
+### Development Mode
+```bash
+npm run dev
+npx cap sync
+npx cap open ios # or android
+```
+
+### Production Build
+```bash
+npm run build
+npx cap sync
+npx cap copy
+```
+
+## Page Routes
+
+Main pages (see `pages.config.js` for mainPage setting):
+- `/` - Home (Landing with AI search, hero carousel)
+- `/tours-discovery` - Browse tours and neighborhoods
+- `/tour-experience` - Active tour with navigation
+- `/camera` - AI landmark discovery
+- `/neighborhood-detail` - Neighborhood POI viewer
+- `/profile` - User profile and stats
+- `/achievements` - Gamification achievements
+- `/accessibility-settings` - Accessibility controls
+- `/my-packs` - Purchased bundles
+- `/add-ons` - Available premium content
+- `/privacy-policy` - Privacy information
+- `/about` - App information
+
+## Known Implementation Notes
+
+### 1. Paywall System
+- Premium tours require UserEntitlement check
+- Uses `@capacitor-community/in-app-purchases` for native IAP
+- Products defined in Product entity
+- Bundles in Bundle entity with multiple tours
+
+### 2. Geolocation Strategy
+- Requests location on app load where needed
+- Falls back to Atlanta coordinates (33.7490, -84.3880)
+- Proximity detection uses radius_m from POI entities
+- Continuous tracking during active tours
+
+### 3. Offline Support
+- `OfflineDetector` monitors network status
+- Tours can be pre-loaded (future feature)
+- Fallback UI for offline mode
+- Queue actions for sync when online
+
+### 4. Accessibility Features
+- Stored per-user in AccessibilityProfile entity
+- Haptic intensity levels
+- Text scaling multipliers
+- High contrast and reduced motion options
+
+### 5. Real-time Features
+- Group sessions use Base44 entity subscriptions
+- MemberPresence updates every 10 seconds
+- Leaderboard events for gamification
+- Automatic cleanup on session expiry
+
+### 6. Audio Narration
+- Text-to-speech for POI descriptions
+- Stored in `audio.narration_text` field
+- Controlled via TourNavigator component
 
 ## Testing Checklist
 
-### Device Testing (P0 - Must Pass)
+### iOS
+- [ ] Location permissions working
+- [ ] Camera capture and analysis
+- [ ] IAP purchase flow
+- [ ] IAP restore purchases
+- [ ] Push notifications
+- [ ] Haptic feedback
+- [ ] Offline mode
+- [ ] Voice recognition
+- [ ] Safe area insets (notch)
+- [ ] Dark/light status bar
 
-#### iOS (iPhone)
-- [ ] Cold start under 3 seconds on iPhone 12
-- [ ] Login flow works
-- [ ] Location permission prompt shows and works
-- [ ] Camera permission and photo capture works
-- [ ] GPS tracking on active tour
-- [ ] Offline mode (airplane mode) - read-only works
-- [ ] Resume from background - state preserved
-- [ ] Lock screen - tour continues
-- [ ] Incoming call - app recovers
-- [ ] Notch/safe area - no clipped content
-- [ ] Keyboard - inputs not hidden
+### Android
+- [ ] Location permissions working
+- [ ] Camera capture and analysis
+- [ ] IAP purchase flow (Google Play)
+- [ ] IAP restore purchases
+- [ ] Push notifications
+- [ ] Haptic feedback
+- [ ] Offline mode
+- [ ] Voice recognition
+- [ ] Hardware back button
+- [ ] System navigation gestures
 
-#### Android (Pixel or Samsung)
-- [ ] Cold start under 3 seconds
-- [ ] Hardware back button - closes modals first, then navigates
-- [ ] All iOS tests above
-- [ ] Different screen sizes (small phone, tablet)
+### Cross-Platform
+- [ ] Language toggle (EN/ES)
+- [ ] Tour navigation (all modes)
+- [ ] AI tour guide search
+- [ ] Social sharing
+- [ ] QR code generation
+- [ ] Accessibility settings
+- [ ] Profile management
+- [ ] Tour ratings
+- [ ] Group sessions
 
-### Network Testing
-- [ ] Slow 3G simulation - no white screens
-- [ ] Offline mode - appropriate banners shown
-- [ ] API timeout handling - retries work
-- [ ] Resume online - sync happens
+## Deployment
 
-### Performance
-- [ ] Bundle size under 5MB initial load
-- [ ] Images lazy loaded
-- [ ] Scroll performance smooth (60fps)
-- [ ] No memory leaks after 30 min use
+### iOS App Store
+1. Update version in Xcode project
+2. Create screenshots (6.7", 6.5", 5.5")
+3. Prepare App Store listing
+4. Submit via App Store Connect
+5. Include privacy manifest
 
-### Security
-- [ ] No API keys in client bundle
-- [ ] Tokens stored securely
-- [ ] Logout clears all sensitive data
-- [ ] HTTPS only for API calls
+### Google Play Store
+1. Update version in build.gradle
+2. Create screenshots (phone & tablet)
+3. Prepare Play Store listing
+4. Upload AAB bundle
+5. Configure store presence
 
----
+## Support & Maintenance
 
-## Store Submission
+### Analytics Tracking
+- Events tracked via `base44.analytics.track`
+- View in Base44 Analytics Dashboard
+- Key events: tour starts, completions, purchases, camera usage
 
-### Required Assets
-
-#### App Icons
-- **iOS:** 1024x1024 PNG (no transparency)
-- **Android:** 512x512 PNG (32-bit)
-
-#### Screenshots (minimum 3 per platform)
-- **iPhone 6.7":** 1290 x 2796
-- **Android Phone:** 1080 x 1920
-
-See `StoreAssets.md` for complete requirements.
-
-### App Store Metadata
-
-**Name:** Time Bender Tours (30 chars iOS, 50 chars Android)
-
-**Subtitle:** Explore Atlanta's history (30 chars iOS)
-
-**Description:**
-```
-Discover Atlanta like never before with Time Bender Tours – your AI-powered guide to the city's hidden stories, historic moments, and must-see neighborhoods.
-
-🗺️ GUIDED TOURS
-• Curated walking tours through iconic Atlanta neighborhoods
-• GPS-guided navigation with audio storytelling
-• "Then & Now" photo comparisons
-
-🤖 AI ASSISTANT
-• Ask questions about nearby places
-• Personalized tour recommendations
-• Voice-activated navigation
-
-📸 CREATE MEMORIES
-• Photo challenges
-• Custom itineraries
-• Share experiences
-• Unlock achievements
-```
-
-**Keywords (iOS):** atlanta,tours,history,walking tour,travel,tourism,guide
-
-**Category:** Travel (iOS), Travel & Local (Android)
-
-**Age Rating:** 4+ (Everyone)
-
-**Privacy Policy:** https://timebendertours.com/privacy
-
-**Support URL:** https://timebendertours.com/support
-
-### Build & Upload
-
-**iOS:**
-1. Archive in Xcode (Product → Archive)
-2. Validate → Upload to App Store Connect
-3. Create App Store listing
-4. Submit for review (typically 1-3 days)
-
-**Android:**
-1. Generate signed bundle (Build → Generate Signed Bundle)
-2. Upload to Google Play Console
-3. Create store listing
-4. Submit for review (typically 1-3 days)
-
----
-
-## Architecture Overview
-
-### Native Plugin Abstraction
-**File:** `components/utils/NativePlugins.js`
-
-All native features have web fallbacks:
-- Camera (native picker or web file input)
-- Geolocation (native GPS or web API)
-- Push Notifications (native or web)
-- Share (native or web share API)
-- Haptics (native or silent)
-
-**Usage:**
-```javascript
-import { Camera, Geolocation } from '@/components/utils/NativePlugins';
-
-const result = await Camera.takePicture({ quality: 90 });
-const position = await Geolocation.getCurrentPosition();
-```
+### User Data
+- User entity stores profile data
+- UserProgress tracks stats
+- Purchase history in Purchase entity
+- All queries respect RLS rules
 
 ### Error Handling
-**File:** `components/utils/ErrorBoundary.js`
+- React error boundaries implemented
+- No try/catch blocks (errors bubble to you for fixes)
+- Network errors handled by NetworkRetry component
 
-Global error boundary catches crashes and shows recovery UI.
+## Contact & Resources
 
-### Network Resilience
-**File:** `components/utils/NetworkRetry.js`
+- **Base44 Docs:** https://base44.com/docs
+- **Capacitor Docs:** https://capacitorjs.com/docs
+- **Project Repository:** [Your repo URL]
+- **Support:** [Your support contact]
 
-- Automatic retries with exponential backoff
-- Timeout handling (30s default)
-- Offline detection and queueing
+## Migration Notes for New Developer
 
-### Offline Support
-**File:** `components/utils/OfflineDetector.js`
+1. **Clone & Install:**
+   ```bash
+   git clone <repo>
+   npm install
+   ```
 
-Visual banner when offline, auto-reconnect detection.
+2. **Configure Base44:**
+   - Get Base44 API credentials
+   - Update `.env` file
 
-### Performance
-**File:** `components/utils/PerformanceOptimizer.js`
+3. **Native Setup:**
+   ```bash
+   npx cap add ios
+   npx cap add android
+   npx cap sync
+   ```
 
-- Lazy image loading
-- Bundle size monitoring
-- Memory leak detection
+4. **Install Plugins:**
+   ```bash
+   npm install @capacitor/geolocation @capacitor/camera
+   # ... (see CapacitorSetup.md for full list)
+   ```
 
----
+5. **Test Build:**
+   ```bash
+   npm run build
+   npx cap open ios
+   ```
 
-## Known Issues & Limitations
+6. **Configure Signing:**
+   - iOS: Add team in Xcode
+   - Android: Generate keystore
 
-### Current Limitations
-1. **Offline Mode:** Read-only. Writes are queued but manual sync required.
-2. **Push Notifications:** Backend integration not complete.
-3. **Deep Links:** Not configured yet (needed for shared tour links).
-4. **Background Location:** Not implemented (battery concerns).
-5. **Analytics:** Tracking configured but not sending to backend.
+7. **Test on Device:**
+   - Run from Xcode/Android Studio
+   - Test all location and camera features
 
-### Platform-Specific Issues
-**iOS:**
-- Voice input requires user gesture (can't auto-start)
-- File downloads require manual save prompt
+## Future Roadmap Items
 
-**Android:**
-- Some older devices may have WebView rendering issues
-- Hardware acceleration required for smooth maps
-
-### Future Enhancements
-- [ ] Background audio narration
-- [ ] Offline map tiles
-- [ ] AR "Then & Now" overlay
-- [ ] Social login (Apple, Google)
-- [ ] In-app purchases for premium tours
-
----
-
-## Next Steps
-
-### Week 1: Native Setup
-1. Run Capacitor installation commands
-2. Configure iOS/Android projects
-3. Add app icons and splash screens
-4. Test on simulator/emulator
-
-### Week 2: Real Device Testing
-1. Test on physical iPhone
-2. Test on physical Android device
-3. Fix platform-specific issues
-4. Performance optimization
-
-### Week 3: Store Preparation
-1. Create app store listings
-2. Generate screenshots and videos
-3. Write store descriptions
-4. Setup crash reporting (Sentry)
-
-### Week 4: Beta Testing
-1. TestFlight (iOS) distribution
-2. Google Play Internal Testing
-3. Gather feedback
-4. Fix critical bugs
-
-### Week 5: Launch
-1. Submit to App Store
-2. Submit to Google Play
-3. Monitor crash reports
-4. Respond to reviews
+- AR overlay for historical images (Then/Now)
+- Offline tour packages
+- Creator marketplace
+- Live event tours
+- Advanced gamification (team challenges)
+- Integration with local tourism boards
+- Multi-city expansion beyond Atlanta
 
 ---
 
-## Support & Resources
-
-**Documentation:**
-- Capacitor: https://capacitorjs.com/docs
-- iOS Guidelines: https://developer.apple.com/app-store/guidelines/
-- Android Guidelines: https://developer.android.com/distribute/best-practices/launch
-
-**Files to Reference:**
-- `CapacitorSetup.md` - Detailed setup instructions
-- `StoreAssets.md` - Complete asset requirements
-- `NativePlugins.js` - Plugin usage examples
-- `AppConfig.js` - Environment configuration
-
-**Team Contacts:**
-- Technical Lead: [Name/Email]
-- QA Lead: [Name/Email]
-- App Store Account Owner: [Name/Email]
-
----
-
-## Definition of Done
-
-✅ App launches on iPhone and Android device  
-✅ Top 5 user flows work end-to-end  
-✅ Offline mode tested and documented  
-✅ Permissions work with proper explanations  
-✅ No P0 crashes in 30-minute smoke test  
-✅ Build is repeatable via documented steps  
-✅ Store assets ready for submission  
-
-**Last Updated:** 2026-01-26
+**Last Updated:** January 2026  
+**Maintained By:** Base44 AI Assistant

@@ -1,276 +1,304 @@
-# Capacitor Setup Guide for Time Bender Tours
+# Capacitor Setup Guide - Time Bender Tours
 
-## 1. Install Capacitor
+## Overview
+Time Bender Tours is built with React + Base44 backend, wrapped with Capacitor for native iOS and Android deployment.
 
+## Prerequisites
+- Node.js 18+ and npm
+- iOS: Xcode 14+ and CocoaPods
+- Android: Android Studio with SDK 33+
+- Capacitor CLI: `npm install -g @capacitor/cli`
+
+## Initial Setup
+
+### 1. Install Capacitor
 ```bash
 npm install @capacitor/core @capacitor/cli
+npx cap init "Time Bender Tours" "com.timebendertours.app" --web-dir=dist
+```
+
+### 2. Add Platforms
+```bash
 npm install @capacitor/ios @capacitor/android
-```
-
-## 2. Initialize Capacitor
-
-```bash
-npx cap init "Time Bender Tours" "com.timebender.tours" --web-dir=dist
-```
-
-## 3. Install Required Plugins
-
-```bash
-npm install @capacitor/camera @capacitor/geolocation @capacitor/push-notifications
-npm install @capacitor/share @capacitor/haptics @capacitor/app @capacitor/splash-screen
-npm install @capacitor/status-bar @capacitor/keyboard
-```
-
-## 4. Create capacitor.config.ts
-
-```typescript
-import { CapacitorConfig } from '@capacitor/cli';
-
-const config: CapacitorConfig = {
-  appId: 'com.timebender.tours',
-  appName: 'Time Bender Tours',
-  webDir: 'dist',
-  bundledWebRuntime: false,
-  server: {
-    androidScheme: 'https',
-    iosScheme: 'https',
-    hostname: 'app.timebendertours.com',
-    allowNavigation: [
-      '*.timebendertours.com',
-      '*.base44.com',
-      'maps.google.com',
-      '*.googleapis.com'
-    ]
-  },
-  plugins: {
-    SplashScreen: {
-      launchShowDuration: 2000,
-      backgroundColor: '#e0e0e0',
-      androidSplashResourceName: 'splash',
-      iosSplashResourceName: 'Splash'
-    },
-    Keyboard: {
-      resize: 'body',
-      style: 'dark',
-      resizeOnFullScreen: true
-    },
-    StatusBar: {
-      style: 'light',
-      backgroundColor: '#991933'
-    },
-    PushNotifications: {
-      presentationOptions: ['badge', 'sound', 'alert']
-    }
-  }
-};
-
-export default config;
-```
-
-## 5. Add Native Platforms
-
-```bash
 npx cap add ios
 npx cap add android
 ```
 
-## 6. Build Web Assets
+### 3. Required Capacitor Plugins
 
+Install all required plugins:
 ```bash
-npm run build
+npm install @capacitor/geolocation
+npm install @capacitor/camera
+npm install @capacitor/filesystem
+npm install @capacitor/app
+npm install @capacitor/haptics
+npm install @capacitor/status-bar
+npm install @capacitor/network
+npm install @capacitor/share
+npm install @capacitor/browser
+npm install @capacitor/toast
+npm install @capacitor-community/speech-recognition
+npm install @capacitor/push-notifications
 ```
 
-## 7. Sync Native Projects
-
+For In-App Purchases (premium bundles):
 ```bash
-npx cap sync
+npm install @capacitor-community/in-app-purchases
 ```
 
-## 8. Configure iOS (ios/App/App/Info.plist)
+## Configuration Files
 
-Add permissions:
+### capacitor.config.json
+```json
+{
+  "appId": "com.timebendertours.app",
+  "appName": "Time Bender Tours",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "https",
+    "hostname": "app.timebendertours.com"
+  },
+  "plugins": {
+    "Geolocation": {
+      "requestPermissions": true
+    },
+    "Camera": {
+      "requestPermissions": true,
+      "saveToGallery": false
+    },
+    "SplashScreen": {
+      "launchShowDuration": 2000,
+      "backgroundColor": "#e0e0e0",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "LIGHT",
+      "backgroundColor": "#e0e0e0"
+    },
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  },
+  "ios": {
+    "contentInset": "automatic"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}
+```
 
+## Platform-Specific Setup
+
+### iOS Configuration
+
+#### Info.plist Permissions
+Add to `ios/App/App/Info.plist`:
 ```xml
-<key>NSCameraUsageDescription</key>
-<string>We need camera access to take photos during tours and compare historical images</string>
-
 <key>NSLocationWhenInUseUsageDescription</key>
-<string>We need your location to show nearby tours and track your progress</string>
-
-<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-<string>We need your location to show nearby tours and track your progress</string>
-
+<string>We need your location to show nearby tours and historical sites</string>
+<key>NSLocationAlwaysUsageDescription</key>
+<string>Allow location access to receive notifications about nearby points of interest</string>
+<key>NSCameraUsageDescription</key>
+<string>Take photos to identify historical locations and create tour memories</string>
 <key>NSPhotoLibraryUsageDescription</key>
-<string>We need photo library access to save and share tour memories</string>
-
+<string>Save your tour photos and discoveries</string>
 <key>NSMicrophoneUsageDescription</key>
-<string>We need microphone access for voice commands with the AI assistant</string>
+<string>Record audio for voice search and tour narration</string>
+<key>NSSpeechRecognitionUsageDescription</key>
+<string>Use voice commands to interact with your AI tour guide</string>
 ```
 
-## 9. Configure Android (android/app/src/main/AndroidManifest.xml)
+#### Podfile Updates
+```ruby
+platform :ios, '13.0'
+use_frameworks!
 
-Add permissions:
+# Add for In-App Purchases
+pod 'StoreKit'
+```
 
+Run after editing:
+```bash
+cd ios/App
+pod install
+```
+
+### Android Configuration
+
+#### AndroidManifest.xml Permissions
+Add to `android/app/src/main/AndroidManifest.xml`:
 ```xml
-<uses-permission android:name="android.permission.CAMERA" />
+<uses-permission android:name="android.permission.INTERNET" />
 <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-<uses-permission android:name="android.permission.RECORD_AUDIO" />
-<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.CAMERA" />
 <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+<uses-permission android:name="android.permission.VIBRATE" />
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+<uses-feature android:name="android.hardware.camera" android:required="false" />
+<uses-feature android:name="android.hardware.location.gps" android:required="false" />
 ```
 
-## 10. Open Native IDEs
-
-```bash
-# iOS (requires macOS + Xcode)
-npx cap open ios
-
-# Android (requires Android Studio)
-npx cap open android
-```
-
-## 11. Add App Icons
-
-### iOS
-- Use Xcode Asset Catalog: `ios/App/App/Assets.xcassets/AppIcon.appiconset`
-- Required sizes: 1024x1024 (App Store), plus various device sizes
-
-### Android
-- Place in `android/app/src/main/res/mipmap-*` folders
-- Required: mdpi, hdpi, xhdpi, xxhdpi, xxxhdpi
-- Use Android Studio's Image Asset tool
-
-## 12. Add Splash Screens
-
-### iOS
-- Use Xcode Storyboard: `ios/App/App/Base.lproj/LaunchScreen.storyboard`
-
-### Android
-- Create drawable: `android/app/src/main/res/drawable/splash.png`
-- Update theme in `android/app/src/main/res/values/styles.xml`
-
-## 13. Configure Build Settings
-
-### iOS (Xcode)
-- Set Bundle Identifier: com.timebender.tours
-- Set Team for signing
-- Set deployment target: iOS 13.0+
-- Configure capabilities: Push Notifications, Background Modes
-
-### Android (android/app/build.gradle)
+#### build.gradle Configuration
+In `android/app/build.gradle`:
 ```gradle
 android {
-    compileSdkVersion 34
+    compileSdkVersion 33
     defaultConfig {
-        applicationId "com.timebender.tours"
+        applicationId "com.timebendertours.app"
         minSdkVersion 22
-        targetSdkVersion 34
+        targetSdkVersion 33
         versionCode 1
-        versionName "1.0.0"
+        versionName "1.0"
     }
 }
 ```
 
-## 14. Test on Real Devices
+## Build & Deploy Commands
 
+### Development
 ```bash
-# iOS
-npx cap run ios --target="Your iPhone Name"
+# Build web assets
+npm run build
 
-# Android
-npx cap run android --target="device-id"
+# Sync with native projects
+npx cap sync
+
+# Open in IDE
+npx cap open ios
+npx cap open android
 ```
 
-## 15. Production Build
-
-### iOS
-1. Archive in Xcode (Product → Archive)
-2. Upload to App Store Connect
-3. Submit for review
-
-### Android
-1. Generate signed APK/AAB in Android Studio (Build → Generate Signed Bundle)
-2. Upload to Google Play Console
-3. Submit for review
-
-## 16. Environment Variables
-
-Create `.env.production`:
-
-```
-VITE_APP_ENV=production
-VITE_API_BASE_URL=https://api.timebendertours.com
-VITE_ENABLE_ANALYTICS=true
-VITE_ENABLE_CRASH_REPORTING=true
-```
-
-## 17. Update Commands
-
-After code changes:
-
+### iOS Release
 ```bash
 npm run build
+npx cap sync ios
+npx cap open ios
+# In Xcode: Product > Archive > Distribute App
+```
+
+### Android Release
+```bash
+npm run build
+npx cap sync android
+npx cap open android
+# In Android Studio: Build > Generate Signed Bundle/APK
+```
+
+## Testing
+
+### Live Reload Development
+```bash
+# Start dev server
+npm run dev
+
+# Add server URL to capacitor.config.json
+{
+  "server": {
+    "url": "http://192.168.1.X:5173",
+    "cleartext": true
+  }
+}
+
 npx cap sync
 ```
 
-## 18. Troubleshooting
+### Device Testing
+- iOS: Test on physical device via Xcode
+- Android: Test via Android Studio or `adb install`
 
-### iOS Build Errors
-- Clean build folder: Product → Clean Build Folder
-- Delete DerivedData: ~/Library/Developer/Xcode/DerivedData
-- Run `pod install` in `ios/App/`
+## Troubleshooting
 
-### Android Build Errors
-- Clean project: Build → Clean Project
-- Invalidate caches: File → Invalidate Caches / Restart
-- Sync Gradle files
+### Common Issues
 
-## 19. Crash Reporting Setup (Optional)
-
+**Plugin not found:**
 ```bash
-npm install @sentry/capacitor @sentry/react
+npx cap sync
+cd ios/App && pod install
 ```
 
-Initialize in main app file:
-
-```javascript
-import * as Sentry from '@sentry/react';
-
-Sentry.init({
-  dsn: 'YOUR_SENTRY_DSN',
-  environment: AppConfig.environment,
-  enabled: AppConfig.enableCrashReporting
-});
+**Build errors:**
+```bash
+# Clean and rebuild
+npx cap sync
+# iOS
+cd ios/App && pod deintegrate && pod install
+# Android
+cd android && ./gradlew clean
 ```
 
-## 20. CI/CD Setup (GitHub Actions example)
+**Permissions not working:**
+- Verify Info.plist/AndroidManifest.xml entries
+- Check capacitor.config.json plugin settings
+- Uninstall and reinstall app to reset permissions
 
-```yaml
-# .github/workflows/build.yml
-name: Build Apps
+## Key Native Integrations
 
-on:
-  push:
-    branches: [main]
+### Current Native Features
+1. **Geolocation** - Tour navigation and proximity detection
+2. **Camera** - AI landmark identification
+3. **Haptics** - Feedback for tour interactions
+4. **Network Status** - Offline mode detection
+5. **Share API** - Social sharing of tours
+6. **Push Notifications** - Tour reminders and nearby POI alerts
+7. **In-App Purchases** - Premium tour bundles
+8. **Speech Recognition** - Voice interaction with AI guide
+9. **Status Bar** - Theme customization
 
-jobs:
-  build-ios:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v2
-      - run: npm install
-      - run: npm run build
-      - run: npx cap sync ios
-      - run: xcodebuild -workspace ios/App/App.xcworkspace ...
+### Custom Native Components
+- `AndroidBackHandler.js` - Hardware back button navigation
+- `OfflineDetector.js` - Network connectivity monitoring
+- `PermissionRequest.js` - Unified permission handling
+- `NativePlugins.js` - Plugin initialization and checks
 
-  build-android:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v2
-      - run: npm install
-      - run: npm run build
-      - run: npx cap sync android
-      - run: ./gradlew assembleRelease
-``
+## Environment Variables
+
+Set in `.env`:
+```
+VITE_APP_NAME=Time Bender Tours
+VITE_BASE44_API_URL=your_base44_url
+```
+
+## App Store Requirements
+
+### iOS App Store
+- App icon sizes: 1024x1024
+- Screenshots: iPhone 6.7", 6.5", 5.5"
+- Privacy policy URL required
+- Age rating: 4+
+
+### Google Play
+- Feature graphic: 1024x500
+- Screenshots: Phone and tablet sizes
+- Privacy policy URL required
+- Content rating: Everyone
+
+## Version Management
+
+Update versions in:
+1. `package.json` - version field
+2. `ios/App/App.xcodeproj` - CFBundleVersion
+3. `android/app/build.gradle` - versionCode and versionName
+
+## Next Steps
+
+After initial setup:
+1. Configure signing certificates (iOS: Apple Developer, Android: Keystore)
+2. Set up continuous deployment (Fastlane, Bitrise, etc.)
+3. Configure analytics and crash reporting
+4. Test on multiple device sizes and OS versions
+5. Implement deep linking for tour sharing
+
+## Resources
+
+- [Capacitor Docs](https://capacitorjs.com/docs)
+- [iOS Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/)
+- [Android Design Guidelines](https://developer.android.com/design)
+- [Base44 Platform Docs](https://base44.com/docs)
