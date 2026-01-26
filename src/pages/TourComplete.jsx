@@ -4,11 +4,13 @@ import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { CheckCircle, Star, Share2, ArrowLeft, Video } from 'lucide-react';
+import { CheckCircle, Star, Share2, ArrowLeft, Video, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { motion } from 'framer-motion';
 import AISocialPostGenerator from '../components/social/AISocialPostGenerator';
+import AchievementUnlockModal from '../components/gamification/AchievementUnlockModal';
+import { awardTourCompletion } from '../components/utils/gamification';
 
 const availableTags = [
   { id: 'great_locations', label: 'Great Locations', emoji: '📍' },
@@ -33,6 +35,8 @@ export default function TourCompletePage() {
   const [selectedTags, setSelectedTags] = useState([]);
   const [reviewText, setReviewText] = useState('');
   const [hasRated, setHasRated] = useState(false);
+  const [unlockedAchievements, setUnlockedAchievements] = useState([]);
+  const [currentAchievement, setCurrentAchievement] = useState(null);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -107,6 +111,18 @@ export default function TourCompletePage() {
           tags: ratingData.tags
         }
       });
+
+      // Award gamification progress
+      if (user?.email) {
+        const achievements = await awardTourCompletion(user.email, {
+          distance: tour?.total_distance_km || 0
+        });
+        
+        if (achievements && achievements.length > 0) {
+          setUnlockedAchievements(achievements);
+          setCurrentAchievement(achievements[0]);
+        }
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tour', tourId] });
@@ -226,11 +242,17 @@ export default function TourCompletePage() {
           animate={{ opacity: 1, scale: 1 }}
           className="text-center mb-8"
         >
-          <div className="inline-block mb-4 p-6 bg-green-100 rounded-full">
-            <CheckCircle className="w-16 h-16 text-green-600" />
+          <div className="flex justify-center gap-4 mb-4">
+            <div className="p-4 bg-green-100 rounded-full">
+              <CheckCircle className="w-12 h-12 text-green-600" />
+            </div>
+            <div className="p-4 bg-yellow-100 rounded-full">
+              <Trophy className="w-12 h-12 text-yellow-600" />
+            </div>
           </div>
           <h1 className="text-4xl font-bold text-gray-900 mb-2">Tour Complete!</h1>
           <p className="text-xl text-gray-600">Great job exploring {tour.title}</p>
+          <p className="text-lg text-indigo-600 font-semibold mt-2">+100 XP Earned!</p>
         </motion.div>
 
         {/* Rating Card */}
