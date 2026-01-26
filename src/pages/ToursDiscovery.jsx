@@ -9,6 +9,7 @@ import { MapPin, Clock, Users, Moon, Lock, Search, Star, Sparkles } from 'lucide
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import AITourRecommendations from '../components/tours/AITourRecommendations';
+import TourSharing from '../components/social/TourSharing';
 
 export default function ToursDiscovery() {
   const [user, setUser] = useState(null);
@@ -266,6 +267,15 @@ export default function ToursDiscovery() {
                             <p className="text-xs text-gray-500">Created by {tour.creator_name}</p>
                           </div>
                         )}
+
+                        <div className="mt-3 pt-3 border-t">
+                          <TourSharing 
+                            tourId={tour.id}
+                            tourTitle={tour.title}
+                            tourDescription={tour.description}
+                            compact
+                          />
+                        </div>
                       </CardContent>
                     </Card>
                   </Link>

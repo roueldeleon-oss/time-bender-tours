@@ -12,6 +12,7 @@ import PremiumBundlePaywall from '../components/tours/PremiumBundlePaywall';
 import TourCollaboration from '../components/social/TourCollaboration';
 import TourReviews from '../components/tours/TourReviews';
 import AIReviewSummary from '../components/tours/AIReviewSummary';
+import TourSharing from '../components/social/TourSharing';
 
 export default function TourExperiencePage() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -458,6 +459,15 @@ export default function TourExperiencePage() {
             tourId={tourId}
             tourTitle={tour.title}
             stops={activeStops}
+          />
+        )}
+
+        {/* Tour Sharing */}
+        {!showNavigator && (
+          <TourSharing 
+            tourId={tourId}
+            tourTitle={tour.title}
+            tourDescription={tour.description}
           />
         )}
 
