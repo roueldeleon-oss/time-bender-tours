@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,6 +8,9 @@ import { ArrowLeft, Plus, MapPin, Trash2, Save, Upload, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
+import AITourBuilder from '../components/creator/AITourBuilder';
+import AITourOptimizer from '../components/creator/AITourOptimizer';
+import RouteDrawingTool from '../components/creator/RouteDrawingTool';
 
 const tourThemes = [
   { id: 'sports', name: 'Sports & Stadiums', color: 'bg-blue-100 text-blue-700' },
@@ -42,8 +44,9 @@ export default function TourCreatorPage() {
     photo_prompts: ['']
   });
   const [isCreating, setIsCreating] = useState(false);
-  const [uploadingImage, setUploadingImage] = useState(false); // New state for image upload loading
-  const [imagePreview, setImagePreview] = useState(''); // New state for image preview
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [imagePreview, setImagePreview] = useState('');
+  const [showAITools, setShowAITools] = useState(false);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -113,6 +116,43 @@ export default function TourCreatorPage() {
 
   const removeStop = (index) => {
     setStops(stops.filter((_, i) => i !== index));
+  };
+
+  const handleAITourGenerated = (aiTour) => {
+    setTourData({
+      ...tourData,
+      title: aiTour.title,
+      description: aiTour.description,
+      theme: aiTour.theme,
+      estimated_duration: aiTour.estimated_duration,
+      total_distance_km: aiTour.total_distance_km
+    });
+    
+    if (aiTour.stops) {
+      setStops(aiTour.stops.map((stop, idx) => ({
+        ...stop,
+        order: idx + 1,
+        latitude: stop.latitude?.toString() || '',
+        longitude: stop.longitude?.toString() || ''
+      })));
+    }
+    
+    setShowAITools(false);
+  };
+
+  const handleRouteCreated = (waypoints) => {
+    // Convert waypoints to stops
+    const newStops = waypoints.map((point, idx) => ({
+      stop_name: `Stop ${idx + 1}`,
+      latitude: point.lat.toString(),
+      longitude: point.lng.toString(),
+      stop_type: 'poi',
+      story_beat: '',
+      did_you_know: '',
+      photo_prompts: [''],
+      order: idx + 1
+    }));
+    setStops(newStops);
   };
 
   const saveTour = async () => {
@@ -186,17 +226,33 @@ export default function TourCreatorPage() {
     <div className="min-h-screen bg-[#e0e0e0] p-6">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
-        <div className="flex items-center gap-4 mb-6">
-          <Link to={createPageUrl('ToursDiscovery')}>
-            <Button className="neumorphic-button-secondary bg-[#e0e0e0] text-gray-700 rounded-xl px-4 py-2">
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
-          </Link>
-          <div>
-            <h1 className="text-3xl font-bold text-gray-800">Create New Tour</h1>
-            <p className="text-gray-600">Share your favorite spots with the community</p>
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-4">
+            <Link to={createPageUrl('ToursDiscovery')}>
+              <Button className="neumorphic-button-secondary bg-[#e0e0e0] text-gray-700 rounded-xl px-4 py-2">
+                <ArrowLeft className="w-4 h-4" />
+              </Button>
+            </Link>
+            <div>
+              <h1 className="text-3xl font-bold text-gray-800">Create New Tour</h1>
+              <p className="text-gray-600">Share your favorite spots with the community</p>
+            </div>
           </div>
+          <Button
+            onClick={() => setShowAITools(!showAITools)}
+            className="neumorphic-button bg-purple-500 text-white px-6 py-3 rounded-xl hover:bg-purple-600"
+          >
+            {showAITools ? 'Hide AI Tools' : 'AI Assistant'}
+          </Button>
         </div>
+
+        {/* AI Tools Section */}
+        {showAITools && (
+          <div className="grid md:grid-cols-2 gap-6 mb-6">
+            <AITourBuilder onTourGenerated={handleAITourGenerated} />
+            <RouteDrawingTool onRouteCreated={handleRouteCreated} />
+          </div>
+        )}
 
         {/* Tour Details */}
         <div className="neumorphic-card p-8 rounded-2xl mb-6">
@@ -363,6 +419,16 @@ export default function TourCreatorPage() {
             </Button>
           </div>
         </div>
+
+        {/* AI Optimizer */}
+        {stops.length > 0 && tourData.title && (
+          <div className="mb-6">
+            <AITourOptimizer
+              tour={tourData}
+              stops={stops}
+            />
+          </div>
+        )}
 
         {/* Stops List */}
         {stops.length > 0 && (
