@@ -1,7 +1,16 @@
+import { useState, useEffect } from 'react';
 import Footer from './components/landing/Footer';
 import Header from './components/layout/Header';
+import AIAssistantWidget from './components/ai/AIAssistantWidget';
+import { base44 } from '@/api/base44Client';
 
 export default function Layout({ children }) {
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    base44.auth.me().then(setUser).catch(() => setUser(null));
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#e0e0e0] neumorphic-page">
       <style>{`
@@ -129,6 +138,7 @@ export default function Layout({ children }) {
       <Header />
       <main>{children}</main>
       <Footer />
-    </div>
-  );
-}
+      <AIAssistantWidget user={user} />
+      </div>
+      );
+      }

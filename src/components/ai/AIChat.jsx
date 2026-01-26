@@ -1,0 +1,223 @@
+import { useState, useEffect, useRef } from 'react';
+import { useMutation } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
+import { Send, Mic, MicOff, Loader2, Sparkles } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
+
+export default function AIChat({ user, userLocation }) {
+  const [messages, setMessages] = useState([
+    {
+      role: 'assistant',
+      content: "Hi! I'm your Atlanta tour assistant. Ask me about nearby places, navigation, tour recommendations, or anything about your visit!",
+      timestamp: new Date()
+    }
+  ]);
+  const [input, setInput] = useState('');
+  const [isRecording, setIsRecording] = useState(false);
+  const messagesEndRef = useRef(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
+
+  const sendMessageMutation = useMutation({
+    mutationFn: async (userMessage) => {
+      // Build context for the AI
+      const context = `You are Time Bender Tours AI assistant for Atlanta, Georgia.
+User location: ${userLocation ? `${userLocation.lat}, ${userLocation.lng}` : 'Unknown'}
+User: ${user?.full_name || 'Guest'}
+
+You help with:
+- Finding nearby POIs, restaurants, attractions
+- Navigation (MARTA, streetcar, walking directions)
+- Tour recommendations based on interests and time available
+- Hours, fees, accessibility info
+- Weather-adjusted suggestions
+- Family-friendly options
+- Photo tips and interesting facts
+- Real-time "what's nearby" help
+
+Be concise, helpful, and conversational. Use emoji occasionally. If you don't have specific data, guide users on how to verify.
+
+User question: ${userMessage}`;
+
+      const response = await base44.integrations.Core.InvokeLLM({
+        prompt: context,
+        add_context_from_internet: true
+      });
+
+      return response;
+    },
+    onSuccess: (response) => {
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        content: response,
+        timestamp: new Date()
+      }]);
+    }
+  });
+
+  const handleSend = () => {
+    if (!input.trim()) return;
+
+    const userMessage = {
+      role: 'user',
+      content: input,
+      timestamp: new Date()
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+    sendMessageMutation.mutate(input);
+    setInput('');
+  };
+
+  const handleVoiceInput = async () => {
+    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+      alert('Voice input not supported in this browser');
+      return;
+    }
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = 'en-US';
+
+    recognition.onstart = () => {
+      setIsRecording(true);
+    };
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      setInput(transcript);
+      setIsRecording(false);
+    };
+
+    recognition.onerror = () => {
+      setIsRecording(false);
+    };
+
+    recognition.onend = () => {
+      setIsRecording(false);
+    };
+
+    recognition.start();
+  };
+
+  const quickPrompts = [
+    "What's near me right now?",
+    "Find family-friendly activities",
+    "Best food options nearby",
+    "Where's the closest MARTA?",
+    "Recommend a 2-hour tour"
+  ];
+
+  return (
+    <div className="flex flex-col h-[536px]">
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        {messages.map((message, idx) => (
+          <div
+            key={idx}
+            className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+          >
+            <div
+              className={`max-w-[80%] rounded-2xl px-4 py-2 ${
+                message.role === 'user'
+                  ? 'bg-purple-600 text-white'
+                  : 'bg-gray-100 text-gray-900'
+              }`}
+            >
+              <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+              <p className={`text-xs mt-1 ${
+                message.role === 'user' ? 'text-purple-200' : 'text-gray-500'
+              }`}>
+                {formatDistanceToNow(message.timestamp, { addSuffix: true })}
+              </p>
+            </div>
+          </div>
+        ))}
+
+        {sendMessageMutation.isPending && (
+          <div className="flex justify-start">
+            <div className="bg-gray-100 rounded-2xl px-4 py-2">
+              <Loader2 className="w-4 h-4 animate-spin text-gray-600" />
+            </div>
+          </div>
+        )}
+
+        <div ref={messagesEndRef} />
+      </div>
+
+      {/* Quick Prompts */}
+      {messages.length === 1 && (
+        <div className="px-4 pb-2">
+          <p className="text-xs text-gray-500 mb-2">Quick questions:</p>
+          <div className="flex flex-wrap gap-1">
+            {quickPrompts.map((prompt, idx) => (
+              <Badge
+                key={idx}
+                variant="outline"
+                className="cursor-pointer hover:bg-purple-50 text-xs"
+                onClick={() => {
+                  setInput(prompt);
+                  setTimeout(() => handleSend(), 100);
+                }}
+              >
+                {prompt}
+              </Badge>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Input */}
+      <div className="p-4 border-t">
+        <div className="flex gap-2">
+          <Textarea
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+              }
+            }}
+            placeholder="Ask me anything..."
+            rows={2}
+            className="resize-none"
+          />
+          <div className="flex flex-col gap-2">
+            <Button
+              onClick={handleVoiceInput}
+              variant="outline"
+              size="icon"
+              className={isRecording ? 'bg-red-100' : ''}
+            >
+              {isRecording ? (
+                <MicOff className="w-4 h-4 text-red-600" />
+              ) : (
+                <Mic className="w-4 h-4" />
+              )}
+            </Button>
+            <Button
+              onClick={handleSend}
+              disabled={!input.trim() || sendMessageMutation.isPending}
+              size="icon"
+            >
+              <Send className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
