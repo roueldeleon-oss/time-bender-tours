@@ -77,7 +77,7 @@ export const translations = {
     
     // AI Tour Guide
     whereDoYouWantToGo: "Let's Go!",
-    tourGuidePlaceholder: 'Ask My Tour Guide anything about Atlanta...',
+    tourGuidePlaceholder: 'Where Next?',
     tourGuideThinking: 'My Tour Guide is thinking...',
     
     // Common
@@ -169,7 +169,7 @@ export const translations = {
     
     // AI Tour Guide
     whereDoYouWantToGo: '¡Vamos!',
-    tourGuidePlaceholder: 'Pregúntale a Mi Guía Turístico sobre Atlanta...',
+    tourGuidePlaceholder: '¿A Dónde?',
     tourGuideThinking: 'Mi Guía Turístico está pensando...',
     
     // Common
