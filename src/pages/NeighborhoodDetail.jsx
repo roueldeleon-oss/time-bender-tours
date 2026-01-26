@@ -10,6 +10,8 @@ import { createPageUrl } from '@/utils';
 import { motion } from 'framer-motion';
 import TourNavigator from '../components/tours/TourNavigator';
 import AINeighborhoodInsights from '../components/neighborhoods/AINeighborhoodInsights';
+import POIReviewModal from '../components/neighborhoods/POIReviewModal';
+import POIReviews from '../components/neighborhoods/POIReviews';
 
 export default function NeighborhoodDetail() {
   const [searchParams] = useSearchParams();
