@@ -6,8 +6,12 @@ import { Badge } from '@/components/ui/badge';
 import { Share2, Copy, QrCode, Mail, MessageCircle, Check, Twitter, Facebook, Linkedin } from 'lucide-react';
 import QRCode from 'qrcode';
 import { createPageUrl } from '@/utils';
+import { useLanguage } from '@/components/context/LanguageContext';
+import { getTranslations } from '@/components/translations/translations';
 
 export default function TourSharing({ tourId, tourTitle, tourDescription, compact = false }) {
+  const { language } = useLanguage();
+  const t = getTranslations(language);
   const [copied, setCopied] = useState(false);
   const [qrCodeUrl, setQrCodeUrl] = useState(null);
   const [showQR, setShowQR] = useState(false);
