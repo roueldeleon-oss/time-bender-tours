@@ -39,7 +39,7 @@ export default function Header() {
                 alt="Time Bender Tours Logo"
                 className="w-10 h-10"
               />
-              <span className="text-gray-700 font-bold text-lg">Time Bender Tours</span>
+              <span className="text-gray-700 font-bold text-lg">Time Bender Tours <span className="text-[#C5765E]">ATL</span></span>
             </Link>
             <div className="flex items-center gap-2">
               <Button
