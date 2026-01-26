@@ -83,7 +83,7 @@ Return JSON format with tour recommendations.`;
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Sparkles className="w-5 h-5 text-purple-500" />
-          AI Tour Recommendations
+          My Tour Guide
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -154,7 +154,7 @@ Return JSON format with tour recommendations.`;
               disabled={generateRecommendations.isPending || !preferences.interests}
               className="w-full bg-purple-600"
             >
-              {generateRecommendations.isPending ? 'Generating Recommendations...' : 'Get AI Recommendations'}
+              {generateRecommendations.isPending ? 'Generating Recommendations...' : "Let's Go!"}
             </Button>
           </div>
         ) : (
