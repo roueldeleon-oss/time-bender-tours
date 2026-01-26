@@ -5,6 +5,8 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import HeroCarousel from './HeroCarousel';
 import AccessibilityCard from './AccessibilityCard';
+import AITourGuideSearch from './AITourGuideSearch';
+import LanguageToggle from './LanguageToggle';
 import { useLanguage } from '@/components/context/LanguageContext';
 import { getTranslations } from '@/components/translations/translations';
 
