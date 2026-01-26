@@ -132,6 +132,13 @@ export const translations = {
 };
 
 export function useTranslations() {
-  const { language } = useLanguage();
+  // This needs to be imported inside components
+  // Usage: import { useLanguage } from '@/components/context/LanguageContext';
+  // const { language } = useLanguage();
+  // const t = translations[language];
+  return translations.en;
+}
+
+export function getTranslations(language) {
   return translations[language] || translations.en;
 }

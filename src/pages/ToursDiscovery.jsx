@@ -10,11 +10,15 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import AITourRecommendations from '../components/tours/AITourRecommendations';
 import TourSharing from '../components/social/TourSharing';
+import { useLanguage } from '../components/context/LanguageContext';
+import { getTranslations } from '../components/translations/translations';
 
 export default function ToursDiscovery() {
   const [user, setUser] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const { language } = useLanguage();
+  const t = getTranslations(language);
 
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => setUser(null));
@@ -96,7 +100,7 @@ export default function ToursDiscovery() {
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading tours...</p>
+          <p className="mt-4 text-gray-600">{t.loading}...</p>
         </div>
       </div>
     );
@@ -106,8 +110,8 @@ export default function ToursDiscovery() {
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
       <div className="max-w-6xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">Discover Atlanta</h1>
-          <p className="text-gray-600">Explore neighborhoods and curated tours</p>
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">{t.discoverAtlanta}</h1>
+          <p className="text-gray-600">{t.exploreNeighborhoods}</p>
         </div>
 
         {/* Quick Links */}
@@ -115,13 +119,13 @@ export default function ToursDiscovery() {
           <Link to={createPageUrl('AddOns')}>
             <Button className="bg-purple-600 hover:bg-purple-700 text-white">
               <Sparkles className="w-4 h-4 mr-2" />
-              Browse Add-Ons
+              {t.browseAddOns}
             </Button>
           </Link>
           <Link to={createPageUrl('MyPacks')}>
             <Button variant="outline">
               <Users className="w-4 h-4 mr-2" />
-              My Tours & Add-Ons
+              {t.myToursAddOns}
             </Button>
           </Link>
         </div>
@@ -140,7 +144,7 @@ export default function ToursDiscovery() {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
             <Input
-              placeholder="Search neighborhoods or tours..."
+              placeholder={t.searchPlaceholder}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10"
@@ -153,21 +157,21 @@ export default function ToursDiscovery() {
               onClick={() => setSelectedCategory('all')}
               size="sm"
             >
-              All
+              {t.all}
             </Button>
             <Button
               variant={selectedCategory === 'free' ? 'default' : 'outline'}
               onClick={() => setSelectedCategory('free')}
               size="sm"
             >
-              Free
+              {t.free}
             </Button>
             <Button
               variant={selectedCategory === 'premium' ? 'default' : 'outline'}
               onClick={() => setSelectedCategory('premium')}
               size="sm"
             >
-              Premium
+              {t.premium}
             </Button>
           </div>
         </div>
@@ -175,7 +179,9 @@ export default function ToursDiscovery() {
         {/* Themed Tours Section */}
         {sortedTours.length > 0 && (
           <section className="mb-12">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Featured, Free, and Premium Add-On Tours</h2>
+            <h2 className="text-2xl font-bold text-gray-900 mb-6">
+              {language === 'en' ? 'Featured, Free, and Premium Add-On Tours' : 'Tours Destacados, Gratis y Premium'}
+            </h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
               {sortedTours.map(tour => {
                 const isFeatured = tour.is_featured === true;
@@ -212,13 +218,13 @@ export default function ToursDiscovery() {
                         </div>
                         <div className="flex flex-wrap gap-2">
                           {isFeatured && (
-                            <Badge className="bg-indigo-500 text-white">Featured</Badge>
+                            <Badge className="bg-indigo-500 text-white">{t.featured}</Badge>
                           )}
                           {tour.tour_type === 'free' && (
-                            <Badge className="bg-green-500 text-white">Free</Badge>
+                            <Badge className="bg-green-500 text-white">{t.free}</Badge>
                           )}
                           {isPremiumTour && (
-                            <Badge className="bg-amber-500 text-white">Premium $</Badge>
+                            <Badge className="bg-amber-500 text-white">{t.premium} $</Badge>
                           )}
                           {tour.theme && (
                             <Badge className="bg-gray-100 text-gray-700 capitalize">
@@ -252,12 +258,12 @@ export default function ToursDiscovery() {
                           </div>
                           <div className="flex items-center gap-1">
                             <MapPin className="w-4 h-4" />
-                            <span>{tourStopCounts[tour.id] || 0} stops</span>
+                            <span>{tourStopCounts[tour.id] || 0} {t.stops}</span>
                           </div>
                           {tour.total_ratings > 0 && (
                             <div className="flex items-center gap-1">
                               <Users className="w-4 h-4" />
-                              <span>{tour.total_ratings} {tour.total_ratings === 1 ? 'review' : 'reviews'}</span>
+                              <span>{tour.total_ratings} {tour.total_ratings === 1 ? t.review : t.reviews}</span>
                             </div>
                           )}
                         </div>

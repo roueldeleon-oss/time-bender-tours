@@ -5,6 +5,7 @@ import AIAssistantWidget from './components/ai/AIAssistantWidget';
 import OfflineDetector from './components/utils/OfflineDetector';
 import AndroidBackHandler from './components/utils/AndroidBackHandler';
 import { base44 } from '@/api/base44Client';
+import { LanguageProvider } from './components/context/LanguageContext';
 
 export default function Layout({ children }) {
   const [user, setUser] = useState(null);
@@ -14,9 +15,10 @@ export default function Layout({ children }) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#e0e0e0] neumorphic-page">
-      <AndroidBackHandler />
-      <OfflineDetector />
+    <LanguageProvider>
+      <div className="min-h-screen bg-[#e0e0e0] neumorphic-page">
+        <AndroidBackHandler />
+        <OfflineDetector />
       <style>{`
         .neumorphic-page {
           background-color: #e0e0e0;
@@ -157,5 +159,6 @@ export default function Layout({ children }) {
       <Footer />
       <AIAssistantWidget user={user} />
       </div>
+      </LanguageProvider>
       );
       }

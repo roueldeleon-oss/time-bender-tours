@@ -1,16 +1,18 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { Menu } from 'lucide-react';
+import { Menu, Languages } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { User } from '@/entities/User';
 import { getNavLinks } from '../navLinks';
 import MobileNav from './MobileNav';
 import NotificationBell from '../notifications/NotificationBell';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function Header() {
   const [isNavOpen, setIsNavOpen] = useState(false);
   const [user, setUser] = useState(null);
+  const { language, toggleLanguage } = useLanguage();
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -40,6 +42,15 @@ export default function Header() {
               <span className="text-gray-700 font-bold text-lg">Time Bender Tours</span>
             </Link>
             <div className="flex items-center gap-2">
+              <Button
+                onClick={toggleLanguage}
+                className="neumorphic-button text-gray-700 rounded-xl p-2"
+                aria-label="Toggle language"
+                title={language === 'en' ? 'Cambiar a Español' : 'Switch to English'}
+              >
+                <Languages className="w-5 h-5" />
+                <span className="ml-1 text-xs font-semibold">{language === 'en' ? 'ES' : 'EN'}</span>
+              </Button>
               {user && <NotificationBell userEmail={user.email} />}
               <Button 
                 onClick={() => setIsNavOpen(true)} 
