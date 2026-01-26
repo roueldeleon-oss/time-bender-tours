@@ -10,8 +10,17 @@ export const translations = {
     // Home page
     heroTitle: 'Explore Atlanta Through Time',
     heroSubtitle: 'Discover hidden stories, historic moments, and must-see neighborhoods with AI-powered tours',
+    heroDescription: 'Discover the stories around you. Experience your city like never before with AR-powered historical tours.',
     getStarted: 'Get Started',
     learnMore: 'Learn More',
+    tryTourNow: 'Try a Tour Now!',
+    createTour: 'Create a Tour',
+    tryCamera: 'Try the Camera',
+    designedForEveryone: 'Designed for Everyone',
+    builtWithInclusivity: 'Built with inclusivity at its core.',
+    highContrast: 'High Contrast',
+    screenReaders: 'Screen Readers',
+    stepFreeRoutes: 'Step-Free Routes',
     
     // Tours Discovery
     discoverAtlanta: 'Discover Atlanta',
@@ -78,8 +87,17 @@ export const translations = {
     // Home page
     heroTitle: 'Explora Atlanta a Través del Tiempo',
     heroSubtitle: 'Descubre historias ocultas, momentos históricos y vecindarios imperdibles con tours impulsados por IA',
+    heroDescription: 'Descubre las historias a tu alrededor. Experimenta tu ciudad como nunca antes con tours históricos impulsados por AR.',
     getStarted: 'Comenzar',
     learnMore: 'Saber Más',
+    tryTourNow: '¡Prueba un Tour Ahora!',
+    createTour: 'Crear un Tour',
+    tryCamera: 'Probar la Cámara',
+    designedForEveryone: 'Diseñado para Todos',
+    builtWithInclusivity: 'Construido con inclusividad en su núcleo.',
+    highContrast: 'Alto Contraste',
+    screenReaders: 'Lectores de Pantalla',
+    stepFreeRoutes: 'Rutas Sin Escalones',
     
     // Tours Discovery
     discoverAtlanta: 'Descubre Atlanta',
