@@ -76,7 +76,7 @@ export const translations = {
     unlockByExploring: 'Unlock by exploring',
     
     // AI Tour Guide
-    whereDoYouWantToGo: 'Where do you want to go?',
+    whereDoYouWantToGo: "Let's Go!",
     tourGuidePlaceholder: 'Ask My Tour Guide anything about Atlanta...',
     tourGuideThinking: 'My Tour Guide is thinking...',
     
@@ -168,7 +168,7 @@ export const translations = {
     unlockByExploring: 'Desbloquea explorando',
     
     // AI Tour Guide
-    whereDoYouWantToGo: '¿A dónde quieres ir?',
+    whereDoYouWantToGo: '¡Vamos!',
     tourGuidePlaceholder: 'Pregúntale a Mi Guía Turístico sobre Atlanta...',
     tourGuideThinking: 'Mi Guía Turístico está pensando...',
     
