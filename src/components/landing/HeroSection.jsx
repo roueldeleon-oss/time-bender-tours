@@ -5,8 +5,12 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import HeroCarousel from './HeroCarousel';
 import AccessibilityCard from './AccessibilityCard';
+import { useLanguage } from '@/components/context/LanguageContext';
+import { getTranslations } from '@/components/translations/translations';
 
 export default function HeroSection({ onCTAClick }) {
+  const { language } = useLanguage();
+  const t = getTranslations(language);
   const [showConsent, setShowConsent] = useState(false);
 
   useEffect(() => {
@@ -52,7 +56,7 @@ export default function HeroSection({ onCTAClick }) {
         {/* Description/Tagline */}
         <div className="mb-16">
           <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-6">
-            Discover the stories around you. Experience your city like never before with AR-powered historical tours.
+            {t.heroDescription}
           </p>
           
           {/* Accessibility Card */}
@@ -66,7 +70,7 @@ export default function HeroSection({ onCTAClick }) {
           <Link to={createPageUrl('ToursDiscovery')}>
             <Button className="neumorphic-button-green text-white px-8 py-4 text-lg font-semibold transition-all duration-300 flex items-center gap-3">
               <MapPin className="w-5 h-5" />
-              Try a Tour Now!
+              {t.tryTourNow}
               <ArrowRight className="w-5 h-5" />
             </Button>
           </Link>
@@ -74,7 +78,7 @@ export default function HeroSection({ onCTAClick }) {
           <Link to={createPageUrl('TourCreator')}>
             <Button className="neumorphic-button-teal text-white px-8 py-4 text-lg font-semibold transition-all duration-300 flex items-center gap-3">
               <MapPin className="w-5 h-5" />
-              Create a Tour
+              {t.createTour}
               <ArrowRight className="w-5 h-5" />
             </Button>
           </Link>
@@ -83,7 +87,7 @@ export default function HeroSection({ onCTAClick }) {
           <Link to={createPageUrl('Camera')}>
             <Button className="neumorphic-button-purple text-white px-8 py-4 text-lg font-semibold transition-all duration-300 flex items-center gap-3">
               <Camera className="w-5 h-5" />
-              Try the Camera
+              {t.tryCamera}
             </Button>
           </Link>
         </div>
