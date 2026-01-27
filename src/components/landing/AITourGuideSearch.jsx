@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { Search, Loader2, Sparkles, Send } from 'lucide-react';
+import { Search, Loader2, Sparkles, Send, X } from 'lucide-react';
 import { useLanguage } from '@/components/context/LanguageContext';
 import { getTranslations } from '@/components/translations/translations';
 
@@ -56,6 +56,11 @@ Be concise (2-3 sentences max), helpful, and friendly. Use emoji occasionally. I
     searchMutation.mutate(query);
   };
 
+  const handleClear = () => {
+    setQuery('');
+    setResponse('');
+  };
+
   const handleKeyDown = (e) => {
     if (e.key === 'Enter') {
       handleSearch();
@@ -82,8 +87,16 @@ Be concise (2-3 sentences max), helpful, and friendly. Use emoji occasionally. I
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder={t.tourGuidePlaceholder}
-              className="neumorphic-input pl-12 pr-4 py-6 text-lg border-0 focus-visible:ring-0 bg-transparent"
+              className="neumorphic-input pl-12 pr-12 py-6 text-lg border-0 focus-visible:ring-0 bg-transparent"
             />
+            {(query || response) && (
+              <button
+                onClick={handleClear}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            )}
           </div>
           <Button
             onClick={handleSearch}
