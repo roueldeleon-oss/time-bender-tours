@@ -4,7 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { Send, Mic, MicOff, Loader2, Sparkles } from 'lucide-react';
+import { Send, Mic, MicOff, Loader2, Sparkles, AlertTriangle, Phone, MapPin } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 
 export default function AIChat({ user, userLocation }) {
@@ -43,8 +43,14 @@ You help with:
 - Family-friendly options
 - Photo tips and interesting facts
 - Real-time "what's nearby" help
+- **EMERGENCY SUPPORT**: If user mentions emergency, medical help, safety concerns, severe weather, or asks for help urgently:
+  * For medical emergencies: Direct them to call 911 immediately and provide nearest hospital info
+  * For severe weather: Provide current alerts and nearest safe shelter locations
+  * For safety concerns: Suggest well-lit public areas, police stations, or safe transportation options
+  * Always prioritize user safety and provide actionable steps
 
 Be concise, helpful, and conversational. Use emoji occasionally. If you don't have specific data, guide users on how to verify.
+For emergencies, be direct and clear with instructions.
 
 User question: ${userMessage}`;
 
@@ -120,6 +126,35 @@ User question: ${userMessage}`;
     "Recommend a 2-hour tour"
   ];
 
+  const emergencyActions = [
+    {
+      label: 'Call 911',
+      icon: Phone,
+      action: () => window.open('tel:911'),
+      color: 'bg-red-600 hover:bg-red-700'
+    },
+    {
+      label: 'Find Hospital',
+      icon: MapPin,
+      action: () => {
+        const msg = "Find the nearest hospital to my location with directions";
+        setMessages(prev => [...prev, { role: 'user', content: msg, timestamp: new Date() }]);
+        sendMessageMutation.mutate(msg);
+      },
+      color: 'bg-blue-600 hover:bg-blue-700'
+    },
+    {
+      label: 'Weather Alerts',
+      icon: AlertTriangle,
+      action: () => {
+        const msg = "Are there any severe weather alerts for Atlanta right now?";
+        setMessages(prev => [...prev, { role: 'user', content: msg, timestamp: new Date() }]);
+        sendMessageMutation.mutate(msg);
+      },
+      color: 'bg-orange-600 hover:bg-orange-700'
+    }
+  ];
+
   return (
     <div className="flex flex-col h-[536px]">
       {/* Messages */}
@@ -155,6 +190,27 @@ User question: ${userMessage}`;
         )}
 
         <div ref={messagesEndRef} />
+      </div>
+
+      {/* Emergency Actions */}
+      <div className="px-4 pb-2 border-t pt-2">
+        <p className="text-xs text-gray-500 mb-2 flex items-center gap-1">
+          <AlertTriangle className="w-3 h-3" />
+          Emergency Help:
+        </p>
+        <div className="flex gap-2">
+          {emergencyActions.map((action, idx) => (
+            <Button
+              key={idx}
+              size="sm"
+              onClick={action.action}
+              className={`${action.color} text-white text-xs flex items-center gap-1`}
+            >
+              <action.icon className="w-3 h-3" />
+              {action.label}
+            </Button>
+          ))}
+        </div>
       </div>
 
       {/* Quick Prompts */}
