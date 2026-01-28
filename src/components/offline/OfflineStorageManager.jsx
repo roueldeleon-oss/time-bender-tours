@@ -1,50 +1,50 @@
-const STORAGE_KEY_PREFIX = 'offline_package_';
-const INDEX_KEY = 'offline_packages_index';
+const DB_NAME = 'TimeBenderOfflineStorage';
+const DB_VERSION = 1;
+const STORE_NAME = 'offlinePackages';
 
 class OfflineStorageManager {
   constructor() {
-    this.isCapacitorAvailable = false;
-    this.checkCapacitor();
+    this.db = null;
   }
 
-  async checkCapacitor() {
-    try {
-      // Check if Capacitor is available
-      if (window.Capacitor) {
-        const { Filesystem } = await import('@capacitor/filesystem');
-        this.Filesystem = Filesystem;
-        this.isCapacitorAvailable = true;
-      }
-    } catch (error) {
-      this.isCapacitorAvailable = false;
-    }
+  async initialize() {
+    if (this.db) return this.db;
+
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        this.db = request.result;
+        resolve(this.db);
+      };
+
+      request.onupgradeneeded = (event) => {
+        const db = event.target.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        }
+      };
+    });
   }
 
   async savePackage(packageId, data) {
     try {
-      const jsonData = JSON.stringify(data);
-      
-      if (this.isCapacitorAvailable && this.Filesystem) {
-        // Use Capacitor Filesystem for mobile
-        await this.Filesystem.writeFile({
-          path: `${packageId}.json`,
-          data: jsonData,
-          directory: 'DATA',
-          encoding: 'utf8'
-        });
-      } else {
-        // Use localStorage for web
-        localStorage.setItem(STORAGE_KEY_PREFIX + packageId, jsonData);
-      }
+      const db = await this.initialize();
+      const packageData = {
+        id: packageId,
+        data: data,
+        savedAt: new Date().toISOString()
+      };
 
-      // Update package index
-      const packages = await this.getPackageList();
-      if (!packages.includes(packageId)) {
-        packages.push(packageId);
-        await this.updatePackageList(packages);
-      }
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], 'readwrite');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.put(packageData);
 
-      return true;
+        request.onsuccess = () => resolve(true);
+        request.onerror = () => reject(request.error);
+      });
     } catch (error) {
       console.error('Error saving package:', error);
       throw error;
@@ -53,17 +53,19 @@ class OfflineStorageManager {
 
   async getPackage(packageId) {
     try {
-      if (this.isCapacitorAvailable && this.Filesystem) {
-        const result = await this.Filesystem.readFile({
-          path: `${packageId}.json`,
-          directory: 'DATA',
-          encoding: 'utf8'
-        });
-        return JSON.parse(result.data);
-      } else {
-        const data = localStorage.getItem(STORAGE_KEY_PREFIX + packageId);
-        return data ? JSON.parse(data) : null;
-      }
+      const db = await this.initialize();
+
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], 'readonly');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.get(packageId);
+
+        request.onsuccess = () => {
+          const result = request.result;
+          resolve(result ? result.data : null);
+        };
+        request.onerror = () => reject(request.error);
+      });
     } catch (error) {
       console.error('Error reading package:', error);
       return null;
@@ -72,21 +74,16 @@ class OfflineStorageManager {
 
   async deletePackage(packageId) {
     try {
-      if (this.isCapacitorAvailable && this.Filesystem) {
-        await this.Filesystem.deleteFile({
-          path: `${packageId}.json`,
-          directory: 'DATA'
-        });
-      } else {
-        localStorage.removeItem(STORAGE_KEY_PREFIX + packageId);
-      }
+      const db = await this.initialize();
 
-      // Update package index
-      const packages = await this.getPackageList();
-      const updatedPackages = packages.filter(id => id !== packageId);
-      await this.updatePackageList(updatedPackages);
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], 'readwrite');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.delete(packageId);
 
-      return true;
+        request.onsuccess = () => resolve(true);
+        request.onerror = () => reject(request.error);
+      });
     } catch (error) {
       console.error('Error deleting package:', error);
       throw error;
@@ -95,71 +92,69 @@ class OfflineStorageManager {
 
   async getPackageList() {
     try {
-      if (this.isCapacitorAvailable && this.Filesystem) {
-        const result = await this.Filesystem.readFile({
-          path: 'index.json',
-          directory: 'DATA',
-          encoding: 'utf8'
-        });
-        return JSON.parse(result.data);
-      } else {
-        const data = localStorage.getItem(INDEX_KEY);
-        return data ? JSON.parse(data) : [];
-      }
+      const db = await this.initialize();
+
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], 'readonly');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.getAllKeys();
+
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error);
+      });
     } catch (error) {
       return [];
     }
   }
 
-  async updatePackageList(packages) {
-    if (this.isCapacitorAvailable && this.Filesystem) {
-      await this.Filesystem.writeFile({
-        path: 'index.json',
-        data: JSON.stringify(packages),
-        directory: 'DATA',
-        encoding: 'utf8'
-      });
-    } else {
-      localStorage.setItem(INDEX_KEY, JSON.stringify(packages));
-    }
-  }
-
   async getStorageInfo() {
     try {
-      const packages = await this.getPackageList();
-      let totalSize = 0;
+      const db = await this.initialize();
 
-      for (const packageId of packages) {
-        try {
-          if (this.isCapacitorAvailable && this.Filesystem) {
-            const stat = await this.Filesystem.stat({
-              path: `${packageId}.json`,
-              directory: 'DATA'
-            });
-            totalSize += stat.size || 0;
-          } else {
-            const data = localStorage.getItem(STORAGE_KEY_PREFIX + packageId);
-            totalSize += data ? data.length : 0;
-          }
-        } catch (error) {
-          console.log('Error getting size for package:', packageId);
-        }
-      }
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], 'readonly');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.getAll();
 
-      return {
-        packageCount: packages.length,
-        totalSizeBytes: totalSize,
-        totalSizeMB: (totalSize / (1024 * 1024)).toFixed(2)
-      };
+        request.onsuccess = () => {
+          const packages = request.result || [];
+          let totalSize = 0;
+
+          packages.forEach(pkg => {
+            const jsonString = JSON.stringify(pkg);
+            totalSize += new Blob([jsonString]).size;
+          });
+
+          resolve({
+            packageCount: packages.length,
+            totalSizeBytes: totalSize,
+            totalSizeMB: (totalSize / (1024 * 1024)).toFixed(2)
+          });
+        };
+        request.onerror = () => {
+          resolve({ packageCount: 0, totalSizeBytes: 0, totalSizeMB: 0 });
+        };
+      });
     } catch (error) {
       return { packageCount: 0, totalSizeBytes: 0, totalSizeMB: 0 };
     }
   }
 
   async clearAllPackages() {
-    const packages = await this.getPackageList();
-    for (const packageId of packages) {
-      await this.deletePackage(packageId);
+    try {
+      const db = await this.initialize();
+
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction([STORE_NAME], 'readwrite');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.clear();
+
+        request.onsuccess = () => resolve(true);
+        request.onerror = () => reject(request.error);
+      });
+    } catch (error) {
+      console.error('Error clearing packages:', error);
+      throw error;
     }
   }
 }

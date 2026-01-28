@@ -118,7 +118,6 @@ export default function ProfilePage() {
                             Offline Packages
                         </Button>
                     </Link>
-                    
                     <Link to={createPageUrl('AccessibilitySettings')}>
                         <Button className="w-full neumorphic-button py-4 mb-3">
                             <Eye className="w-5 h-5 mr-2" />
