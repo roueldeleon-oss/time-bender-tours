@@ -1,31 +1,41 @@
-import { Filesystem, Directory } from '@capacitor/filesystem';
-
-const OFFLINE_DIR = 'offline-packages';
+const STORAGE_KEY_PREFIX = 'offline_package_';
+const INDEX_KEY = 'offline_packages_index';
 
 class OfflineStorageManager {
-  async initialize() {
+  constructor() {
+    this.isCapacitorAvailable = false;
+    this.checkCapacitor();
+  }
+
+  async checkCapacitor() {
     try {
-      await Filesystem.mkdir({
-        path: OFFLINE_DIR,
-        directory: Directory.Data,
-        recursive: true
-      });
+      // Check if Capacitor is available
+      if (window.Capacitor) {
+        const { Filesystem } = await import('@capacitor/filesystem');
+        this.Filesystem = Filesystem;
+        this.isCapacitorAvailable = true;
+      }
     } catch (error) {
-      console.log('Directory already exists or error:', error);
+      this.isCapacitorAvailable = false;
     }
   }
 
   async savePackage(packageId, data) {
     try {
-      await this.initialize();
       const jsonData = JSON.stringify(data);
       
-      await Filesystem.writeFile({
-        path: `${OFFLINE_DIR}/${packageId}.json`,
-        data: jsonData,
-        directory: Directory.Data,
-        encoding: 'utf8'
-      });
+      if (this.isCapacitorAvailable && this.Filesystem) {
+        // Use Capacitor Filesystem for mobile
+        await this.Filesystem.writeFile({
+          path: `${packageId}.json`,
+          data: jsonData,
+          directory: 'DATA',
+          encoding: 'utf8'
+        });
+      } else {
+        // Use localStorage for web
+        localStorage.setItem(STORAGE_KEY_PREFIX + packageId, jsonData);
+      }
 
       // Update package index
       const packages = await this.getPackageList();
@@ -43,12 +53,17 @@ class OfflineStorageManager {
 
   async getPackage(packageId) {
     try {
-      const result = await Filesystem.readFile({
-        path: `${OFFLINE_DIR}/${packageId}.json`,
-        directory: Directory.Data,
-        encoding: 'utf8'
-      });
-      return JSON.parse(result.data);
+      if (this.isCapacitorAvailable && this.Filesystem) {
+        const result = await this.Filesystem.readFile({
+          path: `${packageId}.json`,
+          directory: 'DATA',
+          encoding: 'utf8'
+        });
+        return JSON.parse(result.data);
+      } else {
+        const data = localStorage.getItem(STORAGE_KEY_PREFIX + packageId);
+        return data ? JSON.parse(data) : null;
+      }
     } catch (error) {
       console.error('Error reading package:', error);
       return null;
@@ -57,10 +72,14 @@ class OfflineStorageManager {
 
   async deletePackage(packageId) {
     try {
-      await Filesystem.deleteFile({
-        path: `${OFFLINE_DIR}/${packageId}.json`,
-        directory: Directory.Data
-      });
+      if (this.isCapacitorAvailable && this.Filesystem) {
+        await this.Filesystem.deleteFile({
+          path: `${packageId}.json`,
+          directory: 'DATA'
+        });
+      } else {
+        localStorage.removeItem(STORAGE_KEY_PREFIX + packageId);
+      }
 
       // Update package index
       const packages = await this.getPackageList();
@@ -76,24 +95,33 @@ class OfflineStorageManager {
 
   async getPackageList() {
     try {
-      const result = await Filesystem.readFile({
-        path: `${OFFLINE_DIR}/index.json`,
-        directory: Directory.Data,
-        encoding: 'utf8'
-      });
-      return JSON.parse(result.data);
+      if (this.isCapacitorAvailable && this.Filesystem) {
+        const result = await this.Filesystem.readFile({
+          path: 'index.json',
+          directory: 'DATA',
+          encoding: 'utf8'
+        });
+        return JSON.parse(result.data);
+      } else {
+        const data = localStorage.getItem(INDEX_KEY);
+        return data ? JSON.parse(data) : [];
+      }
     } catch (error) {
       return [];
     }
   }
 
   async updatePackageList(packages) {
-    await Filesystem.writeFile({
-      path: `${OFFLINE_DIR}/index.json`,
-      data: JSON.stringify(packages),
-      directory: Directory.Data,
-      encoding: 'utf8'
-    });
+    if (this.isCapacitorAvailable && this.Filesystem) {
+      await this.Filesystem.writeFile({
+        path: 'index.json',
+        data: JSON.stringify(packages),
+        directory: 'DATA',
+        encoding: 'utf8'
+      });
+    } else {
+      localStorage.setItem(INDEX_KEY, JSON.stringify(packages));
+    }
   }
 
   async getStorageInfo() {
@@ -103,13 +131,18 @@ class OfflineStorageManager {
 
       for (const packageId of packages) {
         try {
-          const stat = await Filesystem.stat({
-            path: `${OFFLINE_DIR}/${packageId}.json`,
-            directory: Directory.Data
-          });
-          totalSize += stat.size || 0;
+          if (this.isCapacitorAvailable && this.Filesystem) {
+            const stat = await this.Filesystem.stat({
+              path: `${packageId}.json`,
+              directory: 'DATA'
+            });
+            totalSize += stat.size || 0;
+          } else {
+            const data = localStorage.getItem(STORAGE_KEY_PREFIX + packageId);
+            totalSize += data ? data.length : 0;
+          }
         } catch (error) {
-          console.log('Error getting stat for package:', packageId);
+          console.log('Error getting size for package:', packageId);
         }
       }
 

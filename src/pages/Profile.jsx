@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, ArrowLeft, UserCircle, LogOut, Eye, Settings, Award, TrendingUp } from 'lucide-react';
+import { Loader2, ArrowLeft, UserCircle, LogOut, Eye, Settings, Award, TrendingUp, Download } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import BadgeDisplay from '../components/gamification/BadgeDisplay';
@@ -112,6 +112,13 @@ export default function ProfilePage() {
 
                 <div className="neumorphic-card p-8 rounded-2xl mt-6">
                     <h3 className="text-xl font-bold text-gray-800 mb-4">Quick Access</h3>
+                    <Link to={createPageUrl('OfflinePackages')}>
+                        <Button className="w-full neumorphic-button py-4 mb-3">
+                            <Download className="w-5 h-5 mr-2" />
+                            Offline Packages
+                        </Button>
+                    </Link>
+                    
                     <Link to={createPageUrl('AccessibilitySettings')}>
                         <Button className="w-full neumorphic-button py-4 mb-3">
                             <Eye className="w-5 h-5 mr-2" />
