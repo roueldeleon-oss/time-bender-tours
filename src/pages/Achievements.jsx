@@ -4,8 +4,10 @@ import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Trophy, Lock, Star, TrendingUp } from 'lucide-react';
+import { Trophy, Lock, Star, TrendingUp, Users, ArrowLeft } from 'lucide-react';
 import ProgressDashboard from '../components/gamification/ProgressDashboard';
+import Leaderboard from '../components/gamification/Leaderboard';
+import { ACHIEVEMENTS } from '../components/gamification/GamificationManager';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 
@@ -17,11 +19,8 @@ export default function AchievementsPage() {
     base44.auth.me().then(setUser).catch(() => setUser(null));
   }, []);
 
-  const { data: achievements = [] } = useQuery({
-    queryKey: ['achievements'],
-    queryFn: () => base44.entities.Achievement.list(),
-    initialData: []
-  });
+  // Use predefined achievements from GamificationManager
+  const achievements = Object.values(ACHIEVEMENTS);
 
   const { data: progress } = useQuery({
     queryKey: ['userProgress', user?.email],
@@ -75,11 +74,19 @@ export default function AchievementsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
+    <div className="min-h-screen bg-[#e0e0e0] p-4 md:p-6">
       <div className="max-w-6xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">Achievements</h1>
-          <p className="text-gray-600">Track your progress and unlock rewards</p>
+        {/* Header */}
+        <div className="flex items-center gap-4 mb-6">
+          <Link to={createPageUrl('Profile')}>
+            <Button className="neumorphic-button-secondary bg-[#e0e0e0] text-gray-700 rounded-xl px-4 py-2">
+              <ArrowLeft className="w-4 h-4" />
+            </Button>
+          </Link>
+          <div>
+            <h1 className="text-3xl md:text-4xl font-bold text-gray-800">Achievements</h1>
+            <p className="text-gray-600">Track your progress and unlock rewards</p>
+          </div>
         </div>
 
         {/* Progress Dashboard */}
@@ -102,87 +109,97 @@ export default function AchievementsPage() {
           ))}
         </div>
 
-        {/* Achievements Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredAchievements.map(achievement => {
-            const unlocked = isUnlocked(achievement.achievement_id);
-            const isSecret = achievement.is_secret && !unlocked;
+        {/* Leaderboard */}
+        <div className="mb-8">
+          <Leaderboard limit={10} />
+        </div>
 
-            return (
-              <Card
-                key={achievement.id}
-                className={`${
-                  unlocked 
-                    ? 'bg-gradient-to-br from-yellow-50 to-orange-50 border-2 border-yellow-300' 
-                    : 'bg-gray-50 opacity-60'
-                } hover:shadow-lg transition-all`}
-              >
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <div className="text-4xl mb-2">
+        {/* Achievements Grid */}
+        <div className="neumorphic-card p-6 rounded-2xl mb-8">
+          <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+            <Trophy className="w-6 h-6 text-yellow-600" />
+            Your Achievements
+          </h2>
+          
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredAchievements.map(achievement => {
+              const unlocked = isUnlocked(achievement.achievement_id);
+              const isSecret = achievement.is_secret && !unlocked;
+
+              return (
+                <div
+                  key={achievement.achievement_id}
+                  className={`neumorphic-feature-card p-6 rounded-2xl ${
+                    unlocked 
+                      ? 'bg-gradient-to-br from-yellow-50 to-orange-50 border-2 border-yellow-300' 
+                      : 'opacity-60'
+                  } hover:shadow-lg transition-all`}
+                >
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="text-5xl">
                       {isSecret ? '❓' : achievement.icon}
                     </div>
                     <div className="flex flex-col gap-1 items-end">
-                      <Badge className={rarityColors[achievement.rarity]}>
+                      <Badge className={`neumorphic-badge ${rarityColors[achievement.rarity]}`}>
                         {achievement.rarity}
                       </Badge>
                       {unlocked ? (
-                        <Badge className="bg-green-500 text-white">Unlocked</Badge>
+                        <Badge className="bg-green-500 text-white">Unlocked ✓</Badge>
                       ) : (
-                        <Badge variant="outline">
+                        <Badge variant="outline" className="neumorphic-badge">
                           <Lock className="w-3 h-3 mr-1" />
                           Locked
                         </Badge>
                       )}
                     </div>
                   </div>
-                  <CardTitle className="text-lg">
+                  
+                  <h3 className="text-lg font-bold text-gray-800 mb-2">
                     {isSecret ? '???' : achievement.title}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-gray-700 mb-3">
+                  </h3>
+                  
+                  <p className="text-sm text-gray-600 mb-4">
                     {isSecret ? 'Complete hidden challenge to unlock' : achievement.description}
                   </p>
-                  <Badge className="bg-indigo-500 text-white">
+                  
+                  <Badge className="neumorphic-badge bg-indigo-100 text-indigo-700">
                     <Trophy className="w-3 h-3 mr-1" />
                     {achievement.points} points
                   </Badge>
-                </CardContent>
-              </Card>
-            );
-          })}
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {filteredAchievements.length === 0 && (
-          <Card>
-            <CardContent className="pt-6 text-center">
-              <p className="text-gray-600">No achievements in this category yet.</p>
-            </CardContent>
-          </Card>
+          <div className="text-center text-gray-600 py-8">
+            <p>No achievements in this category yet.</p>
+          </div>
         )}
 
         {/* Quick Actions */}
-        <Card className="mt-8 bg-gradient-to-r from-indigo-50 to-purple-50">
-          <CardContent className="pt-6">
-            <h3 className="text-xl font-bold text-gray-900 mb-4">Earn More Points</h3>
-            <div className="grid md:grid-cols-3 gap-4">
-              <Link to={createPageUrl('ToursDiscovery')}>
-                <Button variant="outline" className="w-full">
-                  Explore Tours
-                </Button>
-              </Link>
-              <Link to={createPageUrl('TourCreator')}>
-                <Button variant="outline" className="w-full">
-                  Create Tour
-                </Button>
-              </Link>
-              <Button variant="outline" className="w-full" disabled>
-                Share with Friends
+        <div className="neumorphic-card p-6 rounded-2xl bg-gradient-to-r from-indigo-50 to-purple-50">
+          <h3 className="text-xl font-bold text-gray-800 mb-4">Earn More Points</h3>
+          <div className="grid md:grid-cols-3 gap-4">
+            <Link to={createPageUrl('ToursDiscovery')}>
+              <Button className="neumorphic-button w-full py-3 rounded-xl">
+                Explore Tours
               </Button>
-            </div>
-          </CardContent>
-        </Card>
+            </Link>
+            <Link to={createPageUrl('TourCreator')}>
+              <Button className="neumorphic-button w-full py-3 rounded-xl">
+                Create Tour
+              </Button>
+            </Link>
+            <Link to={createPageUrl('GroupSession')}>
+              <Button className="neumorphic-button w-full py-3 rounded-xl">
+                <Users className="w-4 h-4 mr-2" />
+                Join Group
+              </Button>
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );
