@@ -37,6 +37,7 @@ import ToursDiscovery from './pages/ToursDiscovery';
 import TransformationAtlanta from './pages/TransformationAtlanta';
 import Welcome from './pages/Welcome';
 import app from './pages/_app';
+import OfflinePackages from './pages/OfflinePackages';
 import __Layout from './Layout.jsx';
 
 
@@ -80,6 +81,7 @@ export const PAGES = {
     "TransformationAtlanta": TransformationAtlanta,
     "Welcome": Welcome,
     "_app": app,
+    "OfflinePackages": OfflinePackages,
 }
 
 export const pagesConfig = {
