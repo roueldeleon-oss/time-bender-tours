@@ -405,16 +405,48 @@ export default function QARunbooksPage() {
                   </select>
                 </div>
                 <div className="grid md:grid-cols-2 gap-4">
-                  <Input
-                    placeholder="Device Model"
-                    value={deviceInfo.model}
-                    onChange={(e) => setDeviceInfo({...deviceInfo, model: e.target.value})}
-                  />
-                  <Input
-                    placeholder="OS Version"
-                    value={deviceInfo.os_version}
-                    onChange={(e) => setDeviceInfo({...deviceInfo, os_version: e.target.value})}
-                  />
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Device Model</label>
+                    <Select 
+                      value={deviceInfo.model} 
+                      onValueChange={(value) => setDeviceInfo({...deviceInfo, model: value})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select device" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="iOS" disabled className="font-semibold">iOS Devices</SelectItem>
+                        {iOS_DEVICES.map(device => (
+                          <SelectItem key={device} value={device}>{device}</SelectItem>
+                        ))}
+                        <SelectItem value="Android" disabled className="font-semibold mt-2">Android Devices</SelectItem>
+                        {ANDROID_DEVICES.map(device => (
+                          <SelectItem key={device} value={device}>{device}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">OS Version</label>
+                    <Select 
+                      value={deviceInfo.os_version} 
+                      onValueChange={(value) => setDeviceInfo({...deviceInfo, os_version: value})}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select OS version" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="iOS" disabled className="font-semibold">iOS Versions</SelectItem>
+                        {iOS_VERSIONS.map(version => (
+                          <SelectItem key={version} value={version}>{version}</SelectItem>
+                        ))}
+                        <SelectItem value="Android" disabled className="font-semibold mt-2">Android Versions</SelectItem>
+                        {ANDROID_VERSIONS.map(version => (
+                          <SelectItem key={version} value={version}>{version}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
               </CardContent>
             </Card>
