@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Camera, Loader2, MapPin, Clock, Sparkles, ArrowLeft, AlertCircle, Ghost } from 'lucide-react';
+import { Camera, Loader2, MapPin, Clock, Sparkles, ArrowLeft, AlertCircle, Ghost, Layers, Check } from 'lucide-react';
 import { UploadFile, InvokeLLM } from '@/integrations/Core';
 import { InfoSpot } from '@/entities/InfoSpot';
 import { User } from '@/entities/User';
@@ -12,6 +12,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import ProPackOffer from '../components/camera/ProPackOffer';
 import ProPhotoToolsPaywall from '../components/camera/ProPhotoToolsPaywall';
 import HauntedLensPaywall from '../components/camera/HauntedLensPaywall';
+import ARView from '../components/ar/ARView';
 
 // Define a list of known landmarks with their coordinates and a radius
 // The AI will prioritize identifying these if the user is nearby
@@ -106,6 +107,9 @@ export default function CameraPage() {
   const [selectedOverlay, setSelectedOverlay] = useState(null);
   const [selectedFilter, setSelectedFilter] = useState(null);
   const [ambianceSound, setAmbianceSound] = useState(null);
+  const [showARView, setShowARView] = useState(false);
+  const [currentLocation, setCurrentLocation] = useState(null);
+  const [nearbyTourStop, setNearbyTourStop] = useState(null);
 
 
   const presets = ['Historical', 'Sports', 'Unusual/Funny', 'Restaurants & Bars', 'Events/Conventions'];
@@ -284,6 +288,19 @@ export default function CameraPage() {
       } catch (error) {
         console.error('Error loading infospots:', error);
       }
+
+      // Get current location for AR
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setCurrentLocation({
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude
+          });
+        },
+        (error) => {
+          console.warn('Location access denied:', error);
+        }
+      );
     };
     loadData();
   }, []);
@@ -359,6 +376,40 @@ export default function CameraPage() {
     alert('Restore purchase would check for existing receipts. This requires IAP integration.');
   };
 
+  const handleOpenARView = () => {
+    if (!currentUser) {
+      alert('Please log in to use AR features');
+      return;
+    }
+
+    // Create a sample tour stop for AR demo
+    const demoTourStop = {
+      stop_name: selectedInfospot?.location_name || 'Historical Location',
+      story_beat: selectedInfospot?.description || 'Experience history come to life',
+      then_image_url: selectedInfospot?.image_url || 'https://i.imgur.com/u6g06g2.jpeg',
+      did_you_know: selectedInfospot?.historical_content || 'This location has a rich history dating back decades.'
+    };
+    
+    setNearbyTourStop(demoTourStop);
+    setShowARView(true);
+    
+    AuditEvent.create({ 
+      event_name: 'ar_view_opened', 
+      user_email: currentUser?.email, 
+      properties: { location: selectedInfospot?.location_name } 
+    });
+  };
+
+  if (showARView) {
+    return (
+      <ARView
+        onClose={() => setShowARView(false)}
+        location={currentLocation}
+        tourStop={nearbyTourStop}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#e0e0e0] p-4">
       <div className="max-w-4xl mx-auto">
@@ -410,6 +461,30 @@ export default function CameraPage() {
             ))}
           </div>
         </div>
+
+        {/* AR View CTA */}
+        {currentUser && selectedInfospot && (
+          <div className="neumorphic-card p-6 rounded-2xl mb-6 bg-gradient-to-br from-blue-50 to-purple-50 border-2 border-blue-200">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
+                <Layers className="w-6 h-6 text-white" />
+              </div>
+              <div className="flex-1">
+                <h3 className="text-lg font-bold text-gray-800 mb-2">Experience AR View</h3>
+                <p className="text-gray-600 text-sm mb-4">
+                  See historical images overlaid on your live camera feed with augmented reality
+                </p>
+                <Button
+                  onClick={handleOpenARView}
+                  className="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-xl font-medium"
+                >
+                  <Layers className="w-5 h-5 mr-2" />
+                  Launch AR View
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Camera Interface */}
         <div className="neumorphic-card p-8 rounded-2xl mb-6 text-center">
