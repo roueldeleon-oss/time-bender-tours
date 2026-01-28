@@ -32,8 +32,24 @@ export default function QARunbooksPage() {
 
   const { data: runbooks = [] } = useQuery({
     queryKey: ['qaRunbooks'],
-    queryFn: () => base44.entities.QARunbook.list(),
+    queryFn: () => base44.entities.QARunbook.list('-created_date', 100),
     initialData: []
+  });
+
+  const [scopeFilter, setScopeFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filteredRunbooks = runbooks.filter(rb => {
+    const matchesScope = scopeFilter === 'all' || 
+      (scopeFilter === 'tours' && rb.addon_id?.startsWith('tour_')) ||
+      (scopeFilter === 'addons' && !rb.addon_id?.startsWith('tour_') && !rb.addon_id?.includes('feature')) ||
+      (scopeFilter === 'features' && rb.addon_id?.includes('feature'));
+    
+    const matchesSearch = searchQuery === '' || 
+      rb.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      rb.addon_id?.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    return matchesScope && matchesSearch;
   });
 
   const { data: myRuns = [] } = useQuery({
@@ -305,6 +321,50 @@ export default function QARunbooksPage() {
           <TabsContent value="runbooks" className="space-y-4">
             <Card className="mb-6">
               <CardHeader>
+                <CardTitle>Filter Runbooks</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <Input
+                  placeholder="Search runbooks..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="mb-4"
+                />
+                <div className="flex gap-2">
+                  <Button
+                    variant={scopeFilter === 'all' ? 'default' : 'outline'}
+                    onClick={() => setScopeFilter('all')}
+                    size="sm"
+                  >
+                    All ({runbooks.length})
+                  </Button>
+                  <Button
+                    variant={scopeFilter === 'tours' ? 'default' : 'outline'}
+                    onClick={() => setScopeFilter('tours')}
+                    size="sm"
+                  >
+                    Tours
+                  </Button>
+                  <Button
+                    variant={scopeFilter === 'addons' ? 'default' : 'outline'}
+                    onClick={() => setScopeFilter('addons')}
+                    size="sm"
+                  >
+                    Add-ons
+                  </Button>
+                  <Button
+                    variant={scopeFilter === 'features' ? 'default' : 'outline'}
+                    onClick={() => setScopeFilter('features')}
+                    size="sm"
+                  >
+                    Features
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="mb-6">
+              <CardHeader>
                 <CardTitle>Test Environment Setup</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -336,7 +396,14 @@ export default function QARunbooksPage() {
             </Card>
 
             <div className="grid md:grid-cols-2 gap-6">
-              {runbooks.map(runbook => (
+              {filteredRunbooks.length === 0 ? (
+                <Card className="col-span-2">
+                  <CardContent className="pt-6 text-center text-gray-600">
+                    No runbooks found matching your filters.
+                  </CardContent>
+                </Card>
+              ) : (
+                filteredRunbooks.map(runbook => (
                 <Card key={runbook.id} className="hover:shadow-lg transition-shadow">
                   <CardHeader>
                     <CardTitle>{runbook.title}</CardTitle>
@@ -359,7 +426,8 @@ export default function QARunbooksPage() {
                     </Button>
                   </CardContent>
                 </Card>
-              ))}
+              ))
+              )}
             </div>
           </TabsContent>
 

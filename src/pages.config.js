@@ -1,3 +1,52 @@
+/**
+ * pages.config.js - Page routing configuration
+ * 
+ * This file is AUTO-GENERATED. Do not add imports or modify PAGES manually.
+ * Pages are auto-registered when you create files in the ./pages/ folder.
+ * 
+ * THE ONLY EDITABLE VALUE: mainPage
+ * This controls which page is the landing page (shown when users visit the app).
+ * 
+ * Example file structure:
+ * 
+ *   import HomePage from './pages/HomePage';
+ *   import Dashboard from './pages/Dashboard';
+ *   import Settings from './pages/Settings';
+ *   
+ *   export const PAGES = {
+ *       "HomePage": HomePage,
+ *       "Dashboard": Dashboard,
+ *       "Settings": Settings,
+ *   }
+ *   
+ *   export const pagesConfig = {
+ *       mainPage: "HomePage",
+ *       Pages: PAGES,
+ *   };
+ * 
+ * Example with Layout (wraps all pages):
+ *
+ *   import Home from './pages/Home';
+ *   import Settings from './pages/Settings';
+ *   import __Layout from './Layout.jsx';
+ *
+ *   export const PAGES = {
+ *       "Home": Home,
+ *       "Settings": Settings,
+ *   }
+ *
+ *   export const pagesConfig = {
+ *       mainPage: "Home",
+ *       Pages: PAGES,
+ *       Layout: __Layout,
+ *   };
+ *
+ * To change the main page from HomePage to Dashboard, use find_replace:
+ *   Old: mainPage: "HomePage",
+ *   New: mainPage: "Dashboard",
+ *
+ * The mainPage value must match a key in the PAGES object exactly.
+ */
 import About from './pages/About';
 import Accessibility from './pages/Accessibility';
 import AccessibilitySettings from './pages/AccessibilitySettings';
@@ -20,6 +69,7 @@ import MyItineraries from './pages/MyItineraries';
 import MyPacks from './pages/MyPacks';
 import NeighborhoodDetail from './pages/NeighborhoodDetail';
 import Notifications from './pages/Notifications';
+import OfflinePackages from './pages/OfflinePackages';
 import OrgAdmin from './pages/OrgAdmin';
 import PricingAndPaywall from './pages/PricingAndPaywall';
 import PrivacyPolicy from './pages/PrivacyPolicy';
@@ -37,7 +87,6 @@ import ToursDiscovery from './pages/ToursDiscovery';
 import TransformationAtlanta from './pages/TransformationAtlanta';
 import Welcome from './pages/Welcome';
 import app from './pages/_app';
-import OfflinePackages from './pages/OfflinePackages';
 import __Layout from './Layout.jsx';
 
 
@@ -64,6 +113,7 @@ export const PAGES = {
     "MyPacks": MyPacks,
     "NeighborhoodDetail": NeighborhoodDetail,
     "Notifications": Notifications,
+    "OfflinePackages": OfflinePackages,
     "OrgAdmin": OrgAdmin,
     "PricingAndPaywall": PricingAndPaywall,
     "PrivacyPolicy": PrivacyPolicy,
@@ -81,7 +131,6 @@ export const PAGES = {
     "TransformationAtlanta": TransformationAtlanta,
     "Welcome": Welcome,
     "_app": app,
-    "OfflinePackages": OfflinePackages,
 }
 
 export const pagesConfig = {
