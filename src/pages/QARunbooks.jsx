@@ -12,6 +12,29 @@ import { ArrowLeft, CheckCircle, XCircle, Clock, AlertTriangle, Play } from 'luc
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 
+const iOS_DEVICES = [
+  'iPhone 16 Pro Max', 'iPhone 16 Pro', 'iPhone 16 Plus', 'iPhone 16',
+  'iPhone 15 Pro Max', 'iPhone 15 Pro', 'iPhone 15 Plus', 'iPhone 15',
+  'iPhone 14 Pro Max', 'iPhone 14 Pro', 'iPhone 14 Plus', 'iPhone 14',
+  'iPhone 13', 'iPhone 12'
+];
+
+const ANDROID_DEVICES = [
+  'Samsung Galaxy S24 Ultra', 'Samsung Galaxy S24+', 'Samsung Galaxy S24',
+  'Samsung Galaxy S23 Ultra', 'Samsung Galaxy S23+', 'Samsung Galaxy S23',
+  'Google Pixel 9 Pro XL', 'Google Pixel 9 Pro', 'Google Pixel 9',
+  'Google Pixel 8 Pro', 'Google Pixel 8', 'Google Pixel 7'
+];
+
+const iOS_VERSIONS = [
+  'iOS 18.2', 'iOS 18.1', 'iOS 18.0',
+  'iOS 17.6', 'iOS 17.5', 'iOS 17.4', 'iOS 17.3', 'iOS 17.2', 'iOS 17.1', 'iOS 17.0'
+];
+
+const ANDROID_VERSIONS = [
+  'Android 15', 'Android 14', 'Android 13', 'Android 12'
+];
+
 export default function QARunbooksPage() {
   const [user, setUser] = useState(null);
   const [selectedRunbook, setSelectedRunbook] = useState(null);
@@ -21,7 +44,7 @@ export default function QARunbooksPage() {
   const [deviceInfo, setDeviceInfo] = useState({
     platform: 'ios',
     model: 'iPhone 15',
-    os_version: 'iOS 19.1',
+    os_version: 'iOS 18.2',
     app_version: '1.9.0'
   });
 
