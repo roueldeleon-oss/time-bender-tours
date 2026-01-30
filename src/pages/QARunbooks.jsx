@@ -66,6 +66,7 @@ export default function QARunbooksPage() {
   const [runStatusFilter, setRunStatusFilter] = useState('all');
   const [runRunbookFilter, setRunRunbookFilter] = useState('all');
   const [expandedRuns, setExpandedRuns] = useState({});
+  const [priorityFilter, setPriorityFilter] = useState('all');
 
   const filteredRunbooks = runbooks.filter(rb => {
     const matchesScope = scopeFilter === 'all' || 
@@ -164,6 +165,20 @@ export default function QARunbooksPage() {
 
   const toggleRunExpansion = (runId) => {
     setExpandedRuns(prev => ({ ...prev, [runId]: !prev[runId] }));
+  };
+
+  const sortTestCasesByPriority = (testCases) => {
+    const priorityOrder = { 'P0': 0, 'P1': 1, 'P2': 2, 'P3': 3 };
+    return [...testCases].sort((a, b) => {
+      const aPriority = priorityOrder[a.priority] ?? 999;
+      const bPriority = priorityOrder[b.priority] ?? 999;
+      return aPriority - bPriority;
+    });
+  };
+
+  const filterTestCasesByPriority = (testCases) => {
+    if (priorityFilter === 'all') return testCases;
+    return testCases.filter(tc => tc.priority === priorityFilter);
   };
 
   const submitResultMutation = useMutation({
@@ -325,6 +340,9 @@ export default function QARunbooksPage() {
     const runbook = runbooks.find(r => r.id === activeTestRun.runbook_id);
     if (!runbook) return null;
 
+    const sortedTestCases = sortTestCasesByPriority(runbook.test_cases);
+    const filteredTestCases = filterTestCasesByPriority(sortedTestCases);
+
     return (
       <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
         <div className="max-w-4xl mx-auto">
@@ -341,10 +359,27 @@ export default function QARunbooksPage() {
                 <Badge variant="outline">{deviceInfo.platform}</Badge>
               </div>
             </CardHeader>
+            <CardContent>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Filter by Priority</label>
+                <Select value={priorityFilter} onValueChange={setPriorityFilter}>
+                  <SelectTrigger className="w-48">
+                    <SelectValue placeholder="All priorities" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Priorities</SelectItem>
+                    <SelectItem value="P0">P0 - Critical</SelectItem>
+                    <SelectItem value="P1">P1 - High</SelectItem>
+                    <SelectItem value="P2">P2 - Medium</SelectItem>
+                    <SelectItem value="P3">P3 - Low</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </CardContent>
           </Card>
 
           <div className="space-y-4">
-            {runbook.test_cases.map((testCase, idx) => (
+            {filteredTestCases.map((testCase, idx) => (
               <Card key={testCase.case_id}>
                 <CardHeader>
                   <div className="flex items-center justify-between">
