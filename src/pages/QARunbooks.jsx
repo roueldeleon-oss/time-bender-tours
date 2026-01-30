@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ArrowLeft, CheckCircle, XCircle, Clock, AlertTriangle, Play, Upload, X, Loader2, ChevronDown, ChevronUp, RotateCcw, Calendar } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Clock, AlertTriangle, Play, Upload, X, Loader2, ChevronDown, ChevronUp, RotateCcw, Calendar, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -653,6 +653,15 @@ export default function QARunbooksPage() {
               </CardContent>
             </Card>
 
+            {selectedRunbook && (
+              <AITestCaseGenerator 
+                runbook={runbooks.find(r => r.id === selectedRunbook)}
+                onAddTestCase={(newTestCase) => {
+                  addTestCaseToRunbookMutation.mutate({ runbookId: selectedRunbook, newTestCase });
+                }}
+              />
+            )}
+
             <div className="grid md:grid-cols-2 gap-6">
               {filteredRunbooks.length === 0 ? (
                 <Card className="col-span-2">
@@ -674,14 +683,29 @@ export default function QARunbooksPage() {
                     <p className="text-sm text-gray-600 mb-4">
                       Target: {runbook.release_target}
                     </p>
-                    <Button
-                      onClick={() => startTestRunMutation.mutate(runbook.id)}
-                      disabled={startTestRunMutation.isPending}
-                      className="w-full bg-indigo-600"
-                    >
-                      <Play className="w-4 h-4 mr-2" />
-                      Start Test Run
-                    </Button>
+                    <div className="space-y-2">
+                      <Button
+                        onClick={() => {
+                          setSelectedRunbook(runbook.id);
+                          setTimeout(() => {
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }, 100);
+                        }}
+                        variant="outline"
+                        className="w-full"
+                      >
+                        <Sparkles className="w-4 h-4 mr-2" />
+                        AI Test Suggestions
+                      </Button>
+                      <Button
+                        onClick={() => startTestRunMutation.mutate(runbook.id)}
+                        disabled={startTestRunMutation.isPending}
+                        className="w-full bg-indigo-600"
+                      >
+                        <Play className="w-4 h-4 mr-2" />
+                        Start Test Run
+                      </Button>
+                    </div>
                   </CardContent>
                 </Card>
               ))
