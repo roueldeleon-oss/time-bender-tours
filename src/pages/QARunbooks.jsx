@@ -8,7 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ArrowLeft, CheckCircle, XCircle, Clock, AlertTriangle, Play } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Clock, AlertTriangle, Play, Upload, X, Loader2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 
@@ -106,13 +106,14 @@ export default function QARunbooksPage() {
   });
 
   const submitResultMutation = useMutation({
-    mutationFn: async ({ caseId, status, notes, failReport }) => {
+    mutationFn: async ({ caseId, status, notes, failReport, attachments }) => {
       await base44.entities.TestResult.create({
         test_run_id: activeTestRun.test_run_id,
         case_id: caseId,
         status,
         notes: notes || '',
-        fail_report: failReport || null
+        fail_report: failReport || null,
+        attachments: attachments || []
       });
 
       if (status === 'fail' && failReport) {
@@ -154,6 +155,43 @@ export default function QARunbooksPage() {
     }));
   };
 
+  const [uploadingFiles, setUploadingFiles] = useState({});
+
+  const handleFileUpload = async (caseId, files) => {
+    setUploadingFiles(prev => ({ ...prev, [caseId]: true }));
+    
+    try {
+      const uploadPromises = Array.from(files).map(async (file) => {
+        const { file_url } = await base44.integrations.Core.UploadFile({ file });
+        return file_url;
+      });
+      
+      const uploadedUrls = await Promise.all(uploadPromises);
+      
+      setTestResults(prev => ({
+        ...prev,
+        [caseId]: {
+          ...prev[caseId],
+          attachments: [...(prev[caseId]?.attachments || []), ...uploadedUrls]
+        }
+      }));
+    } catch (error) {
+      alert('Failed to upload files: ' + error.message);
+    } finally {
+      setUploadingFiles(prev => ({ ...prev, [caseId]: false }));
+    }
+  };
+
+  const removeAttachment = (caseId, urlToRemove) => {
+    setTestResults(prev => ({
+      ...prev,
+      [caseId]: {
+        ...prev[caseId],
+        attachments: prev[caseId]?.attachments.filter(url => url !== urlToRemove)
+      }
+    }));
+  };
+
   const handleFailReportChange = (caseId, field, value) => {
     setTestResults(prev => ({
       ...prev,
@@ -183,7 +221,8 @@ export default function QARunbooksPage() {
       caseId: testCase.case_id,
       status: result.status,
       notes: result.notes,
-      failReport: result.failReport
+      failReport: result.failReport,
+      attachments: result.attachments
     });
 
     alert('Result submitted!');
@@ -310,6 +349,48 @@ export default function QARunbooksPage() {
                       />
                     </div>
                   )}
+
+                  <div className="space-y-3 bg-gray-50 p-4 rounded-lg">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-semibold text-gray-900">Screenshots/Videos</h4>
+                      <label className="cursor-pointer">
+                        <input
+                          type="file"
+                          accept="image/*,video/*"
+                          multiple
+                          className="hidden"
+                          onChange={(e) => handleFileUpload(testCase.case_id, e.target.files)}
+                          disabled={uploadingFiles[testCase.case_id]}
+                        />
+                        <Button type="button" size="sm" variant="outline" disabled={uploadingFiles[testCase.case_id]}>
+                          {uploadingFiles[testCase.case_id] ? (
+                            <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Uploading...</>
+                          ) : (
+                            <><Upload className="w-4 h-4 mr-2" />Upload</>
+                          )}
+                        </Button>
+                      </label>
+                    </div>
+                    {testResults[testCase.case_id]?.attachments?.length > 0 && (
+                      <div className="grid grid-cols-2 gap-2">
+                        {testResults[testCase.case_id].attachments.map((url, i) => (
+                          <div key={i} className="relative group">
+                            {url.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+                              <img src={url} alt={`Attachment ${i+1}`} className="w-full h-24 object-cover rounded" />
+                            ) : (
+                              <video src={url} className="w-full h-24 object-cover rounded" />
+                            )}
+                            <button
+                              onClick={() => removeAttachment(testCase.case_id, url)}
+                              className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
 
                   <Button onClick={() => submitTestCase(testCase)} disabled={submitResultMutation.isPending}>
                     Submit Result
