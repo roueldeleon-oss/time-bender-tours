@@ -8,9 +8,10 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ArrowLeft, CheckCircle, XCircle, Clock, AlertTriangle, Play, Upload, X, Loader2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle, XCircle, Clock, AlertTriangle, Play, Upload, X, Loader2, ChevronDown, ChevronUp, RotateCcw, Calendar } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 
 const iOS_DEVICES = [
   'iPhone 16 Pro Max', 'iPhone 16 Pro', 'iPhone 16 Plus', 'iPhone 16',
@@ -62,6 +63,9 @@ export default function QARunbooksPage() {
 
   const [scopeFilter, setScopeFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [runStatusFilter, setRunStatusFilter] = useState('all');
+  const [runRunbookFilter, setRunRunbookFilter] = useState('all');
+  const [expandedRuns, setExpandedRuns] = useState({});
 
   const filteredRunbooks = runbooks.filter(rb => {
     const matchesScope = scopeFilter === 'all' || 
@@ -80,9 +84,42 @@ export default function QARunbooksPage() {
     queryKey: ['testRuns', user?.id],
     queryFn: async () => {
       if (!user) return [];
-      return await base44.entities.TestRun.filter({ tester_user_id: user.id }, '-created_date', 20);
+      return await base44.entities.TestRun.filter({ tester_user_id: user.id }, '-created_date', 50);
     },
     enabled: !!user
+  });
+
+  const { data: allTestResults = [] } = useQuery({
+    queryKey: ['testResults', user?.id],
+    queryFn: async () => {
+      if (!user || myRuns.length === 0) return [];
+      const runIds = myRuns.map(r => r.test_run_id);
+      const results = [];
+      for (const runId of runIds) {
+        const runResults = await base44.entities.TestResult.filter({ test_run_id: runId });
+        results.push(...runResults);
+      }
+      return results;
+    },
+    enabled: !!user && myRuns.length > 0
+  });
+
+  const getRunResults = (testRunId) => {
+    return allTestResults.filter(r => r.test_run_id === testRunId);
+  };
+
+  const getRunStats = (testRunId) => {
+    const results = getRunResults(testRunId);
+    const passed = results.filter(r => r.status === 'pass').length;
+    const failed = results.filter(r => r.status === 'fail').length;
+    const total = results.length;
+    return { passed, failed, total };
+  };
+
+  const filteredRuns = myRuns.filter(run => {
+    const statusMatch = runStatusFilter === 'all' || run.status === runStatusFilter;
+    const runbookMatch = runRunbookFilter === 'all' || run.runbook_id === runRunbookFilter;
+    return statusMatch && runbookMatch;
   });
 
   const startTestRunMutation = useMutation({
@@ -104,6 +141,30 @@ export default function QARunbooksPage() {
       queryClient.invalidateQueries({ queryKey: ['testRuns'] });
     }
   });
+
+  const rerunTestRunMutation = useMutation({
+    mutationFn: async (previousRun) => {
+      const runId = `tr_${Date.now()}`;
+      const run = await base44.entities.TestRun.create({
+        test_run_id: runId,
+        runbook_id: previousRun.runbook_id,
+        tester_user_id: user.id,
+        environment: previousRun.environment,
+        device: previousRun.device,
+        started_at: new Date().toISOString(),
+        status: 'in_progress'
+      });
+      return run;
+    },
+    onSuccess: (run) => {
+      setActiveTestRun(run);
+      queryClient.invalidateQueries({ queryKey: ['testRuns'] });
+    }
+  });
+
+  const toggleRunExpansion = (runId) => {
+    setExpandedRuns(prev => ({ ...prev, [runId]: !prev[runId] }));
+  };
 
   const submitResultMutation = useMutation({
     mutationFn: async ({ caseId, status, notes, failReport, attachments }) => {
@@ -578,30 +639,165 @@ export default function QARunbooksPage() {
           </TabsContent>
 
           <TabsContent value="my-runs" className="space-y-4">
-            {myRuns.length === 0 ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Filter Test Runs</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                    <Select value={runStatusFilter} onValueChange={setRunStatusFilter}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="All statuses" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Statuses</SelectItem>
+                        <SelectItem value="in_progress">In Progress</SelectItem>
+                        <SelectItem value="completed">Completed</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Runbook</label>
+                    <Select value={runRunbookFilter} onValueChange={setRunRunbookFilter}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="All runbooks" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">All Runbooks</SelectItem>
+                        {runbooks.map(rb => (
+                          <SelectItem key={rb.id} value={rb.id}>{rb.title}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {filteredRuns.length === 0 ? (
               <Card>
                 <CardContent className="pt-6 text-center text-gray-600">
-                  No test runs yet. Start a runbook to begin testing.
+                  {myRuns.length === 0 ? 'No test runs yet. Start a runbook to begin testing.' : 'No test runs match your filters.'}
                 </CardContent>
               </Card>
             ) : (
-              myRuns.map(run => {
+              filteredRuns.map(run => {
                 const runbook = runbooks.find(r => r.id === run.runbook_id);
+                const stats = getRunStats(run.test_run_id);
+                const results = getRunResults(run.test_run_id);
+                const isExpanded = expandedRuns[run.id];
+
                 return (
                   <Card key={run.id}>
-                    <CardContent className="pt-6">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <h3 className="font-semibold text-gray-900">{runbook?.title}</h3>
-                          <p className="text-sm text-gray-600">
-                            {run.environment} • {new Date(run.started_at).toLocaleString()}
-                          </p>
+                    <Collapsible open={isExpanded} onOpenChange={() => toggleRunExpansion(run.id)}>
+                      <CardContent className="pt-6">
+                        <div className="flex items-center justify-between mb-4">
+                          <div className="flex-1">
+                            <h3 className="font-semibold text-gray-900">{runbook?.title || 'Unknown Runbook'}</h3>
+                            <div className="flex items-center gap-2 text-sm text-gray-600 mt-1">
+                              <Calendar className="w-4 h-4" />
+                              {new Date(run.started_at).toLocaleString()}
+                            </div>
+                            <div className="flex items-center gap-2 mt-2">
+                              <Badge variant="outline">{run.environment}</Badge>
+                              <Badge variant="outline">{run.device?.model}</Badge>
+                              <Badge className={run.status === 'completed' ? 'bg-green-500' : 'bg-yellow-500'}>
+                                {run.status}
+                              </Badge>
+                            </div>
+                            {stats.total > 0 && (
+                              <div className="flex items-center gap-3 mt-3 text-sm">
+                                <span className="flex items-center gap-1 text-green-600">
+                                  <CheckCircle className="w-4 h-4" />
+                                  {stats.passed} passed
+                                </span>
+                                <span className="flex items-center gap-1 text-red-600">
+                                  <XCircle className="w-4 h-4" />
+                                  {stats.failed} failed
+                                </span>
+                                <span className="text-gray-600">
+                                  ({stats.total} total)
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => rerunTestRunMutation.mutate(run)}
+                              disabled={rerunTestRunMutation.isPending}
+                            >
+                              <RotateCcw className="w-4 h-4 mr-1" />
+                              Re-run
+                            </Button>
+                            <CollapsibleTrigger asChild>
+                              <Button size="sm" variant="ghost">
+                                {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                              </Button>
+                            </CollapsibleTrigger>
+                          </div>
                         </div>
-                        <Badge className={run.status === 'completed' ? 'bg-green-500' : 'bg-yellow-500'}>
-                          {run.status}
-                        </Badge>
-                      </div>
-                    </CardContent>
+
+                        <CollapsibleContent>
+                          <div className="border-t pt-4 space-y-3">
+                            <h4 className="font-semibold text-gray-900 mb-2">Test Results</h4>
+                            {results.length === 0 ? (
+                              <p className="text-sm text-gray-600">No test results recorded yet.</p>
+                            ) : (
+                              results.map(result => {
+                                const testCase = runbook?.test_cases.find(tc => tc.case_id === result.case_id);
+                                return (
+                                  <div key={result.id} className="bg-gray-50 p-3 rounded-lg">
+                                    <div className="flex items-start justify-between">
+                                      <div className="flex-1">
+                                        <div className="flex items-center gap-2">
+                                          <Badge className={result.status === 'pass' ? 'bg-green-500' : 'bg-red-500'}>
+                                            {result.status}
+                                          </Badge>
+                                          {testCase?.priority && (
+                                            <Badge variant="outline">{testCase.priority}</Badge>
+                                          )}
+                                          <span className="font-medium text-gray-900">
+                                            {testCase?.title || result.case_id}
+                                          </span>
+                                        </div>
+                                        {result.fail_report && (
+                                          <div className="mt-2 text-sm space-y-1">
+                                            <p className="text-red-900 font-medium">{result.fail_report.summary}</p>
+                                            {result.fail_report.actual && (
+                                              <p className="text-gray-700">Actual: {result.fail_report.actual}</p>
+                                            )}
+                                          </div>
+                                        )}
+                                        {result.notes && (
+                                          <p className="mt-2 text-sm text-gray-600">{result.notes}</p>
+                                        )}
+                                        {result.attachments && result.attachments.length > 0 && (
+                                          <div className="mt-2 flex gap-2">
+                                            {result.attachments.map((url, i) => (
+                                              <a key={i} href={url} target="_blank" rel="noopener noreferrer">
+                                                {url.match(/\.(jpg|jpeg|png|gif|webp)$/i) ? (
+                                                  <img src={url} alt={`Attachment ${i+1}`} className="w-16 h-16 object-cover rounded border" />
+                                                ) : (
+                                                  <video src={url} className="w-16 h-16 object-cover rounded border" />
+                                                )}
+                                              </a>
+                                            ))}
+                                          </div>
+                                        )}
+                                      </div>
+                                    </div>
+                                  </div>
+                                );
+                              })
+                            )}
+                          </div>
+                        </CollapsibleContent>
+                      </CardContent>
+                    </Collapsible>
                   </Card>
                 );
               })
