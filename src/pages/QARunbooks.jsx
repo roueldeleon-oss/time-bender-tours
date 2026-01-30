@@ -118,12 +118,21 @@ export default function QARunbooksPage() {
 
       if (status === 'fail' && failReport) {
         const runbook = runbooks.find(r => r.id === activeTestRun.runbook_id);
+        const testCase = runbook.test_cases.find(tc => tc.case_id === caseId);
+        
         await base44.entities.QAIssue.create({
           source: 'test_result_fail',
           addon_id: runbook.addon_id,
           runbook_id: activeTestRun.runbook_id,
+          runbook_title: runbook.title,
           test_run_id: activeTestRun.test_run_id,
           case_id: caseId,
+          test_case_title: testCase?.title,
+          test_case_priority: testCase?.priority,
+          environment: activeTestRun.environment,
+          device_info: activeTestRun.device,
+          fail_report: failReport,
+          attachments: attachments || [],
           status: 'open'
         });
       }
