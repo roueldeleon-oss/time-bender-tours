@@ -12,6 +12,7 @@ import { ArrowLeft, CheckCircle, XCircle, Clock, AlertTriangle, Play, Upload, X,
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import AITestCaseGenerator from '../components/qa/AITestCaseGenerator';
 
 const iOS_DEVICES = [
   'iPhone 16 Pro Max', 'iPhone 16 Pro', 'iPhone 16 Plus', 'iPhone 16',
@@ -180,6 +181,21 @@ export default function QARunbooksPage() {
     if (priorityFilter === 'all') return testCases;
     return testCases.filter(tc => tc.priority === priorityFilter);
   };
+
+  const addTestCaseToRunbookMutation = useMutation({
+    mutationFn: async ({ runbookId, newTestCase }) => {
+      const runbook = runbooks.find(r => r.id === runbookId);
+      if (!runbook) throw new Error('Runbook not found');
+      
+      const updatedTestCases = [...runbook.test_cases, newTestCase];
+      await base44.entities.QARunbook.update(runbookId, {
+        test_cases: updatedTestCases
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['qaRunbooks'] });
+    }
+  });
 
   const submitResultMutation = useMutation({
     mutationFn: async ({ caseId, status, notes, failReport, attachments }) => {
