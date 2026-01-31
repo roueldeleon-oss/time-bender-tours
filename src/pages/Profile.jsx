@@ -37,9 +37,8 @@ export default function ProfilePage() {
     };
 
     const handleLogout = async () => {
-        await base44.auth.logout();
-        window.location.href = createPageUrl('Home');
-    }
+        await base44.auth.logout(createPageUrl('Home'));
+    };
 
     if (loading) {
         return <div className="min-h-screen bg-[#e0e0e0] flex items-center justify-center"><Loader2 className="w-12 h-12 animate-spin text-blue-500" /></div>;
