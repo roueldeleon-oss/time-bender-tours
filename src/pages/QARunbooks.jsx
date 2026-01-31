@@ -13,6 +13,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import AITestCaseGenerator from '../components/qa/AITestCaseGenerator';
+import AITestRunReport from '../components/qa/AITestRunReport';
 
 const iOS_DEVICES = [
   'iPhone 16 Pro Max', 'iPhone 16 Pro', 'iPhone 16 Plus', 'iPhone 16',
@@ -234,18 +235,27 @@ export default function QARunbooksPage() {
     }
   });
 
+  const [showReport, setShowReport] = useState(false);
+  const [completedRun, setCompletedRun] = useState(null);
+  const [completedRunResults, setCompletedRunResults] = useState([]);
+
   const completeTestRunMutation = useMutation({
     mutationFn: async () => {
-      await base44.entities.TestRun.update(activeTestRun.id, {
+      const updatedRun = await base44.entities.TestRun.update(activeTestRun.id, {
         completed_at: new Date().toISOString(),
         status: 'completed'
       });
+      return updatedRun;
     },
-    onSuccess: () => {
-      setActiveTestRun(null);
-      setTestResults({});
+    onSuccess: async (updatedRun) => {
+      const runResults = await base44.entities.TestResult.filter({ 
+        test_run_id: activeTestRun.test_run_id 
+      });
+      setCompletedRun(updatedRun);
+      setCompletedRunResults(runResults);
+      setShowReport(true);
       queryClient.invalidateQueries({ queryKey: ['testRuns'] });
-      alert('Test run completed!');
+      queryClient.invalidateQueries({ queryKey: ['testResults'] });
     }
   });
 
@@ -348,6 +358,38 @@ export default function QARunbooksPage() {
             <Button onClick={() => window.history.back()}>Go Back</Button>
           </CardContent>
         </Card>
+      </div>
+    );
+  }
+
+  if (showReport && completedRun) {
+    const runbook = runbooks.find(r => r.id === completedRun.runbook_id);
+    if (!runbook) return null;
+
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
+        <div className="max-w-4xl mx-auto">
+          <Button 
+            variant="ghost" 
+            onClick={() => {
+              setShowReport(false);
+              setActiveTestRun(null);
+              setCompletedRun(null);
+              setCompletedRunResults([]);
+              setTestResults({});
+            }} 
+            className="mb-6"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Runbooks
+          </Button>
+
+          <AITestRunReport 
+            testRun={completedRun}
+            runbook={runbook}
+            results={completedRunResults}
+          />
+        </div>
       </div>
     );
   }
