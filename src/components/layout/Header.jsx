@@ -7,6 +7,7 @@ import { User } from '@/entities/User';
 import { getNavLinks } from '../navLinks';
 import MobileNav from './MobileNav';
 import NotificationBell from '../notifications/NotificationBell';
+import { base44 } from '@/api/base44Client';
 
 export default function Header() {
   const [isNavOpen, setIsNavOpen] = useState(false);
@@ -41,6 +42,14 @@ export default function Header() {
             </Link>
             <div className="flex items-center gap-2">
               {user && <NotificationBell userEmail={user.email} />}
+              {!user && (
+                <Button 
+                  onClick={() => base44.auth.redirectToLogin(window.location.href)} 
+                  className="neumorphic-button-green text-sm px-4 py-2 rounded-xl"
+                >
+                  Login
+                </Button>
+              )}
               <Button 
                 onClick={() => setIsNavOpen(true)} 
                 className="neumorphic-button-coral rounded-xl p-2"
