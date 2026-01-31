@@ -88,6 +88,7 @@ import TransformationAtlanta from './pages/TransformationAtlanta';
 import Welcome from './pages/Welcome';
 import app from './pages/_app';
 import QAAnalytics from './pages/QAAnalytics';
+import CICDIntegration from './pages/CICDIntegration';
 import __Layout from './Layout.jsx';
 
 
@@ -133,6 +134,7 @@ export const PAGES = {
     "Welcome": Welcome,
     "_app": app,
     "QAAnalytics": QAAnalytics,
+    "CICDIntegration": CICDIntegration,
 }
 
 export const pagesConfig = {

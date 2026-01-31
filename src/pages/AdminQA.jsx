@@ -133,6 +133,12 @@ export default function AdminQAPage() {
                 Analytics
               </Button>
             </Link>
+            <Link to={createPageUrl('CICDIntegration')}>
+              <Button variant="outline">
+                <AlertTriangle className="w-4 h-4 mr-2" />
+                CI/CD Setup
+              </Button>
+            </Link>
             <Button onClick={handleExportCSV} variant="outline">
               <Download className="w-4 h-4 mr-2" />
               Export CSV
