@@ -1,7 +1,8 @@
-
 import { Link } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { base44 } from '@/api/base44Client';
+import { createPageUrl } from '@/utils';
 
 export default function MobileNav({ isOpen, onClose, navLinks, user }) {
 
@@ -41,14 +42,26 @@ export default function MobileNav({ isOpen, onClose, navLinks, user }) {
             <ul className="space-y-2">
               {navLinks.filter(isLinkVisible).map(link => (
                 <li key={link.href}>
-                  <Link 
-                    to={link.href} 
-                    onClick={onClose}
-                    className="flex items-center gap-4 p-4 rounded-xl text-gray-700 font-medium hover:bg-gray-200/50 hover:shadow-inner transition-all duration-200"
-                  >
-                    <link.icon className="w-5 h-5" />
-                    <span>{link.label}</span>
-                  </Link>
+                  {link.action === 'logout' ? (
+                    <button
+                      onClick={async () => {
+                        await base44.auth.logout(createPageUrl('Home'));
+                      }}
+                      className="flex items-center gap-4 p-4 rounded-xl text-gray-700 font-medium hover:bg-gray-200/50 hover:shadow-inner transition-all duration-200 w-full text-left"
+                    >
+                      <link.icon className="w-5 h-5" />
+                      <span>{link.label}</span>
+                    </button>
+                  ) : (
+                    <Link 
+                      to={link.href} 
+                      onClick={onClose}
+                      className="flex items-center gap-4 p-4 rounded-xl text-gray-700 font-medium hover:bg-gray-200/50 hover:shadow-inner transition-all duration-200"
+                    >
+                      <link.icon className="w-5 h-5" />
+                      <span>{link.label}</span>
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>
