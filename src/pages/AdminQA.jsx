@@ -6,10 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Download, AlertTriangle, CheckCircle, Clock, Sparkles } from 'lucide-react';
+import { Download, AlertTriangle, CheckCircle, Clock, Sparkles, BarChart3 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
 import TesterLeaderboard from '../components/gamification/TesterLeaderboard';
 import AITestScriptGenerator from '../components/admin/AITestScriptGenerator';
-import AIBugTriageAssistant from '../components/admin/AIBugTriageAssistant';
+import AIBugTriageAssistant from '../components/qa/AIBugTriageAssistant';
 import AIPerformanceAnalyzer from '../components/admin/AIPerformanceAnalyzer';
 
 export default function AdminQAPage() {
@@ -124,10 +126,18 @@ export default function AdminQAPage() {
       <div className="max-w-7xl mx-auto">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-3xl font-bold text-gray-900">QA Admin Dashboard</h1>
-          <Button onClick={handleExportCSV} variant="outline">
-            <Download className="w-4 h-4 mr-2" />
-            Export CSV
-          </Button>
+          <div className="flex gap-2">
+            <Link to={createPageUrl('QAAnalytics')}>
+              <Button variant="outline">
+                <BarChart3 className="w-4 h-4 mr-2" />
+                Analytics
+              </Button>
+            </Link>
+            <Button onClick={handleExportCSV} variant="outline">
+              <Download className="w-4 h-4 mr-2" />
+              Export CSV
+            </Button>
+          </div>
         </div>
 
         {/* KPIs */}
@@ -283,7 +293,10 @@ export default function AdminQAPage() {
 
                       {/* AI Bug Triage Assistant */}
                       {issue.status === 'open' && result?.fail_report && (
-                        <AIBugTriageAssistant issue={issue} allIssues={issues} />
+                        <AIBugTriageAssistant 
+                          issue={issue} 
+                          onUpdate={(updates) => updateIssueMutation.mutate({ issueId: issue.id, updates })} 
+                        />
                       )}
                     </CardContent>
                   </Card>
