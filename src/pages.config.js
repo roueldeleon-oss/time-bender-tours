@@ -54,6 +54,7 @@ import Achievements from './pages/Achievements';
 import AddOns from './pages/AddOns';
 import AdminConsole from './pages/AdminConsole';
 import AdminQA from './pages/AdminQA';
+import CICDIntegration from './pages/CICDIntegration';
 import Camera from './pages/Camera';
 import CreatorSupport from './pages/CreatorSupport';
 import DataManagement from './pages/DataManagement';
@@ -74,6 +75,7 @@ import OrgAdmin from './pages/OrgAdmin';
 import PricingAndPaywall from './pages/PricingAndPaywall';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Profile from './pages/Profile';
+import QAAnalytics from './pages/QAAnalytics';
 import QARunbook from './pages/QARunbook';
 import QARunbooks from './pages/QARunbooks';
 import Security from './pages/Security';
@@ -87,8 +89,8 @@ import ToursDiscovery from './pages/ToursDiscovery';
 import TransformationAtlanta from './pages/TransformationAtlanta';
 import Welcome from './pages/Welcome';
 import app from './pages/_app';
-import QAAnalytics from './pages/QAAnalytics';
-import CICDIntegration from './pages/CICDIntegration';
+import Pricing from './pages/Pricing';
+import Success from './pages/Success';
 import __Layout from './Layout.jsx';
 
 
@@ -100,6 +102,7 @@ export const PAGES = {
     "AddOns": AddOns,
     "AdminConsole": AdminConsole,
     "AdminQA": AdminQA,
+    "CICDIntegration": CICDIntegration,
     "Camera": Camera,
     "CreatorSupport": CreatorSupport,
     "DataManagement": DataManagement,
@@ -120,6 +123,7 @@ export const PAGES = {
     "PricingAndPaywall": PricingAndPaywall,
     "PrivacyPolicy": PrivacyPolicy,
     "Profile": Profile,
+    "QAAnalytics": QAAnalytics,
     "QARunbook": QARunbook,
     "QARunbooks": QARunbooks,
     "Security": Security,
@@ -133,8 +137,8 @@ export const PAGES = {
     "TransformationAtlanta": TransformationAtlanta,
     "Welcome": Welcome,
     "_app": app,
-    "QAAnalytics": QAAnalytics,
-    "CICDIntegration": CICDIntegration,
+    "Pricing": Pricing,
+    "Success": Success,
 }
 
 export const pagesConfig = {
