@@ -10,9 +10,11 @@ import { Download, AlertTriangle, CheckCircle, Clock, Sparkles, BarChart3 } from
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import TesterLeaderboard from '../components/gamification/TesterLeaderboard';
-import AITestScriptGenerator from '../components/admin/AITestScriptGenerator';
+import AITestScriptGenerator from '../components/qa/AITestScriptGenerator';
 import AIBugTriageAssistant from '../components/qa/AIBugTriageAssistant';
 import AIPerformanceAnalyzer from '../components/admin/AIPerformanceAnalyzer';
+import AIDataValidator from '../components/qa/AIDataValidator';
+import AIVisualRegression from '../components/qa/AIVisualRegression';
 
 export default function AdminQAPage() {
   const [user, setUser] = useState(null);
@@ -386,7 +388,11 @@ export default function AdminQAPage() {
 
           <TabsContent value="ai-tools">
             <div className="space-y-6">
-              <AITestScriptGenerator />
+              <div className="grid md:grid-cols-2 gap-6">
+                <AITestScriptGenerator testCase={runbooks[0]?.test_cases[0]} />
+                <AIDataValidator />
+              </div>
+              <AIVisualRegression />
               <AIPerformanceAnalyzer />
             </div>
           </TabsContent>
