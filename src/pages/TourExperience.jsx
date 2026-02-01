@@ -257,6 +257,7 @@ export default function TourExperiencePage() {
   };
 
   const handleStartNavigation = () => {
+    console.log('Navigation check:', { isPremiumTour, hasEntitlement, tourId, userId: user?.id });
     // Check if premium tour requires entitlement for navigation
     if (isPremiumTour && !hasEntitlement) {
       setShowPaywall(true);
