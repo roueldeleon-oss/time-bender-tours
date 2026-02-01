@@ -117,7 +117,7 @@ export default function TourExperiencePage() {
     '6963e75fb69dbfd80371579f'  // Summerhill
   ];
 
-  const isPremiumTour = tour && premiumTourIds.includes(tourId);
+  const isPremiumTour = tour && (premiumTourIds.includes(tourId) || tour.tour_type === 'premium');
 
   const { data: userEntitlements = [] } = useQuery({
     queryKey: ['userEntitlements', user?.id],

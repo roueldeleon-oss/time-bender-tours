@@ -72,6 +72,7 @@ import NeighborhoodDetail from './pages/NeighborhoodDetail';
 import Notifications from './pages/Notifications';
 import OfflinePackages from './pages/OfflinePackages';
 import OrgAdmin from './pages/OrgAdmin';
+import Pricing from './pages/Pricing';
 import PricingAndPaywall from './pages/PricingAndPaywall';
 import PrivacyPolicy from './pages/PrivacyPolicy';
 import Profile from './pages/Profile';
@@ -80,6 +81,7 @@ import QARunbook from './pages/QARunbook';
 import QARunbooks from './pages/QARunbooks';
 import Security from './pages/Security';
 import SecurityAudit from './pages/SecurityAudit';
+import Success from './pages/Success';
 import TombstoneExperience from './pages/TombstoneExperience';
 import TombstoneTour from './pages/TombstoneTour';
 import TourComplete from './pages/TourComplete';
@@ -89,8 +91,6 @@ import ToursDiscovery from './pages/ToursDiscovery';
 import TransformationAtlanta from './pages/TransformationAtlanta';
 import Welcome from './pages/Welcome';
 import app from './pages/_app';
-import Pricing from './pages/Pricing';
-import Success from './pages/Success';
 import __Layout from './Layout.jsx';
 
 
@@ -120,6 +120,7 @@ export const PAGES = {
     "Notifications": Notifications,
     "OfflinePackages": OfflinePackages,
     "OrgAdmin": OrgAdmin,
+    "Pricing": Pricing,
     "PricingAndPaywall": PricingAndPaywall,
     "PrivacyPolicy": PrivacyPolicy,
     "Profile": Profile,
@@ -128,6 +129,7 @@ export const PAGES = {
     "QARunbooks": QARunbooks,
     "Security": Security,
     "SecurityAudit": SecurityAudit,
+    "Success": Success,
     "TombstoneExperience": TombstoneExperience,
     "TombstoneTour": TombstoneTour,
     "TourComplete": TourComplete,
@@ -137,8 +139,6 @@ export const PAGES = {
     "TransformationAtlanta": TransformationAtlanta,
     "Welcome": Welcome,
     "_app": app,
-    "Pricing": Pricing,
-    "Success": Success,
 }
 
 export const pagesConfig = {
