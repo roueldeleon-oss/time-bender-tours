@@ -33,8 +33,8 @@ export default function Home() {
     // Store signup intent in localStorage
     localStorage.setItem('signupIntent', JSON.stringify({ email, signupType, intendedPage: 'welcome' }));
 
-    // Redirect to Base44's built-in login
-    base44.auth.redirectToLogin(window.location.origin + '/welcome');
+    // Redirect to Base44's built-in login (without next URL param, will redirect back here)
+    base44.auth.redirectToLogin();
   };
 
   return (
