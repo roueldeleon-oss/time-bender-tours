@@ -1,6 +1,5 @@
-
 import { useState } from 'react';
-import { User } from '@/entities/User';
+import { base44 } from '@/api/base44Client';
 import HeroSection from '../components/landing/HeroSection';
 import WhatItIsSection from '../components/landing/WhatItIsSection';
 import SignUpModal from '../components/landing/SignUpModal';
@@ -33,9 +32,9 @@ export default function Home() {
   const handleSignUp = async (email, signupType) => {
     // Store signup intent in localStorage
     localStorage.setItem('signupIntent', JSON.stringify({ email, signupType, intendedPage: 'welcome' }));
-    
-    // Redirect to login
-    await User.login();
+
+    // Redirect to Base44's built-in login
+    base44.auth.redirectToLogin(window.location.origin + '/welcome');
   };
 
   return (
