@@ -174,8 +174,8 @@ const packs = [
     id: 'corp_event_white_label_v1',
     category: 'business',
     name: 'Corporate/Event White-Label',
-    price: 499,
-    priceLabel: '$499/event',
+    price: 0,
+    priceLabel: 'Free Setup',
     icon: <Briefcase className="w-8 h-8" />,
     tagline: 'Branded routes, join-by-QR, analytics dashboard',
     description: 'Custom branded tours for corporate events, conferences, and team building with full analytics.',
@@ -195,7 +195,7 @@ const packs = [
     ],
     cta: 'Contact Sales',
     ctaLink: 'mailto:business@timebendertours.com',
-    note: 'B2B offering. Pricing: $499/event or custom enterprise plans available.'
+    note: 'B2B offering. Contact us for custom enterprise plans.'
   }
 ];
 
