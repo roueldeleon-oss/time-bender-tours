@@ -257,12 +257,23 @@ export default function TourExperiencePage() {
   };
 
   const handleStartNavigation = () => {
-    console.log('Navigation check:', { isPremiumTour, hasEntitlement, tourId, userId: user?.id });
+    console.log('Navigation check:', { 
+      isPremiumTour, 
+      hasEntitlement, 
+      tourId, 
+      tourType: tour?.tour_type,
+      userId: user?.id,
+      userRole: user?.role,
+      userEntitlements,
+      premiumTourIds
+    });
     // Check if premium tour requires entitlement for navigation
     if (isPremiumTour && !hasEntitlement) {
+      console.log('BLOCKING - Showing paywall');
       setShowPaywall(true);
       return;
     }
+    console.log('ALLOWING - Starting navigation');
     setShowNavigator(true);
   };
 
