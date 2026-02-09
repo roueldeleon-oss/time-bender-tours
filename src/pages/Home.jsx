@@ -3,6 +3,7 @@ import { base44 } from '@/api/base44Client';
 import HeroSection from '../components/landing/HeroSection';
 import WhatItIsSection from '../components/landing/WhatItIsSection';
 import SignUpModal from '../components/landing/SignUpModal';
+import { safeRedirectToLogin } from '../components/utils/SafeExternalUrl';
 
 export default function Home() {
   const [modalOpen, setModalOpen] = useState(false);
@@ -33,8 +34,8 @@ export default function Home() {
     // Store signup intent in localStorage
     localStorage.setItem('signupIntent', JSON.stringify({ email, signupType, intendedPage: 'welcome' }));
 
-    // Redirect to Base44's built-in login (without next URL param, will redirect back here)
-    base44.auth.redirectToLogin();
+    // Redirect to login — uses system browser on native to avoid WebView trap
+    safeRedirectToLogin(base44.auth);
   };
 
   return (
