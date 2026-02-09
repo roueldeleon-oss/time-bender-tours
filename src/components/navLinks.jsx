@@ -1,3 +1,4 @@
+
 import { Shield, Home, FileCheck, Camera, Gift, ClipboardList, UserCircle, Settings, MapPin, Accessibility, LogOut, Info, Sparkles, Trophy, Calendar, Bell, Download } from 'lucide-react';
 import { createPageUrl } from '@/utils';
 
@@ -15,7 +16,7 @@ export const getNavLinks = (user) => [
   { href: createPageUrl('MyItineraries'), label: 'My Itineraries', icon: Calendar, requiresAuth: true },
   { href: createPageUrl('MyPacks'), label: 'My Tours & Add-Ons', icon: Gift, requiresAuth: true },
   { href: createPageUrl('OfflinePackages'), label: 'Offline Packages', icon: Download, requiresAuth: true },
-  { href: createPageUrl('QARunbook'), label: 'QA Testing', icon: ClipboardList, requiresQAAccess: true },
+  { href: createPageUrl('QARunbooks'), label: 'QA Testing', icon: ClipboardList, requiresQAAccess: true },
   { href: createPageUrl('Security'), label: 'Security', icon: Shield, requiresAdmin: true },
   { href: createPageUrl('SecurityAudit'), label: 'Security Audit', icon: FileCheck, requiresAdmin: true },
   { href: createPageUrl('AdminConsole'), label: 'Admin', icon: Settings, requiresAdmin: true },
