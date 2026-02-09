@@ -4,6 +4,7 @@ import Header from './components/layout/Header';
 import AIAssistantWidget from './components/ai/AIAssistantWidget';
 import OfflineDetector from './components/utils/OfflineDetector';
 import AndroidBackHandler from './components/utils/AndroidBackHandler';
+import AppResumeHandler from './components/utils/AppResumeHandler';
 import { base44 } from '@/api/base44Client';
 import { LanguageProvider } from './components/context/LanguageContext';
 
@@ -18,6 +19,7 @@ export default function Layout({ children }) {
     <LanguageProvider>
       <div className="min-h-screen bg-[#e0e0e0] neumorphic-page">
         <AndroidBackHandler />
+        <AppResumeHandler onAuthChange={setUser} />
         <OfflineDetector />
       <style>{`
         .neumorphic-page {

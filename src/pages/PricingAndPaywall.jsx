@@ -7,6 +7,7 @@ import { Check, Lock, Map, Camera, Users, Mic, Video, Gift, Accessibility, Build
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import { safeRedirectToLogin } from '../components/utils/SafeExternalUrl';
 
 export default function PricingAndPaywall() {
   const [user, setUser] = useState(null);
@@ -22,7 +23,7 @@ export default function PricingAndPaywall() {
 
   const handleUnlock = async (packId) => {
     if (!user) {
-      base44.auth.redirectToLogin(window.location.href);
+      safeRedirectToLogin(base44.auth, window.location.href);
       return;
     }
 

@@ -4,13 +4,14 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Check, Sparkles, Heart } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import { openCheckout, isNativePlatform } from '../components/utils/SafeExternalUrl';
 
 export default function PricingPage() {
   const [loading, setLoading] = useState(null);
 
   const handleCheckout = async (priceId, productName) => {
-    // Check if running in iframe (preview mode)
-    if (window.self !== window.top) {
+    // Check if running in iframe (preview mode) — not applicable on native
+    if (!isNativePlatform() && window.self !== window.top) {
       alert('Checkout is only available in the published app. Please open the app in a new tab to make a purchase.');
       return;
     }
@@ -24,7 +25,7 @@ export default function PricingPage() {
       });
 
       if (response.data.checkoutUrl) {
-        window.location.href = response.data.checkoutUrl;
+        openCheckout(response.data.checkoutUrl, productName);
       } else {
         alert('Failed to create checkout session');
       }
