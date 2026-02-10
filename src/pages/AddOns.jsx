@@ -174,8 +174,7 @@ const packs = [
     id: 'corp_event_white_label_v1',
     category: 'business',
     name: 'Corporate/Event White-Label',
-    price: 0,
-    priceLabel: 'Free Setup',
+    price: null,
     icon: <Briefcase className="w-8 h-8" />,
     tagline: 'Branded routes, join-by-QR, analytics dashboard',
     description: 'Custom branded tours for corporate events, conferences, and team building with full analytics.',
@@ -195,7 +194,7 @@ const packs = [
     ],
     cta: 'Contact Sales',
     ctaLink: 'mailto:business@timebendertours.com',
-    note: 'B2B offering. Contact us for custom enterprise plans.'
+    note: 'B2B offering. Contact us for pricing and custom enterprise plans.'
   }
 ];
 
@@ -284,6 +283,7 @@ export default function AddOnsPage() {
           {filteredPacks.map((pack, index) => {
             const unlocked = hasPack(pack.id);
             const isFree = pack.price === 0;
+            const isContactSales = pack.price === null;
             
             return (
               <motion.div
@@ -308,7 +308,7 @@ export default function AddOnsPage() {
                         <Badge className="bg-green-500 text-white px-6 py-2 text-lg">
                           ✓ Unlocked
                         </Badge>
-                      ) : (
+                      ) : isContactSales ? null : (
                         <div className="text-3xl font-bold text-indigo-600">
                           {isFree ? (
                             <Badge className="text-lg px-4 py-2">{pack.priceLabel}</Badge>
