@@ -11,6 +11,7 @@ import { consumePendingCheckout, isNativePlatform } from './SafeExternalUrl';
  */
 export default function AppResumeHandler({ onAuthChange }) {
   useEffect(() => {
+    // Only run on native Capacitor — web doesn't need resume handling
     if (!isNativePlatform()) return;
 
     const handleResume = async () => {
@@ -46,17 +47,8 @@ export default function AppResumeHandler({ onAuthChange }) {
       }).then(l => { listener = l; });
     }
 
-    // Also handle visibility change for web (tab switching)
-    const handleVisibility = () => {
-      if (document.visibilityState === 'visible') {
-        handleResume();
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibility);
-
     return () => {
       if (listener) listener.remove();
-      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [onAuthChange]);
 
