@@ -40,6 +40,19 @@ export default function MobileNav({ isOpen, onClose, navLinks, user }) {
           
           <nav className="flex-grow overflow-y-auto">
             <ul className="space-y-2">
+              {!user && (
+                <li>
+                  <button
+                    onClick={() => {
+                      base44.auth.redirectToLogin(window.location.href);
+                    }}
+                    className="flex items-center gap-4 p-4 rounded-xl text-white bg-green-500 font-medium hover:bg-green-600 transition-all duration-200 w-full text-left"
+                  >
+                    <span className="text-lg">🔐</span>
+                    <span>Login / Sign Up</span>
+                  </button>
+                </li>
+              )}
               {navLinks.filter(isLinkVisible).map(link => (
                 <li key={link.href}>
                   {link.action === 'logout' ? (

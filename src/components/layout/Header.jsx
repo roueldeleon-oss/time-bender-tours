@@ -16,8 +16,13 @@ export default function Header() {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const currentUser = await base44.auth.me();
-        setUser(currentUser);
+        const isAuth = await base44.auth.isAuthenticated();
+        if (isAuth) {
+          const currentUser = await base44.auth.me();
+          setUser(currentUser);
+        } else {
+          setUser(null);
+        }
       } catch (e) {
         setUser(null);
       }
