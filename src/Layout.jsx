@@ -8,20 +8,42 @@ import AppResumeHandler from './components/utils/AppResumeHandler';
 import { base44 } from '@/api/base44Client';
 import { LanguageProvider } from './components/context/LanguageContext';
 
-export default function Layout({ children }) {
+export default function Layout({ children, currentPageName }) {
   const [user, setUser] = useState(null);
+  const [authChecked, setAuthChecked] = useState(false);
 
   useEffect(() => {
     base44.auth.me()
       .then((userData) => {
         console.log('[Layout] User found:', userData);
         setUser(userData);
+        setAuthChecked(true);
       })
       .catch((error) => {
-        console.log('[Layout] No user (expected for public app)');
+        console.log('[Layout] No user, redirecting to login');
         setUser(null);
+        setAuthChecked(true);
+        
+        // Allow these pages without login
+        const publicPages = ['PrivacyPolicy', 'About'];
+        if (!publicPages.includes(currentPageName)) {
+          // Redirect to login
+          const currentUrl = window.location.href;
+          setTimeout(() => {
+            base44.auth.redirectToLogin(currentUrl);
+          }, 100);
+        }
       });
-  }, []);
+  }, [currentPageName]);
+
+  // Show nothing while checking auth (prevents flash of content)
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen bg-[#e0e0e0] flex items-center justify-center">
+        <div className="text-gray-600">Loading...</div>
+      </div>
+    );
+  }
 
   return (
     <LanguageProvider>
