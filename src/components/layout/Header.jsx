@@ -11,15 +11,18 @@ import { safeRedirectToLogin } from '../utils/SafeExternalUrl';
 
 export default function Header() {
   const [isNavOpen, setIsNavOpen] = useState(false);
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(undefined);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     base44.auth.me()
       .then(setUser)
-      .catch(() => setUser(null));
+      .catch(() => setUser(null))
+      .finally(() => setLoading(false));
   }, []);
 
   const navLinks = getNavLinks(user);
+  const showLogin = !loading && !user;
 
   return (
     <>
@@ -35,22 +38,22 @@ export default function Header() {
               <span className="text-gray-700 font-bold text-lg">Time Bender Tours <span className="text-[#C5765E]">ATL</span></span>
             </Link>
             <div className="flex items-center gap-2">
-            {user && <NotificationBell userEmail={user.email} />}
-            {!user && (
-            <Button 
-            onClick={() => safeRedirectToLogin(base44.auth, window.location.href)} 
-            className="neumorphic-button-green text-sm px-4 py-2 rounded-xl"
-            >
-            Login
-            </Button>
-            )}
-            <Button 
-            onClick={() => setIsNavOpen(true)} 
-            className="neumorphic-button-coral rounded-xl p-2"
-            aria-label="Open navigation menu"
-            >
-            <Menu className="w-6 h-6" />
-            </Button>
+              {user && <NotificationBell userEmail={user.email} />}
+              {showLogin && (
+                <Button 
+                  onClick={() => safeRedirectToLogin(base44.auth, window.location.href)} 
+                  className="neumorphic-button-green text-sm px-4 py-2 rounded-xl"
+                >
+                  Login
+                </Button>
+              )}
+              <Button 
+                onClick={() => setIsNavOpen(true)} 
+                className="neumorphic-button-coral rounded-xl p-2"
+                aria-label="Open navigation menu"
+              >
+                <Menu className="w-6 h-6" />
+              </Button>
             </div>
           </div>
         </div>
