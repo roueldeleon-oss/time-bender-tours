@@ -12,22 +12,11 @@ import { safeRedirectToLogin } from '../utils/SafeExternalUrl';
 export default function Header() {
   const [isNavOpen, setIsNavOpen] = useState(false);
   const [user, setUser] = useState(null);
-  const [authChecked, setAuthChecked] = useState(false);
 
   useEffect(() => {
     base44.auth.me()
-      .then((userData) => {
-        console.log('Header: User authenticated', userData);
-        setUser(userData);
-      })
-      .catch((error) => {
-        console.log('Header: No user authenticated', error);
-        setUser(null);
-      })
-      .finally(() => {
-        console.log('Header: Auth check complete');
-        setAuthChecked(true);
-      });
+      .then(setUser)
+      .catch(() => setUser(null));
   }, []);
 
   const navLinks = getNavLinks(user);
@@ -47,12 +36,9 @@ export default function Header() {
             </Link>
             <div className="flex items-center gap-2">
             {user && <NotificationBell userEmail={user.email} />}
-            {authChecked && !user && (
+            {!user && (
             <Button 
-            onClick={() => {
-              console.log('Login button clicked');
-              safeRedirectToLogin(base44.auth, window.location.href);
-            }} 
+            onClick={() => safeRedirectToLogin(base44.auth, window.location.href)} 
             className="neumorphic-button-green text-sm px-4 py-2 rounded-xl"
             >
             Login
