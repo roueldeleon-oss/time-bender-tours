@@ -16,7 +16,7 @@ export default function Header() {
   useEffect(() => {
     base44.auth.me()
       .then(setUser)
-      .catch(() => {});
+      .catch(() => setUser(null));
   }, []);
 
   const navLinks = getNavLinks(user);
