@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import HeroSection from '../components/landing/HeroSection';
 import WhatItIsSection from '../components/landing/WhatItIsSection';
@@ -6,6 +6,12 @@ import SignUpModal from '../components/landing/SignUpModal';
 import { safeRedirectToLogin } from '../components/utils/SafeExternalUrl';
 
 export default function Home() {
+  useEffect(() => {
+    base44.auth.me().catch(() => {
+      // No user logged in, redirect immediately
+      base44.auth.redirectToLogin(window.location.href);
+    });
+  }, []);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalConfig, setModalConfig] = useState({
     signupType: 'early_access',
