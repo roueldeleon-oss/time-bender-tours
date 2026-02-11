@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
-import { Loader2, UserPlus, Pencil, Trash2, X, Check, Search, FlaskConical } from 'lucide-react';
+import { Loader2, UserPlus, Pencil, Trash2, X, Check, Search, FlaskConical, UserCog } from 'lucide-react';
 
 export default function UserManagement() {
     const [inviteEmail, setInviteEmail] = useState('');
@@ -17,6 +17,16 @@ export default function UserManagement() {
     const [deleteConfirmId, setDeleteConfirmId] = useState(null);
     const [inviteStatus, setInviteStatus] = useState(null);
     const [inviteLoading, setInviteLoading] = useState(false);
+    
+    // Manual user creation
+    const [showManualAdd, setShowManualAdd] = useState(false);
+    const [manualEmail, setManualEmail] = useState('');
+    const [manualName, setManualName] = useState('');
+    const [manualRole, setManualRole] = useState('user');
+    const [manualUserType, setManualUserType] = useState('regular');
+    const [manualAddLoading, setManualAddLoading] = useState(false);
+    const [manualAddStatus, setManualAddStatus] = useState(null);
+    
     const queryClient = useQueryClient();
 
     const { data: users = [], isLoading } = useQuery({
@@ -32,7 +42,14 @@ export default function UserManagement() {
         
         try {
             await base44.users.inviteUser(inviteEmail, inviteRole);
-            setInviteStatus({ type: 'success', message: `Invited ${inviteEmail} as ${inviteRole}${inviteAsTester ? ' (tester)' : ''}. They will receive an email.` });
+            
+            // If tester checkbox is checked, also update the user_type after invite
+            if (inviteAsTester) {
+                setInviteStatus({ type: 'success', message: `Invited ${inviteEmail} as ${inviteRole}. After they join, manually set them as a tester using the "Make Tester" button.` });
+            } else {
+                setInviteStatus({ type: 'success', message: `Invited ${inviteEmail} as ${inviteRole}. They will receive an email invitation.` });
+            }
+            
             setInviteEmail('');
             setInviteAsTester(false);
             queryClient.invalidateQueries({ queryKey: ['allUsers'] });
@@ -40,6 +57,38 @@ export default function UserManagement() {
             setInviteStatus({ type: 'error', message: `Failed to invite: ${error.message}` });
         } finally {
             setInviteLoading(false);
+        }
+    };
+
+    const handleManualAdd = async () => {
+        if (!manualEmail || !manualName) {
+            setManualAddStatus({ type: 'error', message: 'Email and name are required.' });
+            return;
+        }
+        
+        setManualAddLoading(true);
+        setManualAddStatus(null);
+        
+        try {
+            // Create user record directly in the User entity
+            const newUser = await base44.entities.User.create({
+                email: manualEmail,
+                full_name: manualName,
+                role: manualRole,
+                user_type: manualUserType
+            });
+            
+            setManualAddStatus({ type: 'success', message: `Successfully added ${manualName} (${manualEmail})` });
+            setManualEmail('');
+            setManualName('');
+            setManualRole('user');
+            setManualUserType('regular');
+            setShowManualAdd(false);
+            queryClient.invalidateQueries({ queryKey: ['allUsers'] });
+        } catch (error) {
+            setManualAddStatus({ type: 'error', message: `Failed to add user: ${error.message}` });
+        } finally {
+            setManualAddLoading(false);
         }
     };
 
@@ -101,12 +150,29 @@ export default function UserManagement() {
         <div className="neumorphic-card p-6 rounded-2xl">
             <h2 className="text-2xl font-bold text-gray-800 mb-6">User Management</h2>
             
-            {/* Invite User Section */}
+            {/* Add User Tabs */}
             <div className="neumorphic-feature-card p-4 rounded-xl mb-6">
-                <h3 className="font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                    <UserPlus className="w-5 h-5" />
-                    Invite New User
-                </h3>
+                <div className="flex gap-2 mb-4 border-b border-gray-300 pb-2">
+                    <button
+                        onClick={() => setShowManualAdd(false)}
+                        className={`px-4 py-2 rounded-t-lg font-semibold text-sm ${!showManualAdd ? 'bg-blue-100 text-blue-700' : 'text-gray-600'}`}
+                    >
+                        <UserPlus className="w-4 h-4 inline mr-2" />
+                        Invite User (Email)
+                    </button>
+                    <button
+                        onClick={() => setShowManualAdd(true)}
+                        className={`px-4 py-2 rounded-t-lg font-semibold text-sm ${showManualAdd ? 'bg-green-100 text-green-700' : 'text-gray-600'}`}
+                    >
+                        <UserCog className="w-4 h-4 inline mr-2" />
+                        Add User Manually
+                    </button>
+                </div>
+
+                {!showManualAdd ? (
+                    /* Invite by Email */
+                    <div>
+                        <h3 className="font-semibold text-gray-800 mb-4">Invite New User</h3>
                 <div className="flex flex-col sm:flex-row gap-3">
                     <Input
                         placeholder="email@example.com"
@@ -149,9 +215,65 @@ export default function UserManagement() {
                         {inviteStatus.message}
                     </div>
                 )}
-                <p className="text-xs text-gray-500 mt-2">
-                    The user will receive an email invitation to join the app. You can set them as a tester after they join.
-                </p>
+                        <p className="text-xs text-gray-500 mt-2">
+                            The user will receive an email invitation to join the app. After they join, use the "Make Tester" button to grant tester access.
+                        </p>
+                    </div>
+                ) : (
+                    /* Manual Add */
+                    <div>
+                        <h3 className="font-semibold text-gray-800 mb-4">Add User Manually</h3>
+                        <div className="space-y-3">
+                            <Input
+                                placeholder="Email address"
+                                type="email"
+                                value={manualEmail}
+                                onChange={(e) => setManualEmail(e.target.value)}
+                            />
+                            <Input
+                                placeholder="Full name"
+                                type="text"
+                                value={manualName}
+                                onChange={(e) => setManualName(e.target.value)}
+                            />
+                            <div className="flex gap-3">
+                                <select
+                                    value={manualRole}
+                                    onChange={(e) => setManualRole(e.target.value)}
+                                    className="neumorphic-input p-2 border-none rounded-xl flex-1"
+                                >
+                                    <option value="user">User</option>
+                                    <option value="admin">Admin</option>
+                                </select>
+                                <select
+                                    value={manualUserType}
+                                    onChange={(e) => setManualUserType(e.target.value)}
+                                    className="neumorphic-input p-2 border-none rounded-xl flex-1"
+                                >
+                                    <option value="regular">Regular</option>
+                                    <option value="tester">Tester</option>
+                                </select>
+                            </div>
+                            <Button
+                                type="button"
+                                onClick={handleManualAdd}
+                                disabled={!manualEmail || !manualName || manualAddLoading}
+                                className="neumorphic-button bg-green-500 text-white w-full"
+                            >
+                                {manualAddLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserCog className="w-4 h-4" />}
+                                <span className="ml-2">{manualAddLoading ? 'Adding...' : 'Add User'}</span>
+                            </Button>
+                        </div>
+                        {manualAddStatus && (
+                            <div className={`mt-3 p-3 rounded-lg text-sm ${manualAddStatus.type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                                {manualAddStatus.message}
+                            </div>
+                        )}
+                        <p className="text-xs text-gray-500 mt-2">
+                            Manually add a user without sending an email invitation. The user will be created immediately with the selected role and type.
+                        </p>
+                    </div>
+                )}
             </div>
 
             {/* Search */}

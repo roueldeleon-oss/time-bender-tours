@@ -16,10 +16,10 @@ export default function Header() {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const currentUser = await User.me();
+        const currentUser = await base44.auth.me();
         setUser(currentUser);
       } catch (e) {
-        // user not logged in
+        setUser(null);
       }
     };
     fetchUser();
