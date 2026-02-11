@@ -17,10 +17,13 @@ export default function Header() {
     const fetchUser = async () => {
       try {
         const currentUser = await base44.auth.me();
+        console.log('Header: User fetched:', currentUser);
         setUser(currentUser);
       } catch (e) {
+        console.log('Header: No user, setting to null');
         setUser(null);
       } finally {
+        console.log('Header: Loading complete, loading:', false);
         setLoading(false);
       }
     };
@@ -44,14 +47,21 @@ export default function Header() {
             </Link>
             <div className="flex items-center gap-2">
               {user && <NotificationBell userEmail={user.email} />}
-              {!loading && !user && (
-                <Button 
-                  onClick={() => base44.auth.redirectToLogin(window.location.href)} 
-                  className="neumorphic-button-green text-sm px-4 py-2 rounded-xl"
-                >
-                  Login
-                </Button>
-              )}
+              {(() => {
+                console.log('Header render - loading:', loading, 'user:', user);
+                if (!loading && !user) {
+                  console.log('Header: Rendering login button');
+                  return (
+                    <Button 
+                      onClick={() => base44.auth.redirectToLogin(window.location.href)} 
+                      className="neumorphic-button-green text-sm px-4 py-2 rounded-xl"
+                    >
+                      Login
+                    </Button>
+                  );
+                }
+                return null;
+              })()}
               <Button 
                 onClick={() => setIsNavOpen(true)} 
                 className="neumorphic-button-coral rounded-xl p-2"
