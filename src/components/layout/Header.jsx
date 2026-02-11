@@ -37,7 +37,10 @@ export default function Header() {
               {user && <NotificationBell userEmail={user.email} />}
               {!user && (
                 <Button 
-                  onClick={() => base44.auth.redirectToLogin(window.location.href)} 
+                  onClick={() => {
+                    const currentUrl = window.location.href;
+                    window.location.href = `/login?next=${encodeURIComponent(currentUrl)}`;
+                  }} 
                   className="neumorphic-button-green text-sm px-4 py-2 rounded-xl"
                 >
                   Login
