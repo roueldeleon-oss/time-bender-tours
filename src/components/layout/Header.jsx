@@ -15,14 +15,21 @@ export default function Header() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    base44.auth.me()
-      .then(setUser)
-      .catch(() => setUser(null))
-      .finally(() => setLoading(false));
+    const checkAuth = async () => {
+      try {
+        const userData = await base44.auth.me();
+        setUser(userData);
+      } catch (error) {
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    };
+    checkAuth();
   }, []);
 
   const navLinks = getNavLinks(user);
-  const showLogin = !loading && !user;
+  const showLogin = !loading && user === null;
 
   return (
     <>
