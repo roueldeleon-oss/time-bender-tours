@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
+import { safeRedirectToLogin } from '../utils/SafeExternalUrl';
 
 export default function MobileNav({ isOpen, onClose, navLinks, user }) {
 
@@ -43,10 +44,7 @@ export default function MobileNav({ isOpen, onClose, navLinks, user }) {
               {!user && (
                 <li>
                   <button
-                    onClick={() => {
-                      const currentUrl = window.location.href;
-                      window.location.href = `/login?next=${encodeURIComponent(currentUrl)}`;
-                    }}
+                    onClick={() => safeRedirectToLogin(base44.auth, window.location.href)}
                     className="flex items-center gap-4 p-4 rounded-xl text-white bg-green-500 font-medium hover:bg-green-600 transition-all duration-200 w-full text-left"
                   >
                     <span className="text-lg">🔐</span>

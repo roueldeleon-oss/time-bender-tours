@@ -7,6 +7,7 @@ import { getNavLinks } from '../navLinks';
 import MobileNav from './MobileNav';
 import NotificationBell from '../notifications/NotificationBell';
 import { base44 } from '@/api/base44Client';
+import { safeRedirectToLogin } from '../utils/SafeExternalUrl';
 
 export default function Header() {
   const [isNavOpen, setIsNavOpen] = useState(false);
@@ -37,10 +38,7 @@ export default function Header() {
               {user && <NotificationBell userEmail={user.email} />}
               {!user && (
                 <Button 
-                  onClick={() => {
-                    const currentUrl = window.location.href;
-                    window.location.href = `/login?next=${encodeURIComponent(currentUrl)}`;
-                  }} 
+                  onClick={() => safeRedirectToLogin(base44.auth, window.location.href)} 
                   className="neumorphic-button-green text-sm px-4 py-2 rounded-xl"
                 >
                   Login
