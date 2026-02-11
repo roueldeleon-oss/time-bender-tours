@@ -11,29 +11,15 @@ import { safeRedirectToLogin } from '../utils/SafeExternalUrl';
 
 export default function Header() {
   const [isNavOpen, setIsNavOpen] = useState(false);
-  const [user, setUser] = useState(undefined);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(null);
 
   useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const userData = await base44.auth.me();
-        console.log('[Header] User authenticated:', userData);
-        setUser(userData);
-      } catch (error) {
-        console.log('[Header] No user authenticated:', error);
-        setUser(null);
-      } finally {
-        console.log('[Header] Auth check complete, loading false');
-        setLoading(false);
-      }
-    };
-    checkAuth();
+    base44.auth.me()
+      .then(setUser)
+      .catch(() => {});
   }, []);
 
   const navLinks = getNavLinks(user);
-  const showLogin = !loading && !user;
-  console.log('[Header] Render - loading:', loading, 'user:', user, 'showLogin:', showLogin);
 
   return (
     <>
@@ -50,13 +36,14 @@ export default function Header() {
             </Link>
             <div className="flex items-center gap-2">
               {user && <NotificationBell userEmail={user.email} />}
-              <Button 
-                onClick={() => safeRedirectToLogin(base44.auth, window.location.href)} 
-                className="neumorphic-button-green text-sm px-4 py-2 rounded-xl"
-                style={{ display: showLogin ? 'inline-flex' : 'none' }}
-              >
-                Login
-              </Button>
+              {!user && (
+                <Button 
+                  onClick={() => safeRedirectToLogin(base44.auth, window.location.href)} 
+                  className="neumorphic-button-green text-sm px-4 py-2 rounded-xl"
+                >
+                  Login
+                </Button>
+              )}
               <Button 
                 onClick={() => setIsNavOpen(true)} 
                 className="neumorphic-button-coral rounded-xl p-2"
