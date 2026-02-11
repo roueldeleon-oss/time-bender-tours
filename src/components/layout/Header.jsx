@@ -15,8 +15,8 @@ export default function Header() {
 
   useEffect(() => {
     base44.auth.me()
-      .then(setUser)
-      .catch(() => setUser(null));
+      .then((userData) => setUser(userData))
+      .catch(() => {});
   }, []);
 
   const navLinks = getNavLinks(user);
@@ -36,14 +36,13 @@ export default function Header() {
             </Link>
             <div className="flex items-center gap-2">
               {user && <NotificationBell userEmail={user.email} />}
-              {!user && (
-                <Button 
-                  onClick={() => safeRedirectToLogin(base44.auth, window.location.href)} 
-                  className="neumorphic-button-green text-sm px-4 py-2 rounded-xl"
-                >
-                  Login
-                </Button>
-              )}
+              <Button 
+                onClick={() => safeRedirectToLogin(base44.auth, window.location.href)} 
+                className="neumorphic-button-green text-sm px-4 py-2 rounded-xl"
+                style={{ display: user ? 'none' : 'inline-flex' }}
+              >
+                Login
+              </Button>
               <Button 
                 onClick={() => setIsNavOpen(true)} 
                 className="neumorphic-button-coral rounded-xl p-2"
