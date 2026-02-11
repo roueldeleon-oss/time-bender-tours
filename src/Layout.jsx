@@ -12,7 +12,15 @@ export default function Layout({ children }) {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    base44.auth.me().then(setUser).catch(() => setUser(null));
+    base44.auth.me()
+      .then((userData) => {
+        console.log('[Layout] User found:', userData);
+        setUser(userData);
+      })
+      .catch((error) => {
+        console.log('[Layout] No user (expected for public app)');
+        setUser(null);
+      });
   }, []);
 
   return (

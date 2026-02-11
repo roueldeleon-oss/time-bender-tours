@@ -50,14 +50,13 @@ export default function Header() {
             </Link>
             <div className="flex items-center gap-2">
               {user && <NotificationBell userEmail={user.email} />}
-              {showLogin && (
-                <Button 
-                  onClick={() => safeRedirectToLogin(base44.auth, window.location.href)} 
-                  className="neumorphic-button-green text-sm px-4 py-2 rounded-xl"
-                >
-                  Login
-                </Button>
-              )}
+              <Button 
+                onClick={() => safeRedirectToLogin(base44.auth, window.location.href)} 
+                className="neumorphic-button-green text-sm px-4 py-2 rounded-xl"
+                style={{ display: showLogin ? 'inline-flex' : 'none' }}
+              >
+                Login
+              </Button>
               <Button 
                 onClick={() => setIsNavOpen(true)} 
                 className="neumorphic-button-coral rounded-xl p-2"
