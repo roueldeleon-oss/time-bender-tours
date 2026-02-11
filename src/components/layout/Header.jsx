@@ -39,7 +39,6 @@ export default function Header() {
               <Button 
                 onClick={() => safeRedirectToLogin(base44.auth, window.location.href)} 
                 className="neumorphic-button-green text-sm px-4 py-2 rounded-xl"
-                style={{ display: user ? 'none' : 'inline-flex' }}
               >
                 Login
               </Button>
