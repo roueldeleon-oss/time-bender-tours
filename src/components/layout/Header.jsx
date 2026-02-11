@@ -18,10 +18,13 @@ export default function Header() {
     const checkAuth = async () => {
       try {
         const userData = await base44.auth.me();
+        console.log('[Header] User authenticated:', userData);
         setUser(userData);
       } catch (error) {
+        console.log('[Header] No user authenticated:', error);
         setUser(null);
       } finally {
+        console.log('[Header] Auth check complete, loading false');
         setLoading(false);
       }
     };
@@ -29,7 +32,8 @@ export default function Header() {
   }, []);
 
   const navLinks = getNavLinks(user);
-  const showLogin = !loading && user === null;
+  const showLogin = !loading && !user;
+  console.log('[Header] Render - loading:', loading, 'user:', user, 'showLogin:', showLogin);
 
   return (
     <>
