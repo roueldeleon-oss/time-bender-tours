@@ -15,7 +15,8 @@ export default function UserManagement() {
     const [editUserType, setEditUserType] = useState('regular');
     const [searchQuery, setSearchQuery] = useState('');
     const [deleteConfirmId, setDeleteConfirmId] = useState(null);
-    const [inviteStatus, setInviteStatus] = useState(null); // { type: 'success'|'error', message }
+    const [inviteStatus, setInviteStatus] = useState(null);
+    const [inviteLoading, setInviteLoading] = useState(false);
     const queryClient = useQueryClient();
 
     const { data: users = [], isLoading } = useQuery({
@@ -26,24 +27,21 @@ export default function UserManagement() {
 
     const handleInvite = async () => {
         if (!inviteEmail) return;
+        setInviteLoading(true);
         setInviteStatus(null);
         
-        // Base44 inviteUser only supports "user" or "admin"
-        const platformRole = inviteRole;
-        
-        await base44.users.inviteUser(inviteEmail, platformRole);
-        setInviteStatus({ type: 'success', message: `Invited ${inviteEmail} as ${platformRole}${inviteAsTester ? ' (tester)' : ''}. They will receive an email.` });
-        setInviteEmail('');
-        setInviteAsTester(false);
-        queryClient.invalidateQueries({ queryKey: ['allUsers'] });
-    };
-
-    const inviteUserMutation = useMutation({
-        mutationFn: handleInvite,
-        onError: (error) => {
+        try {
+            await base44.users.inviteUser(inviteEmail, inviteRole);
+            setInviteStatus({ type: 'success', message: `Invited ${inviteEmail} as ${inviteRole}${inviteAsTester ? ' (tester)' : ''}. They will receive an email.` });
+            setInviteEmail('');
+            setInviteAsTester(false);
+            queryClient.invalidateQueries({ queryKey: ['allUsers'] });
+        } catch (error) {
             setInviteStatus({ type: 'error', message: `Failed to invite: ${error.message}` });
+        } finally {
+            setInviteLoading(false);
         }
-    });
+    };
 
     const updateUserMutation = useMutation({
         mutationFn: async ({ userId, updates }) => {
@@ -116,7 +114,7 @@ export default function UserManagement() {
                         value={inviteEmail}
                         onChange={(e) => setInviteEmail(e.target.value)}
                         className="flex-1"
-                        onKeyDown={(e) => { if (e.key === 'Enter' && inviteEmail) inviteUserMutation.mutate(); }}
+                        onKeyDown={(e) => { if (e.key === 'Enter' && inviteEmail) handleInvite(); }}
                     />
                     <select
                         value={inviteRole}
@@ -127,12 +125,13 @@ export default function UserManagement() {
                         <option value="admin">Admin</option>
                     </select>
                     <Button
-                        onClick={() => inviteUserMutation.mutate()}
-                        disabled={!inviteEmail || inviteUserMutation.isPending}
+                        type="button"
+                        onClick={handleInvite}
+                        disabled={!inviteEmail || inviteLoading}
                         className="neumorphic-button bg-blue-500 text-white"
                     >
-                        {inviteUserMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
-                        <span className="ml-2">{inviteUserMutation.isPending ? 'Inviting...' : 'Invite'}</span>
+                        {inviteLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
+                        <span className="ml-2">{inviteLoading ? 'Inviting...' : 'Invite'}</span>
                     </Button>
                 </div>
                 <label className="flex items-center gap-2 mt-3 cursor-pointer">
