@@ -44,7 +44,8 @@ export default function MobileNav({ isOpen, onClose, navLinks, user }) {
                 <li>
                   <button
                     onClick={() => {
-                      base44.auth.redirectToLogin(window.location.href);
+                      const currentUrl = window.location.href;
+                      window.location.href = `/login?next=${encodeURIComponent(currentUrl)}`;
                     }}
                     className="flex items-center gap-4 p-4 rounded-xl text-white bg-green-500 font-medium hover:bg-green-600 transition-all duration-200 w-full text-left"
                   >
