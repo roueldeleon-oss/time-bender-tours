@@ -34,21 +34,39 @@ export default function Header() {
               <span className="text-gray-700 font-bold text-lg">Time Bender Tours <span className="text-[#C5765E]">ATL</span></span>
             </Link>
             <div className="flex items-center gap-2">
-              <button 
-                onClick={() => safeRedirectToLogin(base44.auth, window.location.href)} 
-                style={{
-                  background: '#22c55e',
-                  color: 'white',
-                  padding: '8px 16px',
-                  borderRadius: '12px',
-                  border: 'none',
-                  fontSize: '14px',
-                  fontWeight: '600',
-                  cursor: 'pointer'
-                }}
-              >
-                Login
-              </button>
+              {!user ? (
+                <button 
+                  onClick={() => base44.auth.redirectToLogin(window.location.href)} 
+                  style={{
+                    background: '#22c55e',
+                    color: 'white',
+                    padding: '8px 16px',
+                    borderRadius: '12px',
+                    border: 'none',
+                    fontSize: '14px',
+                    fontWeight: '600',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Login
+                </button>
+              ) : (
+                <button 
+                  onClick={() => base44.auth.logout()} 
+                  style={{
+                    background: '#ef4444',
+                    color: 'white',
+                    padding: '8px 16px',
+                    borderRadius: '12px',
+                    border: 'none',
+                    fontSize: '14px',
+                    fontWeight: '600',
+                    cursor: 'pointer'
+                  }}
+                >
+                  Logout
+                </button>
+              )}
               <Button 
                 onClick={() => setIsNavOpen(true)} 
                 className="neumorphic-button-coral rounded-xl p-2"

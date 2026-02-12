@@ -12,7 +12,7 @@ export default function Home() {
     // Check auth and redirect if not logged in
     base44.auth.me().catch(() => {
       console.log('[Home] No user, redirecting to login');
-      window.location.href = base44.auth.redirectToLogin(window.location.href);
+      base44.auth.redirectToLogin(window.location.href);
     });
   }, []);
   const [modalConfig, setModalConfig] = useState({
