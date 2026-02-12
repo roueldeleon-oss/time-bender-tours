@@ -6,13 +6,15 @@ import SignUpModal from '../components/landing/SignUpModal';
 import { safeRedirectToLogin } from '../components/utils/SafeExternalUrl';
 
 export default function Home() {
+  const [modalOpen, setModalOpen] = useState(false);
+  
   useEffect(() => {
+    // Check auth and redirect if not logged in
     base44.auth.me().catch(() => {
-      // No user logged in, redirect immediately
-      base44.auth.redirectToLogin(window.location.href);
+      console.log('[Home] No user, redirecting to login');
+      window.location.href = base44.auth.redirectToLogin(window.location.href);
     });
   }, []);
-  const [modalOpen, setModalOpen] = useState(false);
   const [modalConfig, setModalConfig] = useState({
     signupType: 'early_access',
     title: 'Get Early Access',
