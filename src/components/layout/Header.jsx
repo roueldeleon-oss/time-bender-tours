@@ -52,7 +52,10 @@ export default function Header() {
                 </button>
               ) : (
                 <button 
-                  onClick={() => base44.auth.logout()} 
+                  onClick={() => {
+                    base44.auth.logout();
+                    window.location.href = '/';
+                  }} 
                   style={{
                     background: '#ef4444',
                     color: 'white',
