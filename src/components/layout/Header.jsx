@@ -52,8 +52,8 @@ export default function Header() {
                 </button>
               ) : (
                 <button 
-                  onClick={async () => {
-                    await base44.auth.logout();
+                  onClick={() => {
+                    base44.auth.logout(createPageUrl('Home'));
                   }} 
                   style={{
                     background: '#ef4444',

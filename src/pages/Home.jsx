@@ -8,19 +8,24 @@ import { safeRedirectToLogin } from '../components/utils/SafeExternalUrl';
 export default function Home() {
   const [modalOpen, setModalOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [checkingAuth, setCheckingAuth] = useState(true);
   
   useEffect(() => {
-    // Immediately check auth and redirect if not logged in
-    base44.auth.me()
-      .then(() => {
+    // Check auth on mount
+    const checkAuth = async () => {
+      try {
+        await base44.auth.me();
         console.log('[Home] User authenticated');
         setIsAuthenticated(true);
-      })
-      .catch(() => {
+      } catch (error) {
         console.log('[Home] No user, redirecting to login');
-        // Immediate redirect without delay
         base44.auth.redirectToLogin(window.location.href);
-      });
+      } finally {
+        setCheckingAuth(false);
+      }
+    };
+    
+    checkAuth();
   }, []);
 
   const [modalConfig, setModalConfig] = useState({
@@ -29,7 +34,16 @@ export default function Home() {
     description: "Be the first to know when we launch in new cities."
   });
 
-  // Don't render content until authenticated
+  // Show loading while checking auth
+  if (checkingAuth) {
+    return (
+      <div className="min-h-screen bg-[#e0e0e0] flex items-center justify-center">
+        <div className="text-gray-600">Loading...</div>
+      </div>
+    );
+  }
+
+  // Don't render content if not authenticated (redirect is in progress)
   if (!isAuthenticated) {
     return null;
   }
