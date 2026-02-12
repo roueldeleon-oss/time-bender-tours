@@ -57,7 +57,7 @@ export default function MobileNav({ isOpen, onClose, navLinks, user }) {
                   {link.action === 'logout' ? (
                     <button
                       onClick={async () => {
-                        await base44.auth.logout(createPageUrl('Home'));
+                        await base44.auth.logout();
                       }}
                       className="flex items-center gap-4 p-4 rounded-xl text-gray-700 font-medium hover:bg-gray-200/50 hover:shadow-inner transition-all duration-200 w-full text-left"
                     >
