@@ -7,46 +7,12 @@ import { safeRedirectToLogin } from '../components/utils/SafeExternalUrl';
 
 export default function Home() {
   const [modalOpen, setModalOpen] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [checkingAuth, setCheckingAuth] = useState(true);
-  
-  useEffect(() => {
-    // Check auth on mount
-    const checkAuth = async () => {
-      try {
-        await base44.auth.me();
-        console.log('[Home] User authenticated');
-        setIsAuthenticated(true);
-      } catch (error) {
-        console.log('[Home] No user, redirecting to login');
-        base44.auth.redirectToLogin(window.location.href);
-      } finally {
-        setCheckingAuth(false);
-      }
-    };
-    
-    checkAuth();
-  }, []);
 
   const [modalConfig, setModalConfig] = useState({
     signupType: 'early_access',
     title: 'Get Early Access',
     description: "Be the first to know when we launch in new cities."
   });
-
-  // Show loading while checking auth
-  if (checkingAuth) {
-    return (
-      <div className="min-h-screen bg-[#e0e0e0] flex items-center justify-center">
-        <div className="text-gray-600">Loading...</div>
-      </div>
-    );
-  }
-
-  // Don't render content if not authenticated (redirect is in progress)
-  if (!isAuthenticated) {
-    return null;
-  }
 
   const handleOpenModal = (type) => {
     if (type === 'atlanta_pilot') {
