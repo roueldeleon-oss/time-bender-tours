@@ -51,37 +51,7 @@ export default function UserManagement() {
         }
     };
 
-    const handleManualAdd = async () => {
-        if (!manualEmail || !manualName) {
-            setManualAddStatus({ type: 'error', message: 'Email and name are required.' });
-            return;
-        }
-        
-        setManualAddLoading(true);
-        setManualAddStatus(null);
-        
-        try {
-            // Create user record directly in the User entity
-            const newUser = await base44.entities.User.create({
-                email: manualEmail,
-                full_name: manualName,
-                role: manualRole,
-                user_type: manualUserType
-            });
-            
-            setManualAddStatus({ type: 'success', message: `Successfully added ${manualName} (${manualEmail})` });
-            setManualEmail('');
-            setManualName('');
-            setManualRole('user');
-            setManualUserType('regular');
-            setShowManualAdd(false);
-            queryClient.invalidateQueries({ queryKey: ['allUsers'] });
-        } catch (error) {
-            setManualAddStatus({ type: 'error', message: `Failed to add user: ${error.message}` });
-        } finally {
-            setManualAddLoading(false);
-        }
-    };
+
 
     const updateUserMutation = useMutation({
         mutationFn: async ({ userId, updates }) => {
