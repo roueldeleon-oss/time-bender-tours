@@ -18,15 +18,6 @@ export default function UserManagement() {
     const [inviteStatus, setInviteStatus] = useState(null);
     const [inviteLoading, setInviteLoading] = useState(false);
     
-    // Manual user creation
-    const [showManualAdd, setShowManualAdd] = useState(false);
-    const [manualEmail, setManualEmail] = useState('');
-    const [manualName, setManualName] = useState('');
-    const [manualRole, setManualRole] = useState('user');
-    const [manualUserType, setManualUserType] = useState('regular');
-    const [manualAddLoading, setManualAddLoading] = useState(false);
-    const [manualAddStatus, setManualAddStatus] = useState(null);
-    
     const queryClient = useQueryClient();
 
     const { data: users = [], isLoading } = useQuery({
