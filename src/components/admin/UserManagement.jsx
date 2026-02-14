@@ -156,65 +156,9 @@ export default function UserManagement() {
                         {inviteStatus.message}
                     </div>
                 )}
-                        <p className="text-xs text-gray-500 mt-2">
-                            The user will receive an email invitation to join the app. After they join, use the "Make Tester" button to grant tester access.
-                        </p>
-                    </div>
-                ) : (
-                    /* Manual Add */
-                    <div>
-                        <h3 className="font-semibold text-gray-800 mb-4">Add User Manually</h3>
-                        <div className="space-y-3">
-                            <Input
-                                placeholder="Email address"
-                                type="email"
-                                value={manualEmail}
-                                onChange={(e) => setManualEmail(e.target.value)}
-                            />
-                            <Input
-                                placeholder="Full name"
-                                type="text"
-                                value={manualName}
-                                onChange={(e) => setManualName(e.target.value)}
-                            />
-                            <div className="flex gap-3">
-                                <select
-                                    value={manualRole}
-                                    onChange={(e) => setManualRole(e.target.value)}
-                                    className="neumorphic-input p-2 border-none rounded-xl flex-1"
-                                >
-                                    <option value="user">User</option>
-                                    <option value="admin">Admin</option>
-                                </select>
-                                <select
-                                    value={manualUserType}
-                                    onChange={(e) => setManualUserType(e.target.value)}
-                                    className="neumorphic-input p-2 border-none rounded-xl flex-1"
-                                >
-                                    <option value="regular">Regular</option>
-                                    <option value="tester">Tester</option>
-                                </select>
-                            </div>
-                            <Button
-                                type="button"
-                                onClick={handleManualAdd}
-                                disabled={!manualEmail || !manualName || manualAddLoading}
-                                className="neumorphic-button bg-green-500 text-white w-full"
-                            >
-                                {manualAddLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserCog className="w-4 h-4" />}
-                                <span className="ml-2">{manualAddLoading ? 'Adding...' : 'Add User'}</span>
-                            </Button>
-                        </div>
-                        {manualAddStatus && (
-                            <div className={`mt-3 p-3 rounded-lg text-sm ${manualAddStatus.type === 'success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
-                                {manualAddStatus.message}
-                            </div>
-                        )}
-                        <p className="text-xs text-gray-500 mt-2">
-                            Manually add a user without sending an email invitation. The user will be created immediately with the selected role and type.
-                        </p>
-                    </div>
-                )}
+                <p className="text-xs text-gray-500 mt-2">
+                    The user will receive an email invitation to join the app. After they join, use the "Make Tester" button to grant tester access.
+                </p>
             </div>
 
             {/* Search */}
