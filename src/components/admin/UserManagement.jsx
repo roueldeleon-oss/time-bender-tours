@@ -111,29 +111,9 @@ export default function UserManagement() {
         <div className="neumorphic-card p-6 rounded-2xl">
             <h2 className="text-2xl font-bold text-gray-800 mb-6">User Management</h2>
             
-            {/* Add User Tabs */}
+            {/* Invite User */}
             <div className="neumorphic-feature-card p-4 rounded-xl mb-6">
-                <div className="flex gap-2 mb-4 border-b border-gray-300 pb-2">
-                    <button
-                        onClick={() => setShowManualAdd(false)}
-                        className={`px-4 py-2 rounded-t-lg font-semibold text-sm ${!showManualAdd ? 'bg-blue-100 text-blue-700' : 'text-gray-600'}`}
-                    >
-                        <UserPlus className="w-4 h-4 inline mr-2" />
-                        Invite User (Email)
-                    </button>
-                    <button
-                        onClick={() => setShowManualAdd(true)}
-                        className={`px-4 py-2 rounded-t-lg font-semibold text-sm ${showManualAdd ? 'bg-green-100 text-green-700' : 'text-gray-600'}`}
-                    >
-                        <UserCog className="w-4 h-4 inline mr-2" />
-                        Add User Manually
-                    </button>
-                </div>
-
-                {!showManualAdd ? (
-                    /* Invite by Email */
-                    <div>
-                        <h3 className="font-semibold text-gray-800 mb-4">Invite New User</h3>
+                <h3 className="font-semibold text-gray-800 mb-4">Invite New User</h3>
                 <div className="flex flex-col sm:flex-row gap-3">
                     <Input
                         placeholder="email@example.com"
