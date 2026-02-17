@@ -7,6 +7,7 @@ import { Check, Lock, Map, Camera, Users, Mic, Video, Gift, Accessibility, Build
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import CheckoutButton from '../components/checkout/CheckoutButton';
 
 const categories = [
   { id: 'all', label: 'All Add-Ons', icon: Sparkles },
@@ -22,7 +23,8 @@ const packs = [
     id: 'neighborhoods_food_photo_pack',
     category: 'content',
     name: 'Neighborhoods: Food & Photo Pack',
-    price: 2.99,
+    sku: 'bundle_premium_neighborhood_pack',
+    price: 4.99,
     icon: <Map className="w-8 h-8" />,
     tagline: 'Hyper-local curation across 22 Atlanta neighborhoods',
     description: 'Unlock curated POIs with short, optimized routes + offline data for exploring Atlanta like a local.',
@@ -61,6 +63,7 @@ const packs = [
     id: 'pro_photo_tools_v1',
     category: 'experience',
     name: 'Pro Photo Tools',
+    sku: 'addon_pro_photo_tools',
     price: 2.99,
     icon: <Camera className="w-8 h-8" />,
     tagline: 'Capture Then/Now moments like a pro',
@@ -78,6 +81,7 @@ const packs = [
     id: 'haunted_atl_lens_v1',
     category: 'experience',
     name: 'Haunted ATL Lens',
+    sku: 'addon_haunted_atl_lens',
     price: 2.99,
     icon: <Ghost className="w-8 h-8" />,
     tagline: 'Spooky overlays + eerie effects for Atlanta\'s haunted spots',
@@ -95,6 +99,7 @@ const packs = [
     id: 'time_capsule_keepsake_v1',
     category: 'experience',
     name: 'Time-Capsule Keepsake',
+    sku: 'addon_time_capsule_keepsake',
     price: 2.99,
     icon: <Video className="w-8 h-8" />,
     tagline: 'Auto-generate a tour recap video with geo-stamps + era overlays',
@@ -112,7 +117,8 @@ const packs = [
     id: 'accessibility_enhancements_plus_v1',
     category: 'experience',
     name: 'Accessibility Enhancements Plus',
-    price: 0.99,
+    sku: 'addon_accessibility_plus',
+    price: 2.99,
     icon: <Accessibility className="w-8 h-8" />,
     tagline: 'Advanced accessibility features for an inclusive tour experience',
     description: 'Enhanced voiceover descriptions, high-contrast AR overlays, large-type maps, and customizable haptic feedback.',
@@ -132,6 +138,7 @@ const packs = [
     id: 'friends_teams_mode_v1',
     category: 'social',
     name: 'Friends & Teams Mode',
+    sku: 'addon_friends_teams_mode',
     price: 2.99,
     icon: <Users className="w-8 h-8" />,
     tagline: 'Live group progress & meet-at-midpoint routing',
@@ -151,6 +158,7 @@ const packs = [
     id: 'creator_tip_jar_unlockables_v1',
     category: 'social',
     name: 'Creator Tip Jar + Unlockables',
+    sku: 'addon_creator_tipjar_unlockables',
     price: 2.99,
     icon: <Heart className="w-8 h-8" />,
     tagline: 'Support creators & unlock bonus content',
@@ -376,13 +384,15 @@ export default function AddOnsPage() {
                             Activate Free
                           </Button>
                         ) : (
-                          <Button
-                            onClick={() => handleUnlock(pack.id)}
+                          <CheckoutButton
+                            sku={pack.sku}
+                            productName={pack.name}
+                            price={pack.price}
                             className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-6 text-lg"
                           >
                             <Lock className="w-5 h-5 mr-2" />
-                            Unlock for ${pack.price}
-                          </Button>
+                            Buy for ${pack.price}
+                          </CheckoutButton>
                         )}
                       </>
                     )}
