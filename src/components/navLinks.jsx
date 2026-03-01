@@ -1,5 +1,5 @@
 
-import { Shield, Home, FileCheck, Camera, Gift, ClipboardList, UserCircle, Settings, MapPin, Accessibility, LogOut, Info, Sparkles, Trophy, Calendar, Bell, Download } from 'lucide-react';
+import { Shield, Home, FileCheck, Camera, Gift, ClipboardList, UserCircle, Settings, MapPin, Accessibility, LogOut, Info, Sparkles, Trophy, Calendar, Bell, Download, Map } from 'lucide-react';
 import { createPageUrl } from '@/utils';
 
 export const getNavLinks = (user) => [
