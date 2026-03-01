@@ -54,6 +54,7 @@ import Achievements from './pages/Achievements';
 import AddOns from './pages/AddOns';
 import AdminConsole from './pages/AdminConsole';
 import AdminQA from './pages/AdminQA';
+import AtlantaMap from './pages/AtlantaMap';
 import CICDIntegration from './pages/CICDIntegration';
 import Camera from './pages/Camera';
 import CreatorSupport from './pages/CreatorSupport';
@@ -91,7 +92,6 @@ import ToursDiscovery from './pages/ToursDiscovery';
 import TransformationAtlanta from './pages/TransformationAtlanta';
 import Welcome from './pages/Welcome';
 import app from './pages/_app';
-import AtlantaMap from './pages/AtlantaMap';
 import __Layout from './Layout.jsx';
 
 
@@ -103,6 +103,7 @@ export const PAGES = {
     "AddOns": AddOns,
     "AdminConsole": AdminConsole,
     "AdminQA": AdminQA,
+    "AtlantaMap": AtlantaMap,
     "CICDIntegration": CICDIntegration,
     "Camera": Camera,
     "CreatorSupport": CreatorSupport,
@@ -140,7 +141,6 @@ export const PAGES = {
     "TransformationAtlanta": TransformationAtlanta,
     "Welcome": Welcome,
     "_app": app,
-    "AtlantaMap": AtlantaMap,
 }
 
 export const pagesConfig = {

@@ -81,16 +81,19 @@ export default function AtlantaMap() {
     const cityLayer = mapLayers.find(l => l.layer_id === 'atlanta_city_limits');
     const beltlineLayer = mapLayers.find(l => l.layer_id === 'atlanta_beltline_trails');
 
+    const isValidGeoJSON = (data) =>
+      data && typeof data === 'object' && data.type && (data.features || data.geometry || data.coordinates);
+
     if (cityLayer?.source_url) {
       fetch(cityLayer.source_url)
         .then(r => r.json())
-        .then(setCityGeoJSON)
+        .then(data => { if (isValidGeoJSON(data)) setCityGeoJSON(data); else console.warn('City limits GeoJSON invalid'); })
         .catch(() => console.warn('Could not load city limits GeoJSON'));
     }
     if (beltlineLayer?.source_url) {
       fetch(beltlineLayer.source_url)
         .then(r => r.json())
-        .then(setBeltlineGeoJSON)
+        .then(data => { if (isValidGeoJSON(data)) setBeltlineGeoJSON(data); else console.warn('BeltLine GeoJSON invalid'); })
         .catch(() => console.warn('Could not load BeltLine GeoJSON'));
     }
   }, [mapLayers]);
