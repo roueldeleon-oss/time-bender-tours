@@ -1,0 +1,334 @@
+import { useState, useEffect, useRef } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { base44 } from '@/api/base44Client';
+import { MapContainer, TileLayer, GeoJSON, CircleMarker, Popup, useMap } from 'react-leaflet';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Layers, ArrowLeft, MapPin } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { createPageUrl } from '@/utils';
+import { useAtlantaMapAccess } from '../components/hooks/useAtlantaMapAccess';
+import MapFilterBar from '../components/map/MapFilterBar';
+import MapLayerToggle from '../components/map/MapLayerToggle';
+import NeighborhoodRouteCard from '../components/map/NeighborhoodRouteCard';
+import MapPOIPopup from '../components/map/MapPOIPopup';
+import MapLockedStateCard from '../components/map/MapLockedStateCard';
+import CheckoutButton from '../components/checkout/CheckoutButton';
+
+const ATL_CENTER = [33.749, -84.388];
+const DEFAULT_ZOOM = 12;
+
+// PIN colors per filter type
+const PIN_COLORS = {
+  food: '#f97316',
+  history: '#92400e',
+  nightlife: '#7c3aed',
+  default: '#6366f1',
+};
+
+// Re-center map when a route card is selected
+function MapRecenter({ center, zoom }) {
+  const map = useMap();
+  useEffect(() => {
+    if (center) map.setView(center, zoom || 14);
+  }, [center, zoom]);
+  return null;
+}
+
+export default function AtlantaMap() {
+  const { hasAccess, isLoading: accessLoading, user, refreshAccess } = useAtlantaMapAccess();
+  const [activeFilter, setActiveFilter] = useState('all');
+  const [selectedRoute, setSelectedRoute] = useState(null);
+  const [mapCenter, setMapCenter] = useState(null);
+  const [mapZoom, setMapZoom] = useState(null);
+  const [showLayerToggle, setShowLayerToggle] = useState(false);
+  const [layers, setLayers] = useState([
+    { id: 'city_limits',  label: 'City Limits',    color: '#3b82f6', visible: true },
+    { id: 'beltline',     label: 'BeltLine Trails', color: '#22c55e', visible: true },
+  ]);
+  const [cityGeoJSON, setCityGeoJSON] = useState(null);
+  const [beltlineGeoJSON, setBeltlineGeoJSON] = useState(null);
+
+  // Fetch map layer assets
+  const { data: mapLayers = [] } = useQuery({
+    queryKey: ['mapLayerAssets'],
+    queryFn: () => base44.entities.MapLayerAsset.filter({ status: 'active' }),
+  });
+
+  // Fetch all neighborhoods
+  const { data: neighborhoods = [] } = useQuery({
+    queryKey: ['neighborhoods'],
+    queryFn: () => base44.entities.Neighborhood.list(),
+    enabled: hasAccess,
+  });
+
+  // Fetch all POIs
+  const { data: allPOIs = [] } = useQuery({
+    queryKey: ['allPOIs'],
+    queryFn: () => base44.entities.NeighborhoodPOI.filter({ status: 'open' }),
+    enabled: hasAccess,
+  });
+
+  // Fetch neighborhood routes
+  const { data: routes = [] } = useQuery({
+    queryKey: ['neighborhoodRoutes'],
+    queryFn: () => base44.entities.NeighborhoodRoute.list(),
+    enabled: hasAccess,
+  });
+
+  // Load GeoJSON overlays from MapLayerAsset source_url
+  useEffect(() => {
+    const cityLayer = mapLayers.find(l => l.layer_id === 'atlanta_city_limits');
+    const beltlineLayer = mapLayers.find(l => l.layer_id === 'atlanta_beltline_trails');
+
+    if (cityLayer?.source_url) {
+      fetch(cityLayer.source_url)
+        .then(r => r.json())
+        .then(setCityGeoJSON)
+        .catch(() => console.warn('Could not load city limits GeoJSON'));
+    }
+    if (beltlineLayer?.source_url) {
+      fetch(beltlineLayer.source_url)
+        .then(r => r.json())
+        .then(setBeltlineGeoJSON)
+        .catch(() => console.warn('Could not load BeltLine GeoJSON'));
+    }
+  }, [mapLayers]);
+
+  // Analytics
+  useEffect(() => {
+    if (accessLoading) return;
+    base44.analytics.track({
+      eventName: hasAccess ? 'atlanta_map_viewed' : 'atlanta_map_locked_viewed',
+    });
+  }, [hasAccess, accessLoading]);
+
+  const toggleLayer = (layerId) => {
+    setLayers(prev => prev.map(l => l.id === layerId ? { ...l, visible: !l.visible } : l));
+  };
+
+  const handleFilterChange = (filter) => {
+    setActiveFilter(filter);
+    setSelectedRoute(null);
+    base44.analytics.track({ eventName: 'atlanta_map_filter_selected', properties: { filter } });
+  };
+
+  const handleRouteCardClick = (route) => {
+    setSelectedRoute(route.route_id === selectedRoute ? null : route.route_id);
+    if (route.default_center_lat && route.default_center_lng) {
+      setMapCenter([route.default_center_lat, route.default_center_lng]);
+      setMapZoom(route.default_zoom || 14);
+    }
+    base44.analytics.track({ eventName: 'atlanta_map_route_card_clicked', properties: { route_id: route.route_id, route_type: route.route_type } });
+  };
+
+  const handleUnlockClick = () => {
+    base44.analytics.track({ eventName: 'atlanta_map_purchase_started' });
+    if (!user) {
+      base44.auth.redirectToLogin(window.location.href);
+    }
+  };
+
+  // Filter POIs
+  const filteredPOIs = allPOIs.filter(poi => {
+    if (!poi.latitude || !poi.longitude) return false;
+    if (activeFilter === 'all') return true;
+    return poi.primary_filter === activeFilter || poi.filter_tags?.includes(activeFilter);
+  });
+
+  // Filter routes
+  const filteredRoutes = routes.filter(r =>
+    activeFilter === 'all' || r.route_type === activeFilter
+  );
+
+  const cityLayerVisible = layers.find(l => l.id === 'city_limits')?.visible;
+  const beltlineLayerVisible = layers.find(l => l.id === 'beltline')?.visible;
+
+  if (accessLoading) {
+    return (
+      <div className="min-h-screen bg-[#e0e0e0] flex items-center justify-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-[#e0e0e0]">
+      <div className="max-w-7xl mx-auto p-4">
+        {/* Header */}
+        <div className="flex items-center gap-4 mb-4">
+          <Link to={createPageUrl('Home')}>
+            <Button className="neumorphic-button-secondary bg-[#e0e0e0] text-gray-700 rounded-xl px-4 py-2">
+              <ArrowLeft className="w-4 h-4" />
+            </Button>
+          </Link>
+          <div className="flex-1">
+            <h1 className="text-2xl font-bold text-gray-800">Atlanta Interactive Map</h1>
+            <p className="text-sm text-gray-500">BeltLine, neighborhoods, tours & more</p>
+          </div>
+          <Button
+            onClick={() => setShowLayerToggle(!showLayerToggle)}
+            className="neumorphic-button-secondary bg-[#e0e0e0] text-gray-700 rounded-xl px-3 py-2 flex items-center gap-2"
+          >
+            <Layers className="w-4 h-4" />
+            <span className="hidden sm:inline text-sm">Layers</span>
+          </Button>
+        </div>
+
+        {/* Filter Bar */}
+        <div className="mb-3">
+          <MapFilterBar activeFilter={activeFilter} onFilterChange={handleFilterChange} />
+        </div>
+
+        {/* Map + Layer Toggle */}
+        <div className="relative rounded-2xl overflow-hidden shadow-lg mb-4" style={{ height: '55vh', minHeight: 320 }}>
+          <MapContainer
+            center={ATL_CENTER}
+            zoom={DEFAULT_ZOOM}
+            style={{ width: '100%', height: '100%' }}
+            zoomControl={true}
+          >
+            <TileLayer
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+            />
+
+            {mapCenter && <MapRecenter center={mapCenter} zoom={mapZoom} />}
+
+            {/* City Limits overlay */}
+            {cityLayerVisible && cityGeoJSON && (
+              <GeoJSON
+                key="city-limits"
+                data={cityGeoJSON}
+                style={{ color: '#3b82f6', weight: 2, fillOpacity: 0.05, fillColor: '#3b82f6' }}
+              />
+            )}
+
+            {/* BeltLine overlay */}
+            {beltlineLayerVisible && beltlineGeoJSON && (
+              <GeoJSON
+                key="beltline"
+                data={beltlineGeoJSON}
+                style={{ color: '#22c55e', weight: 3, fillOpacity: 0 }}
+              />
+            )}
+
+            {/* POI pins (only when unlocked) */}
+            {hasAccess && filteredPOIs.map(poi => (
+              <CircleMarker
+                key={poi.poi_id || poi.id}
+                center={[poi.latitude, poi.longitude]}
+                radius={8}
+                pathOptions={{
+                  fillColor: PIN_COLORS[poi.primary_filter] || PIN_COLORS.default,
+                  color: '#fff',
+                  weight: 2,
+                  fillOpacity: 0.9,
+                }}
+                eventHandlers={{
+                  click: () => base44.analytics.track({ eventName: 'atlanta_map_poi_popup_opened', properties: { poi_id: poi.poi_id, name: poi.name } })
+                }}
+              >
+                <Popup maxWidth={260} className="map-poi-popup">
+                  <MapPOIPopup poi={poi} />
+                </Popup>
+              </CircleMarker>
+            ))}
+
+            {/* Neighborhood center markers (teaser even when locked) */}
+            {neighborhoods.filter(n => n.center_lat && n.center_lon).map(n => (
+              <CircleMarker
+                key={n.neighborhood_id}
+                center={[n.center_lat, n.center_lon]}
+                radius={12}
+                pathOptions={{ fillColor: '#6366f1', color: '#fff', weight: 2, fillOpacity: hasAccess ? 0.7 : 0.3 }}
+              >
+                <Popup>
+                  <div className="text-sm font-semibold text-gray-900">{n.name}</div>
+                  <p className="text-xs text-gray-500 mt-1">{n.summary}</p>
+                  {hasAccess && (
+                    <Link to={createPageUrl(`NeighborhoodDetail?id=${n.neighborhood_id}`)} className="text-xs text-indigo-600 font-medium mt-1 block">
+                      View neighborhood →
+                    </Link>
+                  )}
+                </Popup>
+              </CircleMarker>
+            ))}
+          </MapContainer>
+
+          {/* Layer toggle panel */}
+          {showLayerToggle && (
+            <div className="absolute top-3 right-3 z-[1000]">
+              <MapLayerToggle layers={layers} onToggle={toggleLayer} />
+            </div>
+          )}
+
+          {/* Locked state overlay */}
+          {!hasAccess && (
+            <MapLockedStateCard onUnlockClick={handleUnlockClick} />
+          )}
+        </div>
+
+        {/* Route Cards rail (unlocked only) */}
+        {hasAccess && filteredRoutes.length > 0 && (
+          <div className="mb-4">
+            <h2 className="text-lg font-bold text-gray-800 mb-3">
+              {activeFilter === 'all' ? 'Featured Routes' : `${activeFilter.charAt(0).toUpperCase() + activeFilter.slice(1)} Routes`}
+            </h2>
+            <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-none">
+              {filteredRoutes.map(route => (
+                <NeighborhoodRouteCard
+                  key={route.route_id}
+                  route={route}
+                  isSelected={selectedRoute === route.route_id}
+                  onClick={() => handleRouteCardClick(route)}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Locked CTA section */}
+        {!hasAccess && (
+          <div className="neumorphic-card p-6 rounded-2xl text-center">
+            <MapPin className="w-10 h-10 text-indigo-500 mx-auto mb-3" />
+            <h3 className="text-xl font-bold text-gray-800 mb-2">Unlock the Full Atlanta Map</h3>
+            <p className="text-gray-600 text-sm mb-4">
+              Get BeltLine trails, all neighborhoods, route cards, tour stops, and food/history/nightlife filters.
+            </p>
+            {user ? (
+              <CheckoutButton
+                sku="feature_atlanta_interactive_map"
+                productName="Atlanta Interactive Map"
+                price="$2.99"
+                successUrl={window.location.href}
+              />
+            ) : (
+              <Button
+                onClick={() => base44.auth.redirectToLogin(window.location.href)}
+                className="neumorphic-button-coral px-8 py-3 rounded-xl font-semibold"
+              >
+                Sign In to Unlock — $2.99
+              </Button>
+            )}
+          </div>
+        )}
+
+        {/* Legend */}
+        {hasAccess && (
+          <div className="mt-4 neumorphic-card p-4 rounded-xl">
+            <p className="text-xs font-semibold text-gray-500 uppercase mb-2">Legend</p>
+            <div className="flex flex-wrap gap-4 text-xs text-gray-600">
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-orange-500 inline-block" /> Food</div>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-amber-700 inline-block" /> History</div>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-purple-600 inline-block" /> Nightlife</div>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-indigo-500 inline-block" /> Neighborhood</div>
+              <div className="flex items-center gap-2"><span className="w-4 h-1 bg-blue-500 inline-block rounded" /> City Limits</div>
+              <div className="flex items-center gap-2"><span className="w-4 h-1 bg-green-500 inline-block rounded" /> BeltLine</div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
