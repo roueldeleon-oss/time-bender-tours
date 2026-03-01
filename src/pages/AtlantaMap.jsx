@@ -268,6 +268,7 @@ export default function AtlantaMap() {
               </CircleMarker>
             ))}
           </MapContainer>
+          </MapErrorBoundary>
 
           {/* Layer toggle panel */}
           {showLayerToggle && (
