@@ -212,19 +212,15 @@ export default function AtlantaMap() {
 
             {mapCenter && <MapRecenter center={mapCenter} zoom={mapZoom} />}
 
-            {/* City Limits overlay */}
-            {cityLayerVisible && cityGeoJSON && (() => {
-              try {
-                return <GeoJSON key="city-limits" data={cityGeoJSON} style={{ color: '#3b82f6', weight: 2, fillOpacity: 0.05, fillColor: '#3b82f6' }} />;
-              } catch (e) { return null; }
-            })()}
+            {/* City Limits overlay - only render if validated GeoJSON with features */}
+            {cityLayerVisible && cityGeoJSON?.features?.length > 0 && (
+              <GeoJSON key="city-limits" data={cityGeoJSON} style={{ color: '#3b82f6', weight: 2, fillOpacity: 0.05, fillColor: '#3b82f6' }} />
+            )}
 
-            {/* BeltLine overlay */}
-            {beltlineLayerVisible && beltlineGeoJSON && (() => {
-              try {
-                return <GeoJSON key="beltline" data={beltlineGeoJSON} style={{ color: '#22c55e', weight: 3, fillOpacity: 0 }} />;
-              } catch (e) { return null; }
-            })()}
+            {/* BeltLine overlay - only render if validated GeoJSON with features */}
+            {beltlineLayerVisible && beltlineGeoJSON?.features?.length > 0 && (
+              <GeoJSON key="beltline" data={beltlineGeoJSON} style={{ color: '#22c55e', weight: 3, fillOpacity: 0 }} />
+            )}
 
             {/* POI pins (only when unlocked) */}
             {hasAccess && filteredPOIs.map(poi => (
