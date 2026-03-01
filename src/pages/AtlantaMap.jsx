@@ -1,9 +1,8 @@
-import { useState, useEffect, useRef, Component } from 'react';
+import { useState, useEffect, Component } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { MapContainer, TileLayer, GeoJSON, CircleMarker, Popup, useMap } from 'react-leaflet';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Layers, ArrowLeft, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
@@ -15,23 +14,9 @@ import MapPOIPopup from '../components/map/MapPOIPopup';
 import MapLockedStateCard from '../components/map/MapLockedStateCard';
 import CheckoutButton from '../components/checkout/CheckoutButton';
 
-class MapErrorBoundary extends Component {
-  constructor(props) { super(props); this.state = { hasError: false }; }
-  static getDerivedStateFromError() { return { hasError: true }; }
-  render() {
-    if (this.state.hasError) return (
-      <div className="w-full h-full flex items-center justify-center bg-gray-100 rounded-2xl">
-        <p className="text-gray-500 text-sm">Map overlay could not be loaded.</p>
-      </div>
-    );
-    return this.props.children;
-  }
-}
-
 const ATL_CENTER = [33.749, -84.388];
 const DEFAULT_ZOOM = 12;
 
-// PIN colors per filter type
 const PIN_COLORS = {
   food: '#f97316',
   history: '#92400e',
@@ -39,13 +24,17 @@ const PIN_COLORS = {
   default: '#6366f1',
 };
 
-// Re-center map when a route card is selected
 function MapRecenter({ center, zoom }) {
   const map = useMap();
   useEffect(() => {
     if (center) map.setView(center, zoom || 14);
   }, [center, zoom]);
   return null;
+}
+
+function SafeGeoJSON({ data, style }) {
+  if (!data || !data.type) return null;
+  return <GeoJSON data={data} style={style} />;
 }
 
 export default function AtlantaMap() {
@@ -62,56 +51,49 @@ export default function AtlantaMap() {
   const [cityGeoJSON, setCityGeoJSON] = useState(null);
   const [beltlineGeoJSON, setBeltlineGeoJSON] = useState(null);
 
-  // Fetch map layer assets
   const { data: mapLayers = [] } = useQuery({
     queryKey: ['mapLayerAssets'],
     queryFn: () => base44.entities.MapLayerAsset.filter({ status: 'active' }),
   });
 
-  // Fetch all neighborhoods
   const { data: neighborhoods = [] } = useQuery({
     queryKey: ['neighborhoods'],
     queryFn: () => base44.entities.Neighborhood.list(),
     enabled: hasAccess,
   });
 
-  // Fetch all POIs
   const { data: allPOIs = [] } = useQuery({
     queryKey: ['allPOIs'],
     queryFn: () => base44.entities.NeighborhoodPOI.filter({ status: 'open' }),
     enabled: hasAccess,
   });
 
-  // Fetch neighborhood routes
   const { data: routes = [] } = useQuery({
     queryKey: ['neighborhoodRoutes'],
     queryFn: () => base44.entities.NeighborhoodRoute.list(),
     enabled: hasAccess,
   });
 
-  // Load GeoJSON overlays from MapLayerAsset source_url
   useEffect(() => {
     const cityLayer = mapLayers.find(l => l.layer_id === 'atlanta_city_limits');
     const beltlineLayer = mapLayers.find(l => l.layer_id === 'atlanta_beltline_trails');
 
-    const isValidGeoJSON = (data) =>
-      data && typeof data === 'object' && data.type && (data.features || data.geometry || data.coordinates);
+    const isValidGeoJSON = (d) => d && typeof d === 'object' && d.type;
 
     if (cityLayer?.source_url) {
       fetch(cityLayer.source_url)
         .then(r => r.json())
-        .then(data => { if (isValidGeoJSON(data)) setCityGeoJSON(data); else console.warn('City limits GeoJSON invalid'); })
-        .catch(() => console.warn('Could not load city limits GeoJSON'));
+        .then(data => { if (isValidGeoJSON(data)) setCityGeoJSON(data); })
+        .catch(() => {});
     }
     if (beltlineLayer?.source_url) {
       fetch(beltlineLayer.source_url)
         .then(r => r.json())
-        .then(data => { if (isValidGeoJSON(data)) setBeltlineGeoJSON(data); else console.warn('BeltLine GeoJSON invalid'); })
-        .catch(() => console.warn('Could not load BeltLine GeoJSON'));
+        .then(data => { if (isValidGeoJSON(data)) setBeltlineGeoJSON(data); })
+        .catch(() => {});
     }
   }, [mapLayers]);
 
-  // Analytics
   useEffect(() => {
     if (accessLoading) return;
     base44.analytics.track({
@@ -145,14 +127,12 @@ export default function AtlantaMap() {
     }
   };
 
-  // Filter POIs
   const filteredPOIs = allPOIs.filter(poi => {
     if (!poi.latitude || !poi.longitude) return false;
     if (activeFilter === 'all') return true;
     return poi.primary_filter === activeFilter || poi.filter_tags?.includes(activeFilter);
   });
 
-  // Filter routes
   const filteredRoutes = routes.filter(r =>
     activeFilter === 'all' || r.route_type === activeFilter
   );
@@ -196,9 +176,8 @@ export default function AtlantaMap() {
           <MapFilterBar activeFilter={activeFilter} onFilterChange={handleFilterChange} />
         </div>
 
-        {/* Map + Layer Toggle */}
+        {/* Map */}
         <div className="relative rounded-2xl overflow-hidden shadow-lg mb-4" style={{ height: '55vh', minHeight: 320 }}>
-          <MapErrorBoundary>
           <MapContainer
             center={ATL_CENTER}
             zoom={DEFAULT_ZOOM}
@@ -212,17 +191,22 @@ export default function AtlantaMap() {
 
             {mapCenter && <MapRecenter center={mapCenter} zoom={mapZoom} />}
 
-            {/* City Limits overlay - only render if validated GeoJSON with features */}
-            {cityLayerVisible && cityGeoJSON?.features?.length > 0 && (
-              <GeoJSON key="city-limits" data={cityGeoJSON} style={{ color: '#3b82f6', weight: 2, fillOpacity: 0.05, fillColor: '#3b82f6' }} />
+            {cityLayerVisible && cityGeoJSON && (
+              <SafeGeoJSON
+                key="city-limits"
+                data={cityGeoJSON}
+                style={{ color: '#3b82f6', weight: 2, fillOpacity: 0.05, fillColor: '#3b82f6' }}
+              />
             )}
 
-            {/* BeltLine overlay - only render if validated GeoJSON with features */}
-            {beltlineLayerVisible && beltlineGeoJSON?.features?.length > 0 && (
-              <GeoJSON key="beltline" data={beltlineGeoJSON} style={{ color: '#22c55e', weight: 3, fillOpacity: 0 }} />
+            {beltlineLayerVisible && beltlineGeoJSON && (
+              <SafeGeoJSON
+                key="beltline"
+                data={beltlineGeoJSON}
+                style={{ color: '#22c55e', weight: 3, fillOpacity: 0 }}
+              />
             )}
 
-            {/* POI pins (only when unlocked) */}
             {hasAccess && filteredPOIs.map(poi => (
               <CircleMarker
                 key={poi.poi_id || poi.id}
@@ -238,13 +222,12 @@ export default function AtlantaMap() {
                   click: () => base44.analytics.track({ eventName: 'atlanta_map_poi_popup_opened', properties: { poi_id: poi.poi_id, name: poi.name } })
                 }}
               >
-                <Popup maxWidth={260} className="map-poi-popup">
+                <Popup maxWidth={260}>
                   <MapPOIPopup poi={poi} />
                 </Popup>
               </CircleMarker>
             ))}
 
-            {/* Neighborhood center markers (teaser even when locked) */}
             {neighborhoods.filter(n => n.center_lat && n.center_lon).map(n => (
               <CircleMarker
                 key={n.neighborhood_id}
@@ -264,22 +247,19 @@ export default function AtlantaMap() {
               </CircleMarker>
             ))}
           </MapContainer>
-          </MapErrorBoundary>
 
-          {/* Layer toggle panel */}
           {showLayerToggle && (
             <div className="absolute top-3 right-3 z-[1000]">
               <MapLayerToggle layers={layers} onToggle={toggleLayer} />
             </div>
           )}
 
-          {/* Locked state overlay */}
           {!hasAccess && (
             <MapLockedStateCard onUnlockClick={handleUnlockClick} />
           )}
         </div>
 
-        {/* Route Cards rail (unlocked only) */}
+        {/* Route Cards */}
         {hasAccess && filteredRoutes.length > 0 && (
           <div className="mb-4">
             <h2 className="text-lg font-bold text-gray-800 mb-3">
@@ -298,7 +278,7 @@ export default function AtlantaMap() {
           </div>
         )}
 
-        {/* Locked CTA section */}
+        {/* Locked CTA */}
         {!hasAccess && (
           <div className="neumorphic-card p-6 rounded-2xl text-center">
             <MapPin className="w-10 h-10 text-indigo-500 mx-auto mb-3" />
