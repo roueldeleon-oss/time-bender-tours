@@ -11,7 +11,8 @@ const PRICE_MAP = {
   'addon_time_capsule_keepsake': 'price_1T1cs2D3ILkUkm0ml90riFN7',
   'addon_accessibility_plus': 'price_1T1cs2D3ILkUkm0mhC90a8Cz',
   'addon_friends_teams_mode': 'price_1T1cs2D3ILkUkm0maW9RJRad',
-  'addon_creator_tipjar_unlockables': 'price_1T1cs2D3ILkUkm0mGzJRewMA'
+  'addon_creator_tipjar_unlockables': 'price_1T1cs2D3ILkUkm0mGzJRewMA',
+  'feature_atlanta_interactive_map': 'STRIPE_PRICE_ID_ATLANTA_MAP' // Replace with real Stripe price ID after creating $2.99 product
 };
 
 Deno.serve(async (req) => {

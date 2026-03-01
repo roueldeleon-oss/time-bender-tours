@@ -41,6 +41,10 @@ const ENTITLEMENT_MAP = {
     type: 'feature',
     feature_flag: 'creator_tipjar',
   },
+  'feature_atlanta_interactive_map': {
+    type: 'feature',
+    feature_flag: 'atlanta_interactive_map',
+  },
 };
 
 Deno.serve(async (req) => {
