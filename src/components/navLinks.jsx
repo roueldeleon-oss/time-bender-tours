@@ -1,4 +1,3 @@
-
 import { Shield, Home, FileCheck, Camera, Gift, ClipboardList, UserCircle, Settings, MapPin, Accessibility, LogOut, Info, Sparkles, Trophy, Calendar, Bell, Download, Map } from 'lucide-react';
 import { createPageUrl } from '@/utils';
 
@@ -7,6 +6,7 @@ export const getNavLinks = (user) => [
   { href: createPageUrl('Profile'), label: 'Profile', icon: UserCircle, requiresAuth: true },
   { href: createPageUrl('About'), label: 'About', icon: Info, public: true },
   { href: createPageUrl('ToursDiscovery'), label: 'Tours & Neighborhoods', icon: MapPin, public: true },
+  { href: createPageUrl('AtlantaMap'), label: 'Atlanta Map', icon: Map, public: true },
   { href: createPageUrl('Camera'), label: 'Camera', icon: Camera, public: true },
   { href: createPageUrl('AddOns'), label: 'Add-Ons', icon: Sparkles, public: true },
   { href: createPageUrl('PrivacyPolicy'), label: 'Privacy', icon: Shield, public: true },
