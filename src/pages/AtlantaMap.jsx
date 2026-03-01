@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, Component } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { MapContainer, TileLayer, GeoJSON, CircleMarker, Popup, useMap } from 'react-leaflet';
@@ -14,6 +14,19 @@ import NeighborhoodRouteCard from '../components/map/NeighborhoodRouteCard';
 import MapPOIPopup from '../components/map/MapPOIPopup';
 import MapLockedStateCard from '../components/map/MapLockedStateCard';
 import CheckoutButton from '../components/checkout/CheckoutButton';
+
+class MapErrorBoundary extends Component {
+  constructor(props) { super(props); this.state = { hasError: false }; }
+  static getDerivedStateFromError() { return { hasError: true }; }
+  render() {
+    if (this.state.hasError) return (
+      <div className="w-full h-full flex items-center justify-center bg-gray-100 rounded-2xl">
+        <p className="text-gray-500 text-sm">Map overlay could not be loaded.</p>
+      </div>
+    );
+    return this.props.children;
+  }
+}
 
 const ATL_CENTER = [33.749, -84.388];
 const DEFAULT_ZOOM = 12;
