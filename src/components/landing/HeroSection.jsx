@@ -102,6 +102,14 @@ export default function HeroSection({ onCTAClick }) {
               {t.tryCamera}
             </Button>
           </Link>
+
+          <Link to={createPageUrl('AtlantaMap')}>
+            <Button className="neumorphic-button-blue text-white px-8 py-4 text-lg font-semibold transition-all duration-300 flex items-center gap-3">
+              <Map className="w-5 h-5" />
+              Explore Atlanta Map
+              <ArrowRight className="w-5 h-5" />
+            </Button>
+          </Link>
         </div>
 
         {/* Year Badge */}
