@@ -3,7 +3,7 @@ import { createPageUrl } from '@/utils';
 
 export const getNavLinks = (user) => [
   { href: createPageUrl('Home'), label: 'Home', icon: Home, public: true },
-  { href: createPageUrl('AtlantaMap'), label: 'Atlanta Map', icon: Map, public: true },
+  { href: createPageUrl('AtlantaMap'), label: 'New! Beltline Interactive', icon: Map, public: true },
   { href: createPageUrl('ToursDiscovery'), label: 'Tours & Neighborhoods', icon: MapPin, public: true },
   { href: createPageUrl('Camera'), label: 'Camera', icon: Camera, public: true },
   { href: createPageUrl('AddOns'), label: 'Add-Ons', icon: Sparkles, public: true },
