@@ -300,7 +300,7 @@ export default function AtlantaMap() {
         {!hasAccess && (
           <div className="neumorphic-card p-6 rounded-2xl text-center">
             <MapPin className="w-10 h-10 text-indigo-500 mx-auto mb-3" />
-            <h3 className="text-xl font-bold text-gray-800 mb-2">Unlock the Full Atlanta Map</h3>
+            <h3 className="text-xl font-bold text-gray-800 mb-2">Unlock the Full Beltline Map</h3>
             <p className="text-gray-600 text-sm mb-4">
               Get Beltline trails, all neighborhoods, route cards, tour stops, and food/history/nightlife filters.
             </p>
