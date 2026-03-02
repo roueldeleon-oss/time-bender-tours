@@ -10,9 +10,9 @@ export default function MapLockedStateCard({ onUnlockClick }) {
         <div className="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-2">
           <Lock className="w-5 h-5 text-indigo-600" />
         </div>
-        <h2 className="text-lg font-bold text-gray-900 mb-1">Atlanta Interactive Map</h2>
+        <h2 className="text-lg font-bold text-gray-900 mb-1">Beltline Interactive Map</h2>
         <p className="text-gray-600 mb-3 text-xs leading-relaxed">
-          Unlock BeltLine overlays, Atlanta neighborhoods, route cards, tour stops, and map filters in one interactive view.
+          Unlock Beltline overlays, Atlanta neighborhoods, route cards, tour stops, and map filters in one interactive view.
         </p>
 
         <div className="grid grid-cols-3 gap-2 mb-3 text-xs text-gray-600">
@@ -22,7 +22,7 @@ export default function MapLockedStateCard({ onUnlockClick }) {
           </div>
           <div className="flex flex-col items-center gap-1">
             <Layers className="w-4 h-4 text-indigo-500" />
-            <span>BeltLine</span>
+            <span>Beltline</span>
           </div>
           <div className="flex flex-col items-center gap-1">
             <Navigation className="w-4 h-4 text-indigo-500" />
@@ -38,7 +38,7 @@ export default function MapLockedStateCard({ onUnlockClick }) {
           className="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-xl font-semibold text-sm"
         >
           <Lock className="w-4 h-4 mr-2" />
-          Unlock Atlanta Map
+          Unlock Beltline Map
         </Button>
 
         <p className="text-xs text-gray-400 mt-2">
