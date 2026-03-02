@@ -106,7 +106,7 @@ export default function HeroSection({ onCTAClick }) {
           <Link to={createPageUrl('AtlantaMap')}>
             <Button className="neumorphic-button-blue text-white px-8 py-4 text-lg font-semibold transition-all duration-300 flex items-center gap-3">
               <Map className="w-5 h-5" />
-              Explore Atlanta Map
+              New! Beltline Interactive
               <ArrowRight className="w-5 h-5" />
             </Button>
           </Link>
