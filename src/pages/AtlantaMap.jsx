@@ -57,7 +57,7 @@ export default function AtlantaMap() {
   const [showLayerToggle, setShowLayerToggle] = useState(false);
   const [layers, setLayers] = useState([
     { id: 'city_limits',  label: 'City Limits',    color: '#3b82f6', visible: true },
-    { id: 'beltline',     label: 'BeltLine Trails', color: '#22c55e', visible: true },
+    { id: 'beltline',     label: 'Beltline Trails', color: '#22c55e', visible: true },
   ]);
   const [cityGeoJSON, setCityGeoJSON] = useState(null);
   const [beltlineGeoJSON, setBeltlineGeoJSON] = useState(null);
@@ -179,8 +179,8 @@ export default function AtlantaMap() {
             </Button>
           </Link>
           <div className="flex-1">
-            <h1 className="text-2xl font-bold text-gray-800">Atlanta Interactive Map</h1>
-            <p className="text-sm text-gray-500">BeltLine, neighborhoods, tours & more</p>
+            <h1 className="text-2xl font-bold text-gray-800">Beltline Interactive Map</h1>
+            <p className="text-sm text-gray-500">Beltline, neighborhoods, tours & more</p>
           </div>
           <Button
             onClick={() => setShowLayerToggle(!showLayerToggle)}
@@ -302,7 +302,7 @@ export default function AtlantaMap() {
             <MapPin className="w-10 h-10 text-indigo-500 mx-auto mb-3" />
             <h3 className="text-xl font-bold text-gray-800 mb-2">Unlock the Full Atlanta Map</h3>
             <p className="text-gray-600 text-sm mb-4">
-              Get BeltLine trails, all neighborhoods, route cards, tour stops, and food/history/nightlife filters.
+              Get Beltline trails, all neighborhoods, route cards, tour stops, and food/history/nightlife filters.
             </p>
             {user ? (
               <CheckoutButton
@@ -332,7 +332,7 @@ export default function AtlantaMap() {
               <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-purple-600 inline-block" /> Nightlife</div>
               <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-indigo-500 inline-block" /> Neighborhood</div>
               <div className="flex items-center gap-2"><span className="w-4 h-1 bg-blue-500 inline-block rounded" /> City Limits</div>
-              <div className="flex items-center gap-2"><span className="w-4 h-1 bg-green-500 inline-block rounded" /> BeltLine</div>
+              <div className="flex items-center gap-2"><span className="w-4 h-1 bg-green-500 inline-block rounded" /> Beltline</div>
             </div>
           </div>
         )}
