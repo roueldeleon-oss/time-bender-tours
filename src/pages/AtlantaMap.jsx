@@ -216,13 +216,8 @@ export default function AtlantaMap() {
 
             {mapCenter && <MapRecenter center={mapCenter} zoom={mapZoom} />}
 
-            {/* City Limits overlay - only render if validated GeoJSON with features */}
-            {cityLayerVisible && cityGeoJSON?.features?.length > 0 && (
-              <GeoJSON key="city-limits" data={cityGeoJSON} style={{ color: '#3b82f6', weight: 2, fillOpacity: 0.05, fillColor: '#3b82f6' }} />
-            )}
-
-            {/* BeltLine overlay - glow shadow layer + main bright line */}
-            {beltlineLayerVisible && beltlineGeoJSON?.features?.length > 0 && (
+            {/* BeltLine overlay - always visible */}
+            {beltlineGeoJSON?.features?.length > 0 && (
               <>
                 <GeoJSON key="beltline-glow" data={beltlineGeoJSON} style={{ color: '#4ade80', weight: 14, opacity: 0.18, fillOpacity: 0, lineCap: 'round', lineJoin: 'round' }} />
                 <GeoJSON key="beltline-outline" data={beltlineGeoJSON} style={{ color: '#15803d', weight: 7, opacity: 0.5, fillOpacity: 0, lineCap: 'round', lineJoin: 'round' }} />
