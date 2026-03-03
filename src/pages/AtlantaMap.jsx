@@ -60,12 +60,7 @@ export default function AtlantaMap() {
   const [selectedRoute, setSelectedRoute] = useState(null);
   const [mapCenter, setMapCenter] = useState(null);
   const [mapZoom, setMapZoom] = useState(null);
-  const [showLayerToggle, setShowLayerToggle] = useState(false);
   const mapRef = useRef(null);
-  const [layers, setLayers] = useState([
-    { id: 'city_limits',  label: 'City Limits',    color: '#3b82f6', visible: true },
-    { id: 'beltline',     label: 'Beltline Trails', color: '#22c55e', visible: true },
-  ]);
   const [cityGeoJSON, setCityGeoJSON] = useState(null);
   const [beltlineGeoJSON, setBeltlineGeoJSON] = useState(null);
 
@@ -203,13 +198,7 @@ export default function AtlantaMap() {
             <h1 className="text-2xl font-bold text-gray-800">{t.beltlineMapTitle || 'Beltline Interactive Map'}</h1>
             <p className="text-sm text-gray-500">{t.beltlineMapSubtitle || 'Beltline, neighborhoods, tours & more'}</p>
           </div>
-          <Button
-            onClick={() => setShowLayerToggle(!showLayerToggle)}
-            className="neumorphic-button-secondary bg-[#e0e0e0] text-gray-700 rounded-xl px-3 py-2 flex items-center gap-2"
-          >
-            <Layers className="w-4 h-4" />
-            <span className="hidden sm:inline text-sm">{t.layers || 'Layers'}</span>
-          </Button>
+
         </div>
 
         {/* Filter Bar */}
