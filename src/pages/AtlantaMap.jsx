@@ -87,7 +87,7 @@ export default function AtlantaMap() {
   const { hasAccess, isLoading: accessLoading, user, refreshAccess } = useAtlantaMapAccess();
   const { language } = useLanguage();
   const t = getTranslations(language);
-  const [activeFilter, setActiveFilter] = useState('all');
+  const [activeFilters, setActiveFilters] = useState(['all']);
   const [selectedRoute, setSelectedRoute] = useState(null);
   const [mapCenter, setMapCenter] = useState(null);
   const [mapZoom, setMapZoom] = useState(null);
