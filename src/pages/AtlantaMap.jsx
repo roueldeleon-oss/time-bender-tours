@@ -84,6 +84,12 @@ export default function AtlantaMap() {
     enabled: hasAccess,
   });
 
+  // Fetch beltline-featured POIs (visible even without full access for filter panel)
+  const { data: beltlinePOIs = [] } = useQuery({
+    queryKey: ['beltlinePOIs'],
+    queryFn: () => base44.entities.NeighborhoodPOI.filter({ is_map_featured: true, status: 'open' }),
+  });
+
   // Fetch neighborhood routes
   const { data: routes = [] } = useQuery({
     queryKey: ['neighborhoodRoutes'],
