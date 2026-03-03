@@ -33,7 +33,7 @@ export default function MobileNav({ isOpen, onClose, navLinks, user }) {
       >
         <div className="neumorphic-card h-full p-6 flex flex-col">
           <div className="flex justify-between items-center mb-8">
-            <h2 className="text-2xl font-bold text-gray-800">Menu</h2>
+            <h2 className="text-2xl font-bold text-gray-800">{t.menu || 'Menu'}</h2>
             <Button 
               onClick={onClose} 
               className="neumorphic-button-coral rounded-xl p-2"
@@ -52,7 +52,7 @@ export default function MobileNav({ isOpen, onClose, navLinks, user }) {
                     className="flex items-center gap-4 p-4 rounded-xl text-white bg-green-500 font-medium hover:bg-green-600 transition-all duration-200 w-full text-left"
                   >
                     <span className="text-lg">🔐</span>
-                    <span>Login / Sign Up</span>
+                    <span>{t.loginSignUp || 'Login / Sign Up'}</span>
                   </button>
                 </li>
               )}
