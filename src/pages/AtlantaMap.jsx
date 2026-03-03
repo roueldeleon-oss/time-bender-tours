@@ -366,11 +366,18 @@ export default function AtlantaMap() {
           <div className="mt-4 neumorphic-card p-4 rounded-xl">
             <p className="text-xs font-semibold text-gray-500 uppercase mb-2">Legend</p>
             <div className="flex flex-wrap gap-4 text-xs text-gray-600">
-              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-orange-500 inline-block" /> {t.legendFood || 'Food'}</div>
-              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-amber-700 inline-block" /> {t.legendHistory || 'History'}</div>
-              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-purple-600 inline-block" /> {t.legendNightlife || 'Nightlife'}</div>
-              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-indigo-500 inline-block" /> {t.legendNeighborhood || 'Neighborhood'}</div>
-              <div className="flex items-center gap-2"><span className="w-4 h-1 bg-blue-500 inline-block rounded" /> {t.legendCityLimits || 'City Limits'}</div>
+              <div className="flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-orange-500 flex items-center justify-center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span> {t.legendFood || 'Food'}
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-amber-800 flex items-center justify-center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span> {t.legendHistory || 'History'}
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-purple-700 flex items-center justify-center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span> {t.legendNightlife || 'Nightlife'}
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-indigo-500 flex items-center justify-center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span> {t.legendNeighborhood || 'Neighborhood'}
+              </div>
               <div className="flex items-center gap-2"><span className="w-4 h-1 bg-green-500 inline-block rounded" /> {t.legendBeltline || 'Beltline'}</div>
             </div>
           </div>
