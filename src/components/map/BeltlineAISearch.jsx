@@ -88,10 +88,12 @@ Only recommend POIs that are actually in the data above. Return valid JSON only.
       <div className="mb-3">
         <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
           <Search className="w-5 h-5 text-indigo-500" />
-          Where do you want to go?
+          {isSpanish ? '¿A dónde quieres ir?' : 'Where do you want to go?'}
         </h3>
         <p className="text-sm text-gray-500 mt-1">
-          Let us know where you are and what you want to do — we'll give you highly rated suggestions to check out!
+          {isSpanish
+            ? 'Cuéntanos dónde estás y qué quieres hacer — te daremos las mejores recomendaciones.'
+            : "Let us know where you are and what you want to do — we'll give you highly rated suggestions to check out!"}
         </p>
       </div>
 
@@ -102,7 +104,7 @@ Only recommend POIs that are actually in the data above. Return valid JSON only.
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder='e.g. "Near Ponce City Market, want outdoor food spots"'
+          placeholder={isSpanish ? 'Ej. "Cerca de Ponce City Market, quiero comer al aire libre"' : 'e.g. "Near Ponce City Market, want outdoor food spots"'}
           className="neumorphic-input flex-1 px-4 py-2 text-sm text-gray-800 placeholder-gray-400 outline-none rounded-xl"
         />
         <Button
@@ -111,7 +113,7 @@ Only recommend POIs that are actually in the data above. Return valid JSON only.
           className="neumorphic-button-blue px-4 py-2 rounded-xl flex items-center gap-2 text-sm font-medium"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-          <span className="hidden sm:inline">Search</span>
+          <span className="hidden sm:inline">{isSpanish ? 'Buscar' : 'Search'}</span>
         </Button>
       </div>
 
@@ -119,7 +121,7 @@ Only recommend POIs that are actually in the data above. Return valid JSON only.
       {loading && (
         <div className="mt-4 flex items-center gap-2 text-sm text-gray-500">
           <Loader2 className="w-4 h-4 animate-spin text-indigo-400" />
-          Finding the best spots for you…
+          {isSpanish ? 'Buscando los mejores lugares para ti…' : 'Finding the best spots for you…'}
         </div>
       )}
 
@@ -157,7 +159,7 @@ Only recommend POIs that are actually in the data above. Return valid JSON only.
                       className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 font-medium whitespace-nowrap neumorphic-button px-3 py-1.5 rounded-lg"
                     >
                       <MapPin className="w-3 h-3" />
-                      View Map
+                      {isSpanish ? 'Ver en Mapa' : 'View Map'}
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   )}
