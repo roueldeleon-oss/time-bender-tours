@@ -7,10 +7,14 @@ import { getNavLinks } from '../navLinks';
 import MobileNav from './MobileNav';
 import { base44 } from '@/api/base44Client';
 import { safeRedirectToLogin } from '../utils/SafeExternalUrl';
+import { useLanguage } from '@/components/context/LanguageContext';
+import { getTranslations } from '@/components/translations/translations';
 
 export default function Header() {
   const [isNavOpen, setIsNavOpen] = useState(false);
   const [user, setUser] = useState(null);
+  const { language } = useLanguage();
+  const t = getTranslations(language);
 
   useEffect(() => {
     base44.auth.me()
@@ -18,7 +22,7 @@ export default function Header() {
       .catch(() => {});
   }, []);
 
-  const navLinks = getNavLinks(user);
+  const navLinks = getNavLinks(user, t);
 
   return (
     <>
