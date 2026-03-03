@@ -127,7 +127,13 @@ User question: ${userMessage}`;
     recognition.start();
   };
 
-  const quickPrompts = [
+  const quickPrompts = isSpanish ? [
+    "¿Qué hay cerca de mí ahora?",
+    "Actividades para familias",
+    "Mejores opciones de comida cerca",
+    "¿Dónde está la MARTA más cercana?",
+    "Recomiéndame un tour de 2 horas"
+  ] : [
     "What's near me right now?",
     "Find family-friendly activities",
     "Best food options nearby",
@@ -205,7 +211,7 @@ User question: ${userMessage}`;
       <div className="px-4 pb-2 border-t pt-2">
         <p className="text-xs text-gray-500 mb-2 flex items-center gap-1">
           <AlertTriangle className="w-3 h-3" />
-          Emergency Help:
+          {isSpanish ? 'Ayuda de Emergencia:' : 'Emergency Help:'}
         </p>
         <div className="flex gap-2">
           {emergencyActions.map((action, idx) => (
@@ -225,7 +231,7 @@ User question: ${userMessage}`;
       {/* Quick Prompts */}
       {messages.length === 1 && (
         <div className="px-4 pb-2">
-          <p className="text-xs text-gray-500 mb-2">Quick questions:</p>
+          <p className="text-xs text-gray-500 mb-2">{isSpanish ? 'Preguntas rápidas:' : 'Quick questions:'}</p>
           <div className="flex flex-wrap gap-1">
             {quickPrompts.map((prompt, idx) => (
               <Badge
@@ -256,7 +262,7 @@ User question: ${userMessage}`;
                 handleSend();
               }
             }}
-            placeholder="Ask me anything..."
+            placeholder={isSpanish ? "Pregúntame lo que quieras..." : "Ask me anything..."}
             rows={2}
             className="resize-none"
           />
