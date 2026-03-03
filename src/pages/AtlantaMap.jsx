@@ -16,8 +16,8 @@ import MapLockedStateCard from '../components/map/MapLockedStateCard';
 import CheckoutButton from '../components/checkout/CheckoutButton';
 import BeltlineNeighborhoodList from '../components/map/BeltlineNeighborhoodList';
 import BeltlineAISearch from '../components/map/BeltlineAISearch';
-import { useLanguage } from '../components/context/LanguageContext';
-import { getTranslations } from '../components/translations/translations';
+import { useLanguage } from '@/components/context/LanguageContext';
+import { getTranslations } from '@/components/translations/translations';
 
 class MapErrorBoundary extends Component {
   constructor(props) { super(props); this.state = { hasError: false }; }

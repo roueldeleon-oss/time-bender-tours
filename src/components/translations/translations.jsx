@@ -83,7 +83,6 @@ export const translations = {
     // Nav
     login: 'Login',
     loginSignUp: 'Login / Sign Up',
-    logout: 'Logout',
     menu: 'Menu',
 
     // Nav links
@@ -220,7 +219,6 @@ export const translations = {
     // Nav
     login: 'Iniciar sesión',
     loginSignUp: 'Iniciar sesión / Registrarse',
-    logout: 'Cerrar sesión',
     menu: 'Menú',
 
     // Nav links
