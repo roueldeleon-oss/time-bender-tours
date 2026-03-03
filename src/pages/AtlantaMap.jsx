@@ -197,7 +197,7 @@ export default function AtlantaMap() {
         </div>
 
         {/* Map + Layer Toggle */}
-        <div className="relative rounded-2xl overflow-hidden shadow-lg mb-4" style={{ height: '55vh', minHeight: 320 }}>
+        <div className="relative rounded-2xl overflow-hidden shadow-lg mb-4" style={{ height: '55vh', minHeight: 320, zIndex: 0, isolation: 'isolate' }}>
           <MapContainer
             center={ATL_CENTER}
             zoom={DEFAULT_ZOOM}
