@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Search, Loader2, MapPin, ExternalLink, Star } from 'lucide-react';
+import { useLanguage } from '@/components/context/LanguageContext';
 
 export default function BeltlineAISearch({ allPOIs = [] }) {
   const [query, setQuery] = useState('');

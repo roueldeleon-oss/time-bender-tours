@@ -6,6 +6,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Send, Mic, MicOff, Loader2, Sparkles, AlertTriangle, Phone, MapPin } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import { useLanguage } from '@/components/context/LanguageContext';
 
 export default function AIChat({ user, userLocation }) {
   const [messages, setMessages] = useState([
