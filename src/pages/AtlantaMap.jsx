@@ -237,6 +237,34 @@ export default function AtlantaMap() {
               <GeoJSON key="beltline" data={beltlineGeoJSON} style={{ color: '#22c55e', weight: 3, fillOpacity: 0 }} />
             )}
 
+            {/* Beltline featured POI pins (visible for filter selections) */}
+            {activeFilter !== 'all' && filteredBeltlinePOIs.filter(p => p.latitude && p.longitude).map(poi => (
+              <CircleMarker
+                key={`bl-${poi.poi_id || poi.id}`}
+                center={[poi.latitude, poi.longitude]}
+                radius={8}
+                pathOptions={{
+                  fillColor: PIN_COLORS[poi.primary_filter] || PIN_COLORS.default,
+                  color: '#fff',
+                  weight: 2,
+                  fillOpacity: 0.9,
+                }}
+              >
+                <Popup maxWidth={260} className="map-poi-popup">
+                  <div className="w-56 font-sans">
+                    <p className="font-bold text-gray-900 text-sm leading-tight mb-1">{poi.name}</p>
+                    {poi.short_blurb && <p className="text-xs text-gray-600 mb-2">{poi.short_blurb}</p>}
+                    {poi.map_url && (
+                      <a href={poi.map_url} target="_blank" rel="noopener noreferrer"
+                        className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800 font-medium">
+                        <ExternalLink className="w-3 h-3" /> Open in Maps
+                      </a>
+                    )}
+                  </div>
+                </Popup>
+              </CircleMarker>
+            ))}
+
             {/* POI pins (only when unlocked) */}
             {hasAccess && filteredPOIs.map(poi => (
               <CircleMarker
