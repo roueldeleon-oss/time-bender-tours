@@ -127,10 +127,6 @@ export default function AtlantaMap() {
     });
   }, [hasAccess, accessLoading]);
 
-  const toggleLayer = (layerId) => {
-    setLayers(prev => prev.map(l => l.id === layerId ? { ...l, visible: !l.visible } : l));
-  };
-
   const handleFilterChange = (filter) => {
     setActiveFilter(filter);
     setSelectedRoute(null);
