@@ -4,8 +4,12 @@ import { Button } from '@/components/ui/button';
 import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
 import { safeRedirectToLogin } from '../utils/SafeExternalUrl';
+import { useLanguage } from '@/components/context/LanguageContext';
+import { getTranslations } from '@/components/translations/translations';
 
 export default function MobileNav({ isOpen, onClose, navLinks, user }) {
+  const { language } = useLanguage();
+  const t = getTranslations(language);
 
   const isLinkVisible = (link) => {
     if (link.public) return true;
