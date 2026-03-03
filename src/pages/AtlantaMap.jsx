@@ -296,13 +296,6 @@ export default function AtlantaMap() {
             ))}
           </MapContainer>
 
-          {/* Layer toggle panel */}
-          {showLayerToggle && (
-            <div className="absolute top-3 right-3 z-[1000]">
-              <MapLayerToggle layers={layers} onToggle={toggleLayer} />
-            </div>
-          )}
-
           {/* Locked state overlay */}
           {!hasAccess && (
             <MapLockedStateCard onUnlockClick={handleUnlockClick} />
