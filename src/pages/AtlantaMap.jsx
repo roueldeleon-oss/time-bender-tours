@@ -265,7 +265,7 @@ export default function AtlantaMap() {
             )}
 
             {/* Beltline featured POI pins (visible for filter selections) */}
-            {activeFilter !== 'all' && filteredBeltlinePOIs.filter(p => p.latitude && p.longitude).map(poi => (
+            {!isAllActive && filteredBeltlinePOIs.filter(p => p.latitude && p.longitude).map(poi => (
               <Marker
                 key={`bl-${poi.poi_id || poi.id}`}
                 position={[poi.latitude, poi.longitude]}
