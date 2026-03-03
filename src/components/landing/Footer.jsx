@@ -1,11 +1,14 @@
-
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { User } from '@/entities/User';
-import { getNavLinks } from '../navLinks'; // Import the centralized links
+import { getNavLinks } from '../navLinks';
+import { useLanguage } from '@/components/context/LanguageContext';
+import { getTranslations } from '@/components/translations/translations';
 
 export default function Footer() {
   const [user, setUser] = useState(null);
+  const { language } = useLanguage();
+  const t = getTranslations(language);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -19,7 +22,7 @@ export default function Footer() {
     fetchUser();
   }, []);
   
-  const navLinks = getNavLinks(user);
+  const navLinks = getNavLinks(user, t);
 
   const isLinkVisible = (link) => {
     if (link.public) return true;
