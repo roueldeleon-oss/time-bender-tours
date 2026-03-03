@@ -334,10 +334,10 @@ export default function AtlantaMap() {
         <BeltlineAISearch allPOIs={beltlinePOIs} />
 
         {/* Beltline Neighborhood POI List (shown when filter is food/history/nightlife) */}
-        {activeFilter !== 'all' && filteredBeltlinePOIs.length > 0 && (
+        {!isAllActive && filteredBeltlinePOIs.length > 0 && (
           <BeltlineNeighborhoodList
             pois={filteredBeltlinePOIs}
-            activeFilter={activeFilter}
+            activeFilter={activeFilters[0] || 'food'}
             onPOIClick={handleBeltlinePOIClick}
           />
         )}
