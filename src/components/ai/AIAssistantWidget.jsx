@@ -3,6 +3,8 @@ import { MessageCircle, X, Minimize2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import AIChat from './AIChat';
+import { useLanguage } from '@/components/context/LanguageContext';
+import { getTranslations } from '@/components/translations/translations';
 
 export default function AIAssistantWidget({ user }) {
   const [isOpen, setIsOpen] = useState(false);

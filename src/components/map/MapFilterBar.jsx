@@ -1,14 +1,19 @@
 import { Button } from '@/components/ui/button';
 import { Utensils, Landmark, Moon, LayoutGrid } from 'lucide-react';
-
-const FILTERS = [
-  { id: 'all',      label: 'All',      icon: LayoutGrid, color: 'bg-gray-600' },
-  { id: 'food',     label: 'Food',     icon: Utensils,   color: 'bg-orange-500' },
-  { id: 'history',  label: 'History',  icon: Landmark,   color: 'bg-amber-700' },
-  { id: 'nightlife',label: 'Nightlife',icon: Moon,       color: 'bg-purple-600' },
-];
+import { useLanguage } from '@/components/context/LanguageContext';
+import { getTranslations } from '@/components/translations/translations';
 
 export default function MapFilterBar({ activeFilter, onFilterChange }) {
+  const { language } = useLanguage();
+  const t = getTranslations(language);
+
+  const FILTERS = [
+    { id: 'all',       label: t.filterAll || 'All',       icon: LayoutGrid, color: 'bg-gray-600' },
+    { id: 'food',      label: t.filterFood || 'Food',      icon: Utensils,   color: 'bg-orange-500' },
+    { id: 'history',   label: t.filterHistory || 'History', icon: Landmark,  color: 'bg-amber-700' },
+    { id: 'nightlife', label: t.filterNightlife || 'Nightlife', icon: Moon,  color: 'bg-purple-600' },
+  ];
+
   return (
     <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none">
       {FILTERS.map(f => {
