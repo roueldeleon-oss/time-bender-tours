@@ -297,11 +297,10 @@ export default function AtlantaMap() {
 
             {/* Neighborhood center markers (teaser even when locked) */}
             {neighborhoods.filter(n => n.center_lat && n.center_lon).map(n => (
-              <CircleMarker
+              <Marker
                 key={n.neighborhood_id}
-                center={[n.center_lat, n.center_lon]}
-                radius={12}
-                pathOptions={{ fillColor: '#6366f1', color: '#fff', weight: 2, fillOpacity: hasAccess ? 0.7 : 0.3 }}
+                position={[n.center_lat, n.center_lon]}
+                icon={createPinIcon('neighborhood', hasAccess ? 1 : 0.4)}
               >
                 <Popup>
                   <div className="text-sm font-semibold text-gray-900">{n.name}</div>
@@ -312,7 +311,7 @@ export default function AtlantaMap() {
                     </Link>
                   )}
                 </Popup>
-              </CircleMarker>
+              </Marker>
             ))}
           </MapContainer>
 
