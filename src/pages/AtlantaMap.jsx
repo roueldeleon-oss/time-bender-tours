@@ -302,8 +302,8 @@ export default function AtlantaMap() {
               </Marker>
             ))}
 
-            {/* Neighborhood center markers (teaser even when locked) */}
-            {neighborhoods.filter(n => n.center_lat && n.center_lon).map(n => (
+            {/* Neighborhood center markers (shown when 'all' or 'neighborhood' filter active) */}
+            {showNeighborhoods && neighborhoods.filter(n => n.center_lat && n.center_lon).map(n => (
               <Marker
                 key={n.neighborhood_id}
                 position={[n.center_lat, n.center_lon]}
