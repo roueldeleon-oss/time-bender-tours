@@ -4,7 +4,7 @@ import { base44 } from '@/api/base44Client';
 import { MapContainer, TileLayer, GeoJSON, CircleMarker, Popup, useMap } from 'react-leaflet';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Layers, ArrowLeft, MapPin, ExternalLink } from 'lucide-react';
+import { ArrowLeft, MapPin, ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useAtlantaMapAccess } from '../components/hooks/useAtlantaMapAccess';
