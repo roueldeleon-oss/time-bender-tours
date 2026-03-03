@@ -35,7 +35,11 @@ export default function AIChat({ user, userLocation }) {
   const sendMessageMutation = useMutation({
     mutationFn: async (userMessage) => {
       // Build context for the AI
-      const context = `You are Time Bender Tours AI assistant for Atlanta, Georgia.
+      const langInstruction = isSpanish
+        ? 'IMPORTANT: Always respond in Spanish, regardless of the language of the question.'
+        : 'Respond in English.';
+
+      const context = `You are Time Bender Tours AI assistant for Atlanta, Georgia. ${langInstruction}
 User location: ${userLocation ? `${userLocation.lat}, ${userLocation.lng}` : 'Unknown'}
 User: ${user?.full_name || 'Guest'}
 

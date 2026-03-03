@@ -26,13 +26,18 @@ export default function BeltlineAISearch({ allPOIs = [] }) {
       family_friendly: p.family_friendly,
     }));
 
-    const prompt = `You are a helpful Atlanta Beltline local guide. A user is asking: "${query}"
+    const langInstruction = isSpanish
+      ? 'IMPORTANT: Respond entirely in Spanish. All "reason" and "tip" fields must be in Spanish. The "summary" must also be in Spanish.'
+      : '';
+
+    const prompt = `You are a helpful Atlanta Beltline local guide. ${langInstruction}
+A user is asking: "${query}"
 
 Here are the available points of interest on the Atlanta Beltline map:
 ${JSON.stringify(poiContext, null, 2)}
 
 Based on the user's query, recommend the 3-5 most relevant POIs. For each result include:
-- name: the POI name
+- name: the POI name (keep original name)
 - reason: 1 short sentence why it matches their request
 - map_url: the map_url from the data (use empty string if none)
 - category: food, history, or nightlife

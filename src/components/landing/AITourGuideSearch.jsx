@@ -25,7 +25,11 @@ export default function AITourGuideSearch() {
 
   const searchMutation = useMutation({
     mutationFn: async (userQuery) => {
-      const context = `You are "My Tour Guide" - the Time Bender Tours AI assistant for Atlanta, Georgia.
+      const langInstruction = language === 'es'
+        ? 'IMPORTANT: Always respond in Spanish, regardless of the language of the question.'
+        : 'Respond in English.';
+
+      const context = `You are "My Tour Guide" - the Time Bender Tours AI assistant for Atlanta, Georgia. ${langInstruction}
 User location: ${userLocation ? `${userLocation.lat}, ${userLocation.lng}` : 'Atlanta, GA'}
 
 The user is asking: "${userQuery}"
