@@ -79,6 +79,51 @@ export const translations = {
     whereDoYouWantToGo: "Let's Go!",
     tourGuidePlaceholder: 'Where Next?',
     tourGuideThinking: 'My Tour Guide is thinking...',
+
+    // Nav
+    login: 'Login',
+    loginSignUp: 'Login / Sign Up',
+    logout: 'Logout',
+    menu: 'Menu',
+
+    // Nav links
+    navHome: 'Home',
+    navBeltline: 'New! Beltline Interactive',
+    navTours: 'Tours & Neighborhoods',
+    navCamera: 'Camera',
+    navAddOns: 'Add-Ons',
+    navAbout: 'About',
+    navPrivacy: 'Privacy',
+    navAccessibility: 'Accessibility',
+    navProfile: 'Profile',
+    navNotifications: 'Notifications',
+    navAchievements: 'Achievements',
+    navMyItineraries: 'My Itineraries',
+    navMyPacks: 'My Tours & Add-Ons',
+    navOffline: 'Offline Packages',
+    navQA: 'QA Testing',
+    navSecurity: 'Security',
+    navSecurityAudit: 'Security Audit',
+    navAdmin: 'Admin',
+    navLogout: 'Logout',
+
+    // Atlanta Map
+    beltlineMapTitle: 'Beltline Interactive Map',
+    beltlineMapSubtitle: 'Beltline, neighborhoods, tours & more',
+    layers: 'Layers',
+    filterAll: 'All',
+    filterFood: 'Food',
+    filterHistory: 'History',
+    filterNightlife: 'Nightlife',
+    legendFood: 'Food',
+    legendHistory: 'History',
+    legendNightlife: 'Nightlife',
+    legendNeighborhood: 'Neighborhood',
+    legendCityLimits: 'City Limits',
+    legendBeltline: 'Beltline',
+
+    // Chat Assistant
+    chatAssistant: 'Chat Assistant',
     
     // Common
     back: 'Back',
@@ -171,6 +216,51 @@ export const translations = {
     whereDoYouWantToGo: '¡Vamos!',
     tourGuidePlaceholder: '¿A dónde vamos?',
     tourGuideThinking: 'Tu guía está preparando la ruta...',
+
+    // Nav
+    login: 'Iniciar sesión',
+    loginSignUp: 'Iniciar sesión / Registrarse',
+    logout: 'Cerrar sesión',
+    menu: 'Menú',
+
+    // Nav links
+    navHome: 'Inicio',
+    navBeltline: '¡Nuevo! Beltline Interactivo',
+    navTours: 'Tours y Barrios',
+    navCamera: 'Cámara',
+    navAddOns: 'Extras',
+    navAbout: 'Acerca de',
+    navPrivacy: 'Privacidad',
+    navAccessibility: 'Accesibilidad',
+    navProfile: 'Perfil',
+    navNotifications: 'Notificaciones',
+    navAchievements: 'Logros',
+    navMyItineraries: 'Mis Itinerarios',
+    navMyPacks: 'Mis Tours y Extras',
+    navOffline: 'Paquetes Sin Conexión',
+    navQA: 'Pruebas QA',
+    navSecurity: 'Seguridad',
+    navSecurityAudit: 'Auditoría de Seguridad',
+    navAdmin: 'Administración',
+    navLogout: 'Cerrar sesión',
+
+    // Atlanta Map
+    beltlineMapTitle: 'Mapa Interactivo del Beltline',
+    beltlineMapSubtitle: 'Beltline, barrios, tours y más',
+    layers: 'Capas',
+    filterAll: 'Todos',
+    filterFood: 'Comida',
+    filterHistory: 'Historia',
+    filterNightlife: 'Vida Nocturna',
+    legendFood: 'Comida',
+    legendHistory: 'Historia',
+    legendNightlife: 'Vida Nocturna',
+    legendNeighborhood: 'Barrio',
+    legendCityLimits: 'Límites de la Ciudad',
+    legendBeltline: 'Beltline',
+
+    // Chat Assistant
+    chatAssistant: 'Asistente de Chat',
     
     // Common
     back: 'Volver',
