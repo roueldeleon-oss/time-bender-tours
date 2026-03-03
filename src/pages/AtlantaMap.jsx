@@ -200,15 +200,15 @@ export default function AtlantaMap() {
             </Button>
           </Link>
           <div className="flex-1">
-            <h1 className="text-2xl font-bold text-gray-800">Beltline Interactive Map</h1>
-            <p className="text-sm text-gray-500">Beltline, neighborhoods, tours & more</p>
+            <h1 className="text-2xl font-bold text-gray-800">{t.beltlineMapTitle || 'Beltline Interactive Map'}</h1>
+            <p className="text-sm text-gray-500">{t.beltlineMapSubtitle || 'Beltline, neighborhoods, tours & more'}</p>
           </div>
           <Button
             onClick={() => setShowLayerToggle(!showLayerToggle)}
             className="neumorphic-button-secondary bg-[#e0e0e0] text-gray-700 rounded-xl px-3 py-2 flex items-center gap-2"
           >
             <Layers className="w-4 h-4" />
-            <span className="hidden sm:inline text-sm">Layers</span>
+            <span className="hidden sm:inline text-sm">{t.layers || 'Layers'}</span>
           </Button>
         </div>
 
@@ -375,12 +375,12 @@ export default function AtlantaMap() {
           <div className="mt-4 neumorphic-card p-4 rounded-xl">
             <p className="text-xs font-semibold text-gray-500 uppercase mb-2">Legend</p>
             <div className="flex flex-wrap gap-4 text-xs text-gray-600">
-              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-orange-500 inline-block" /> Food</div>
-              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-amber-700 inline-block" /> History</div>
-              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-purple-600 inline-block" /> Nightlife</div>
-              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-indigo-500 inline-block" /> Neighborhood</div>
-              <div className="flex items-center gap-2"><span className="w-4 h-1 bg-blue-500 inline-block rounded" /> City Limits</div>
-              <div className="flex items-center gap-2"><span className="w-4 h-1 bg-green-500 inline-block rounded" /> Beltline</div>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-orange-500 inline-block" /> {t.legendFood || 'Food'}</div>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-amber-700 inline-block" /> {t.legendHistory || 'History'}</div>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-purple-600 inline-block" /> {t.legendNightlife || 'Nightlife'}</div>
+              <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-indigo-500 inline-block" /> {t.legendNeighborhood || 'Neighborhood'}</div>
+              <div className="flex items-center gap-2"><span className="w-4 h-1 bg-blue-500 inline-block rounded" /> {t.legendCityLimits || 'City Limits'}</div>
+              <div className="flex items-center gap-2"><span className="w-4 h-1 bg-green-500 inline-block rounded" /> {t.legendBeltline || 'Beltline'}</div>
             </div>
           </div>
         )}
