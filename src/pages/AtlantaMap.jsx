@@ -180,17 +180,24 @@ export default function AtlantaMap() {
     }
   };
 
+  const isAllActive = activeFilters.includes('all');
+  const showNeighborhoods = isAllActive || activeFilters.includes('neighborhood');
+
   // Filter POIs
   const filteredPOIs = allPOIs.filter(poi => {
     if (!poi.latitude || !poi.longitude) return false;
-    if (activeFilter === 'all') return true;
-    return poi.primary_filter === activeFilter || poi.filter_tags?.includes(activeFilter);
+    if (isAllActive) return true;
+    const poiFilters = activeFilters.filter(f => f !== 'neighborhood');
+    if (poiFilters.length === 0) return false;
+    return poiFilters.some(f => poi.primary_filter === f || poi.filter_tags?.includes(f));
   });
 
   // Filter beltline POIs for the list below the map
   const filteredBeltlinePOIs = beltlinePOIs.filter(poi => {
-    if (activeFilter === 'all') return true;
-    return poi.primary_filter === activeFilter || poi.filter_tags?.includes(activeFilter);
+    if (isAllActive) return true;
+    const poiFilters = activeFilters.filter(f => f !== 'neighborhood');
+    if (poiFilters.length === 0) return false;
+    return poiFilters.some(f => poi.primary_filter === f || poi.filter_tags?.includes(f));
   });
 
   const handleBeltlinePOIClick = (poi) => {
