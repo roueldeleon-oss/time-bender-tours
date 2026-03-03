@@ -277,24 +277,7 @@ export default function AtlantaMap() {
           )}
         </div>
 
-        {/* Route Cards rail (unlocked only) */}
-        {hasAccess && filteredRoutes.length > 0 && (
-          <div className="mb-4">
-            <h2 className="text-lg font-bold text-gray-800 mb-3">
-              {activeFilter === 'all' ? 'Featured Routes' : `${activeFilter.charAt(0).toUpperCase() + activeFilter.slice(1)} Routes`}
-            </h2>
-            <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-none">
-              {filteredRoutes.map(route => (
-                <NeighborhoodRouteCard
-                  key={route.route_id}
-                  route={route}
-                  isSelected={selectedRoute === route.route_id}
-                  onClick={() => handleRouteCardClick(route)}
-                />
-              ))}
-            </div>
-          </div>
-        )}
+
 
         {/* Locked CTA section */}
         {!hasAccess && (
