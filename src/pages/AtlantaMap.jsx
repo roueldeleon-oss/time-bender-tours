@@ -56,6 +56,7 @@ export default function AtlantaMap() {
   const [mapCenter, setMapCenter] = useState(null);
   const [mapZoom, setMapZoom] = useState(null);
   const [showLayerToggle, setShowLayerToggle] = useState(false);
+  const mapRef = useRef(null);
   const [layers, setLayers] = useState([
     { id: 'city_limits',  label: 'City Limits',    color: '#3b82f6', visible: true },
     { id: 'beltline',     label: 'Beltline Trails', color: '#22c55e', visible: true },
