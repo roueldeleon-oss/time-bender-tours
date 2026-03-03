@@ -211,7 +211,7 @@ export default function AtlantaMap() {
           >
             <TileLayer
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              attribution='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+              attribution=''
             />
 
             {mapCenter && <MapRecenter center={mapCenter} zoom={mapZoom} />}
