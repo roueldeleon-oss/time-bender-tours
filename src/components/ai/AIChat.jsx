@@ -9,10 +9,14 @@ import { formatDistanceToNow } from 'date-fns';
 import { useLanguage } from '@/components/context/LanguageContext';
 
 export default function AIChat({ user, userLocation }) {
+  const { language } = useLanguage();
+  const isSpanish = language === 'es';
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      content: "Hi! I'm your Atlanta tour assistant. Ask me about nearby places, navigation, tour recommendations, or anything about your visit!",
+      content: language === 'es'
+        ? "¡Hola! Soy tu asistente de tours en Atlanta. Pregúntame sobre lugares cercanos, rutas, recomendaciones de tours o cualquier cosa sobre tu visita."
+        : "Hi! I'm your Atlanta tour assistant. Ask me about nearby places, navigation, tour recommendations, or anything about your visit!",
       timestamp: new Date()
     }
   ]);

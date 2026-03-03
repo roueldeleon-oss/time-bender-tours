@@ -5,6 +5,8 @@ import { Search, Loader2, MapPin, ExternalLink, Star } from 'lucide-react';
 import { useLanguage } from '@/components/context/LanguageContext';
 
 export default function BeltlineAISearch({ allPOIs = [] }) {
+  const { language } = useLanguage();
+  const isSpanish = language === 'es';
   const [query, setQuery] = useState('');
   const [results, setResults] = useState(null);
   const [loading, setLoading] = useState(false);
