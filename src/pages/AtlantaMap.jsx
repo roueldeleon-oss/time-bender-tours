@@ -236,7 +236,7 @@ export default function AtlantaMap() {
 
         {/* Filter Bar */}
         <div className="mb-3">
-          <MapFilterBar activeFilter={activeFilter} onFilterChange={handleFilterChange} />
+          <MapFilterBar activeFilters={activeFilters} onFilterChange={handleFilterChange} />
         </div>
 
         {/* Map + Layer Toggle */}
