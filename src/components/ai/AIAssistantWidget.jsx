@@ -42,7 +42,7 @@ export default function AIAssistantWidget({ user }) {
           className="fixed bottom-6 right-6 z-50 bg-purple-600 hover:bg-purple-700 text-white rounded-full p-4 shadow-2xl transition-all hover:scale-110 flex items-center gap-2 pr-5"
         >
           <MessageCircle className="w-6 h-6" />
-          <span className="font-semibold text-sm">Chat Assistant</span>
+          <span className="font-semibold text-sm">{t.chatAssistant || 'Chat Assistant'}</span>
           {hasNewMessage && (
             <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 bg-red-500 text-white rounded-full">
               !
