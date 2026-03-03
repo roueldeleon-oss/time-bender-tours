@@ -52,7 +52,7 @@ export default function Header() {
                     cursor: 'pointer'
                   }}
                 >
-                  Login
+                  {t.login || 'Login'}
                 </button>
               ) : (
                 <button 
@@ -70,7 +70,7 @@ export default function Header() {
                     cursor: 'pointer'
                   }}
                 >
-                  Logout
+                  {t.logout || 'Logout'}
                 </button>
               )}
               <Button 
