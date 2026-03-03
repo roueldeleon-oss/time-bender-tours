@@ -169,8 +169,7 @@ export default function AtlantaMap() {
     }
   };
 
-  const cityLayerVisible = layers.find(l => l.id === 'city_limits')?.visible;
-  const beltlineLayerVisible = layers.find(l => l.id === 'beltline')?.visible;
+
 
   if (accessLoading) {
     return (
