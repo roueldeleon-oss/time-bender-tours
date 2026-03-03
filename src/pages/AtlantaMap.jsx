@@ -259,16 +259,10 @@ export default function AtlantaMap() {
 
             {/* Beltline featured POI pins (visible for filter selections) */}
             {activeFilter !== 'all' && filteredBeltlinePOIs.filter(p => p.latitude && p.longitude).map(poi => (
-              <CircleMarker
+              <Marker
                 key={`bl-${poi.poi_id || poi.id}`}
-                center={[poi.latitude, poi.longitude]}
-                radius={8}
-                pathOptions={{
-                  fillColor: PIN_COLORS[poi.primary_filter] || PIN_COLORS.default,
-                  color: '#fff',
-                  weight: 2,
-                  fillOpacity: 0.9,
-                }}
+                position={[poi.latitude, poi.longitude]}
+                icon={createPinIcon(poi.primary_filter)}
               >
                 <Popup maxWidth={260} className="map-poi-popup">
                   <div className="w-56 font-sans">
@@ -282,7 +276,7 @@ export default function AtlantaMap() {
                     )}
                   </div>
                 </Popup>
-              </CircleMarker>
+              </Marker>
             ))}
 
             {/* POI pins (only when unlocked) */}
