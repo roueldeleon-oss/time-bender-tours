@@ -324,6 +324,9 @@ export default function AtlantaMap() {
 
 
 
+        {/* AI Search Bar — persistent below map */}
+        <BeltlineAISearch allPOIs={beltlinePOIs} />
+
         {/* Beltline Neighborhood POI List (shown when filter is food/history/nightlife) */}
         {activeFilter !== 'all' && filteredBeltlinePOIs.length > 0 && (
           <BeltlineNeighborhoodList
