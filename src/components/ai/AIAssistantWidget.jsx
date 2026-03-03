@@ -10,6 +10,8 @@ export default function AIAssistantWidget({ user }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [hasNewMessage, setHasNewMessage] = useState(false);
+  const { language } = useLanguage();
+  const t = getTranslations(language);
 
   // Get user location for context
   const [userLocation, setUserLocation] = useState(null);
