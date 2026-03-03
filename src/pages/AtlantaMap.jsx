@@ -281,16 +281,10 @@ export default function AtlantaMap() {
 
             {/* POI pins (only when unlocked) */}
             {hasAccess && filteredPOIs.map(poi => (
-              <CircleMarker
+              <Marker
                 key={poi.poi_id || poi.id}
-                center={[poi.latitude, poi.longitude]}
-                radius={8}
-                pathOptions={{
-                  fillColor: PIN_COLORS[poi.primary_filter] || PIN_COLORS.default,
-                  color: '#fff',
-                  weight: 2,
-                  fillOpacity: 0.9,
-                }}
+                position={[poi.latitude, poi.longitude]}
+                icon={createPinIcon(poi.primary_filter)}
                 eventHandlers={{
                   click: () => base44.analytics.track({ eventName: 'atlanta_map_poi_popup_opened', properties: { poi_id: poi.poi_id, name: poi.name } })
                 }}
@@ -298,7 +292,7 @@ export default function AtlantaMap() {
                 <Popup maxWidth={260} className="map-poi-popup">
                   <MapPOIPopup poi={poi} />
                 </Popup>
-              </CircleMarker>
+              </Marker>
             ))}
 
             {/* Neighborhood center markers (teaser even when locked) */}
