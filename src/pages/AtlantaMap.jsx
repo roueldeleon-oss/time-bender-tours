@@ -160,10 +160,18 @@ export default function AtlantaMap() {
     return poi.primary_filter === activeFilter || poi.filter_tags?.includes(activeFilter);
   });
 
-  // Filter routes
-  const filteredRoutes = routes.filter(r =>
-    activeFilter === 'all' || r.route_type === activeFilter
-  );
+  // Filter beltline POIs for the list below the map
+  const filteredBeltlinePOIs = beltlinePOIs.filter(poi => {
+    if (activeFilter === 'all') return true;
+    return poi.primary_filter === activeFilter || poi.filter_tags?.includes(activeFilter);
+  });
+
+  const handleBeltlinePOIClick = (poi) => {
+    if (poi.latitude && poi.longitude) {
+      setMapCenter([poi.latitude, poi.longitude]);
+      setMapZoom(16);
+    }
+  };
 
   const cityLayerVisible = layers.find(l => l.id === 'city_limits')?.visible;
   const beltlineLayerVisible = layers.find(l => l.id === 'beltline')?.visible;
