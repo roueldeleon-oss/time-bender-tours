@@ -295,6 +295,15 @@ export default function AtlantaMap() {
 
 
 
+        {/* Beltline Neighborhood POI List (shown when filter is food/history/nightlife) */}
+        {activeFilter !== 'all' && filteredBeltlinePOIs.length > 0 && (
+          <BeltlineNeighborhoodList
+            pois={filteredBeltlinePOIs}
+            activeFilter={activeFilter}
+            onPOIClick={handleBeltlinePOIClick}
+          />
+        )}
+
         {/* Locked CTA section */}
         {!hasAccess && (
           <div className="neumorphic-card p-6 rounded-2xl text-center">
