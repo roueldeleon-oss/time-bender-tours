@@ -158,10 +158,10 @@ export default function AtlantaMap() {
     });
   }, [hasAccess, accessLoading]);
 
-  const handleFilterChange = (filter) => {
-    setActiveFilter(filter);
+  const handleFilterChange = (filters) => {
+    setActiveFilters(filters);
     setSelectedRoute(null);
-    base44.analytics.track({ eventName: 'atlanta_map_filter_selected', properties: { filter } });
+    base44.analytics.track({ eventName: 'atlanta_map_filter_selected', properties: { filters: filters.join(',') } });
   };
 
   const handleRouteCardClick = (route) => {
