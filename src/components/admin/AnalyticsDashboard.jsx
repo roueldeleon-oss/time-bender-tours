@@ -13,6 +13,8 @@ import FeatureUsageAnalysis from './FeatureUsageAnalysis';
 import UserPathAnalysis from './UserPathAnalysis';
 import NPSFeedbackWidget from './NPSFeedbackWidget';
 import DataDictionary from './DataDictionary';
+import FrictionInsights from './FrictionInsights';
+import EventTrackingGuide from './EventTrackingGuide';
 
 export default function AnalyticsDashboard() {
     const [timeframe, setTimeframe] = useState('7'); // days
