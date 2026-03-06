@@ -113,6 +113,7 @@ Defined in `functions/stripeWebhook.js`:
 | `addon_accessibility_plus` | `feature` | `feature:accessibility_plus` |
 | `addon_friends_teams_mode` | `feature` | `feature:friends_teams_mode` |
 | `addon_creator_tipjar_unlockables` | `feature` | `feature:creator_tipjar` |
+| `feature_atlanta_interactive_map` | `feature` | `feature:atlanta_interactive_map` |
 
 ---
 

@@ -12,6 +12,7 @@ The following plugins must be installed in your Capacitor project:
 
 ```bash
 npm install @capacitor/app
+npm install @capacitor/browser
 npm install @capacitor/camera
 npm install @capacitor/filesystem
 npm install @capacitor/geolocation
@@ -119,4 +120,4 @@ npm run build
 npx cap sync
 npx cap open ios      # opens Xcode
 npx cap open android  # opens Android Studio
-``
+`
