@@ -14,27 +14,38 @@ export default function HeroSection({ onCTAClick }) {
   const { language } = useLanguage();
   const t = getTranslations(language);
   const [showConsent, setShowConsent] = useState(false);
+  const [showPreferences, setShowPreferences] = useState(false);
+  const [prefs, setPrefs] = useState({
+    personalized_tours: true,
+    location_tracking: true,
+    push_notifications: true,
+    analytics: true,
+    marketing_emails: false,
+  });
 
   useEffect(() => {
-    // Check if user has already given consent
     const hasConsented = localStorage.getItem('privacy_consent');
     if (!hasConsented) {
-      // Show consent after 3 seconds to let them see the app first
       setTimeout(() => setShowConsent(true), 3000);
     }
   }, []);
 
+  const togglePref = (key) => setPrefs(p => ({ ...p, [key]: !p[key] }));
+
   const handleAcceptConsent = () => {
     localStorage.setItem('privacy_consent', 'true');
+    localStorage.setItem('privacy_preferences', JSON.stringify(prefs));
     localStorage.setItem('consent_date', new Date().toISOString());
     setShowConsent(false);
+    setShowPreferences(false);
   };
 
   const handleDeclineConsent = () => {
     localStorage.setItem('privacy_consent', 'declined');
+    localStorage.setItem('privacy_preferences', JSON.stringify({ personalized_tours: false, location_tracking: false, push_notifications: false, analytics: false, marketing_emails: false }));
     localStorage.setItem('consent_date', new Date().toISOString());
     setShowConsent(false);
-    alert('You can still use the app, but some personalization features will be limited. You can change this in your profile settings.');
+    setShowPreferences(false);
   };
 
   return (
