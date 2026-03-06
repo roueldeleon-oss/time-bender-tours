@@ -65,6 +65,11 @@ export default function AdminConsolePage() {
                     <Button onClick={() => setActiveTab('roadmap')} className={activeTab === 'roadmap' ? 'neumorphic-button bg-blue-500 text-white' : 'neumorphic-button-secondary'}>
                         <Map className="w-4 h-4 mr-2"/>Roadmap
                     </Button>
+                    <Link to={createPageUrl('SecurityReview')}>
+                        <Button className="neumorphic-button-secondary">
+                            <ShieldAlert className="w-4 h-4 mr-2"/>Security Review
+                        </Button>
+                    </Link>
                 </div>
 
                 <div>
