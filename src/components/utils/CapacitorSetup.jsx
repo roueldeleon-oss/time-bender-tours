@@ -136,3 +136,41 @@ npm run build
 npx cap sync
 npx cap open ios      # opens Xcode
 npx cap open android  # opens Android Studio
+```
+
+---
+
+## `capacitor.config.json` (required at project root)
+
+```json
+{
+  "appId": "com.timebendertours.app",
+  "appName": "Time Bender Tours",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    },
+    "Browser": {
+      "closeButtonText": "Done"
+    }
+  }
+}
+```
+
+> ⚠️ `androidScheme: "https"` is required for Capacitor 4+ to avoid mixed-content issues on Android.
+
+---
+
+## Deep Link / Stripe Return URL
+
+Stripe redirects back to `https://yourapp.base44.app/Success?session_id=...`. On native, this URL loads back in the WebView since it's the app's own domain — no special universal link or intent filter config is needed for this flow. The `AppResumeHandler` handles entitlement refresh on resume.
+
+---
+
+## Filesystem Plugin (Offline Packs)
+
+`@capacitor/filesystem` is used for offline package caching. Files are stored in `Directory.Data` (app-private storage — no additional permissions needed on either platform).
