@@ -20,6 +20,10 @@ npm install @capacitor/haptics
 npm install @capacitor/push-notifications
 npm install @capacitor/share
 npx cap sync
+
+# After syncing, register native plugins in your iOS AppDelegate / Android MainActivity:
+# iOS: npx cap open ios → let Xcode handle plugin registration automatically via Capacitor
+# Android: npx cap open android → same (auto-registered via Capacitor Gradle plugin)
 ```
 
 ---
@@ -100,9 +104,15 @@ Utility functions for safely opening external URLs without trapping the user in 
 ```xml
 <key>NSCameraUsageDescription</key>
 <string>Time Bender Tours needs camera access to capture Then/Now photos.</string>
+<key>NSPhotoLibraryUsageDescription</key>
+<string>Time Bender Tours needs photo library access to let you pick images from your gallery.</string>
 <key>NSLocationWhenInUseUsageDescription</key>
 <string>Time Bender Tours uses your location to guide you through tours.</string>
+<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+<string>Time Bender Tours uses your location in the background to track your tour progress.</string>
 ```
+
+> ⚠️ **App Store Requirement**: All four keys above are required. Missing `NSPhotoLibraryUsageDescription` or `NSLocationAlwaysAndWhenInUseUsageDescription` will cause App Store rejection if those features are exercised.
 
 ### Android (`AndroidManifest.xml`)
 ```xml
@@ -120,4 +130,3 @@ npm run build
 npx cap sync
 npx cap open ios      # opens Xcode
 npx cap open android  # opens Android Studio
-`
