@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
-import { Loader2, Shield, BarChart2, Map, Users, FileText } from 'lucide-react';
+import { Loader2, Shield, BarChart2, Map, Users, FileText, ShieldAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import AnalyticsDashboard from '../components/admin/AnalyticsDashboard';
