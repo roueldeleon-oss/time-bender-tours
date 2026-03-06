@@ -82,6 +82,7 @@ import QARunbook from './pages/QARunbook';
 import QARunbooks from './pages/QARunbooks';
 import Security from './pages/Security';
 import SecurityAudit from './pages/SecurityAudit';
+import SecurityReview from './pages/SecurityReview';
 import Success from './pages/Success';
 import TombstoneExperience from './pages/TombstoneExperience';
 import TombstoneTour from './pages/TombstoneTour';
@@ -92,7 +93,6 @@ import ToursDiscovery from './pages/ToursDiscovery';
 import TransformationAtlanta from './pages/TransformationAtlanta';
 import Welcome from './pages/Welcome';
 import app from './pages/_app';
-import SecurityReview from './pages/SecurityReview';
 import __Layout from './Layout.jsx';
 
 
@@ -132,6 +132,7 @@ export const PAGES = {
     "QARunbooks": QARunbooks,
     "Security": Security,
     "SecurityAudit": SecurityAudit,
+    "SecurityReview": SecurityReview,
     "Success": Success,
     "TombstoneExperience": TombstoneExperience,
     "TombstoneTour": TombstoneTour,
@@ -142,7 +143,6 @@ export const PAGES = {
     "TransformationAtlanta": TransformationAtlanta,
     "Welcome": Welcome,
     "_app": app,
-    "SecurityReview": SecurityReview,
 }
 
 export const pagesConfig = {

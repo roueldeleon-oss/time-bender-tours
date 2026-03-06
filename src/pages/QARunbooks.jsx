@@ -23,6 +23,7 @@ const iOS_DEVICES = [
 ];
 
 const ANDROID_DEVICES = [
+  'Samsung Galaxy S25 Ultra', 'Samsung Galaxy S25+', 'Samsung Galaxy S25',
   'Samsung Galaxy S24 Ultra', 'Samsung Galaxy S24+', 'Samsung Galaxy S24',
   'Samsung Galaxy S23 Ultra', 'Samsung Galaxy S23+', 'Samsung Galaxy S23',
   'Google Pixel 9 Pro XL', 'Google Pixel 9 Pro', 'Google Pixel 9',
