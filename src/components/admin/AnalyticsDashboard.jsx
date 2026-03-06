@@ -150,15 +150,21 @@ export default function AnalyticsDashboard() {
                 </CardContent>
             </Card>
 
-            <Tabs defaultValue="funnel" className="w-full">
-                <TabsList className="grid w-full grid-cols-6">
+            <Tabs defaultValue="friction" className="w-full">
+                <TabsList className="grid w-full grid-cols-8">
+                    <TabsTrigger value="friction">Friction & AI</TabsTrigger>
                     <TabsTrigger value="funnel">Funnels</TabsTrigger>
                     <TabsTrigger value="cohorts">Cohorts</TabsTrigger>
                     <TabsTrigger value="features">Features</TabsTrigger>
                     <TabsTrigger value="paths">Paths</TabsTrigger>
                     <TabsTrigger value="feedback">Feedback</TabsTrigger>
                     <TabsTrigger value="dictionary">Data</TabsTrigger>
+                    <TabsTrigger value="tracking">Tracking Guide</TabsTrigger>
                 </TabsList>
+
+                <TabsContent value="friction">
+                    <FrictionInsights events={filteredEvents} timeframe={timeframe} />
+                </TabsContent>
 
                 <TabsContent value="funnel">
                     <EventFunnelAnalysis events={filteredEvents} />
@@ -182,6 +188,10 @@ export default function AnalyticsDashboard() {
 
                 <TabsContent value="dictionary">
                     <DataDictionary events={filteredEvents} />
+                </TabsContent>
+
+                <TabsContent value="tracking">
+                    <EventTrackingGuide />
                 </TabsContent>
             </Tabs>
 
