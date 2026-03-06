@@ -117,9 +117,15 @@ Utility functions for safely opening external URLs without trapping the user in 
 ### Android (`AndroidManifest.xml`)
 ```xml
 <uses-permission android:name="android.permission.CAMERA" />
+<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
 <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+<uses-permission android:name="android.permission.VIBRATE" />
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 ```
+
+> `READ_MEDIA_IMAGES` is required for Android 13+ (API 33+) gallery access. `READ_EXTERNAL_STORAGE` with `maxSdkVersion="32"` covers Android 12 and below. `VIBRATE` is required for `@capacitor/haptics`. `POST_NOTIFICATIONS` is required on Android 13+ for push notifications.
 
 ---
 
