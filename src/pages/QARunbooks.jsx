@@ -282,8 +282,8 @@ export default function QARunbooksPage() {
       setCompletedRun(updatedRun);
       setCompletedRunResults(runResults);
       setShowReport(true);
-      queryClient.invalidateQueries({ queryKey: ['testRuns'] });
-      queryClient.invalidateQueries({ queryKey: ['testResults'] });
+      queryClient.invalidateQueries({ queryKey: ['testRuns'], exact: false });
+      queryClient.invalidateQueries({ queryKey: ['testResults'], exact: false });
     }
   });
 
