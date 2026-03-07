@@ -532,14 +532,14 @@ export default function CameraPage() {
         </div>
 
         {/* Pro Pack Offer */}
-        {currentUser && !hasProPack && (
+        {currentUser && !hasProPack && currentUser.role !== 'admin' && (
           <div className="my-6">
             <ProPackOffer onUnlock={handleUnlockProPack} />
           </div>
         )}
 
         {/* Add-on Teasers for Non-Unlocked Users */}
-        {currentUser && (!hasProPack || !hasHauntedLens) && (
+        {currentUser && currentUser.role !== 'admin' && (!hasProPack || !hasHauntedLens) && (
           <div className="space-y-4 mb-6">
             {!hasProPack && (
               <div className="neumorphic-card p-6 rounded-2xl border-2 border-purple-200">
