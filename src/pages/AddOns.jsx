@@ -60,6 +60,26 @@ const packs = [
 
   // EXPERIENCE PACKS
   {
+    id: 'transformation_atlanta_v1',
+    category: 'experience',
+    name: 'Transformation Atlanta',
+    sku: 'addon_transformation_atlanta',
+    price: 3.99,
+    icon: <Clock className="w-8 h-8" />,
+    tagline: 'Then & Now — witness Atlanta\'s evolution in real time',
+    description: 'Unlock immersive Then/Now photo comparisons, historical overlays, and rich narrative storytelling at Atlanta\'s most iconic transformation sites.',
+    features: [
+      'Interactive Then/Now slider at every stop',
+      'Historical photo archive overlays',
+      'Deep-dive narrative story beats',
+      'Did You Know facts at each location',
+      'Audio narration (where available)',
+      'Tombstone-style historical context cards',
+      'Offline access to transformation content',
+      'Shareable before/after composites'
+    ]
+  },
+  {
     id: 'pro_photo_tools_v1',
     category: 'experience',
     name: 'Pro Photo Tools',
