@@ -383,7 +383,7 @@ export default function TourNavigator({ stops, allStops = [], skippedStops = [],
         </CardContent>
       </Card>
 
-      <Card className="bg-white shadow-lg overflow-hidden">
+      <Card className="bg-white shadow-lg overflow-hidden" style={{ isolation: 'isolate' }}>
         <div className="w-full h-96 relative">
           <MapContainer
             key={mapKey.current}
