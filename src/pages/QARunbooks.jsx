@@ -258,8 +258,8 @@ export default function QARunbooksPage() {
     },
     onSuccess: (caseId) => {
       setSubmittedCases(prev => ({ ...prev, [caseId]: true }));
-      queryClient.invalidateQueries({ queryKey: ['testRuns'] });
-      queryClient.invalidateQueries({ queryKey: ['testResults'] });
+      queryClient.invalidateQueries({ queryKey: ['testRuns'], exact: false });
+      queryClient.invalidateQueries({ queryKey: ['testResults'], exact: false });
     }
   });
 
