@@ -271,10 +271,11 @@ export default function CameraPage() {
         const user = await User.me();
         setCurrentUser(user);
         const packs = user.unlocked_packs || [];
-        if (packs.includes('pro_photo_pack') || packs.includes('pro_photo_tools_v1')) {
+        const isAdmin = user.role === 'admin';
+        if (isAdmin || packs.includes('pro_photo_pack') || packs.includes('pro_photo_tools_v1')) {
           setHasProPack(true);
         }
-        if (packs.includes('haunted_atl_lens') || packs.includes('haunted_atl_lens_v1')) {
+        if (isAdmin || packs.includes('haunted_atl_lens') || packs.includes('haunted_atl_lens_v1')) {
           setHasHauntedLens(true);
         }
         AuditEvent.create({ event_name: 'page_view', user_email: user.email, properties: { page: 'Camera' } });
