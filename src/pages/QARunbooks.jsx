@@ -680,7 +680,7 @@ export default function QARunbooksPage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">OS Version</label>
                     <Select 
                       value={deviceInfo.os_version} 
-                      onValueChange={(value) => setDeviceInfo({...deviceInfo, os_version: value})}
+                      onValueChange={(value) => { const updated = {...deviceInfo, os_version: value}; setDeviceInfo(updated); localStorage.setItem('qa_device_info', JSON.stringify(updated)); }}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select OS version" />
