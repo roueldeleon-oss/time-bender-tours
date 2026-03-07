@@ -210,6 +210,18 @@ export default function QARunbooksPage() {
 
   const [submittedCases, setSubmittedCases] = useState({});
 
+  // When entering an active test run, load already-saved results from the DB
+  useEffect(() => {
+    if (!activeTestRun) return;
+    base44.entities.TestResult.filter({ test_run_id: activeTestRun.test_run_id })
+      .then(savedResults => {
+        const submitted = {};
+        savedResults.forEach(r => { submitted[r.case_id] = true; });
+        setSubmittedCases(submitted);
+      })
+      .catch(() => {});
+  }, [activeTestRun?.test_run_id]);
+
   const submitResultMutation = useMutation({
     mutationFn: async ({ caseId, status, notes, failReport, attachments }) => {
       await base44.entities.TestResult.create({
