@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Check, Lock, Map, Camera, Users, Mic, Video, Gift, Accessibility, Building, Briefcase, Search, Sparkles, Heart, Ghost, ArrowLeft } from 'lucide-react';
+import { Check, Lock, Map, Camera, Users, Mic, Video, Gift, Accessibility, Building, Briefcase, Search, Sparkles, Heart, Ghost, ArrowLeft, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
