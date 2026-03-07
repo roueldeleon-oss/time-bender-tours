@@ -346,8 +346,6 @@ export default function QARunbooksPage() {
       failReport: result.failReport,
       attachments: result.attachments
     });
-
-    alert('Result submitted!');
   };
 
   if (!user) {
