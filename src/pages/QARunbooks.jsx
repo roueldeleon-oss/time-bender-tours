@@ -659,7 +659,7 @@ export default function QARunbooksPage() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">Device Model</label>
                     <Select 
                       value={deviceInfo.model} 
-                      onValueChange={(value) => setDeviceInfo({...deviceInfo, model: value})}
+                      onValueChange={(value) => { const updated = {...deviceInfo, model: value}; setDeviceInfo(updated); localStorage.setItem('qa_device_info', JSON.stringify(updated)); }}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select device" />
