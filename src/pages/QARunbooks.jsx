@@ -646,7 +646,7 @@ export default function QARunbooksPage() {
                   <label className="block text-sm font-medium text-gray-700 mb-2">Environment</label>
                   <select
                     value={environment}
-                    onChange={(e) => setEnvironment(e.target.value)}
+                    onChange={(e) => { setEnvironment(e.target.value); localStorage.setItem('qa_environment', e.target.value); }}
                     className="w-full p-2 border rounded"
                   >
                     <option value="dev">Development</option>
