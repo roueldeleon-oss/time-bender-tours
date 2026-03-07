@@ -564,9 +564,16 @@ export default function QARunbooksPage() {
                     )}
                   </div>
 
-                  <Button onClick={() => submitTestCase(testCase)} disabled={submitResultMutation.isPending}>
-                    Submit Result
-                  </Button>
+                  {submittedCases[testCase.case_id] ? (
+                    <div className="flex items-center gap-2 text-green-600 font-medium">
+                      <CheckCircle className="w-5 h-5" />
+                      Saved!
+                    </div>
+                  ) : (
+                    <Button onClick={() => submitTestCase(testCase)} disabled={submitResultMutation.isPending}>
+                      {submitResultMutation.isPending ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Saving...</> : 'Submit Result'}
+                    </Button>
+                  )}
                 </CardContent>
               </Card>
             ))}
