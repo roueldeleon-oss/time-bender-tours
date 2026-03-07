@@ -873,6 +873,18 @@ export default function QARunbooksPage() {
                             )}
                           </div>
                           <div className="flex items-center gap-2">
+                            {run.status === 'in_progress' && (
+                              <Button
+                                size="sm"
+                                className="bg-indigo-600"
+                                onClick={() => {
+                                  setActiveTestRun(run);
+                                }}
+                              >
+                                <Play className="w-4 h-4 mr-1" />
+                                Resume
+                              </Button>
+                            )}
                             <Button
                               size="sm"
                               variant="outline"
