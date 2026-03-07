@@ -639,51 +639,58 @@ export default function CameraPage() {
             <div className="flex flex-wrap gap-3">
               {hasProPack && (
                 <>
-                  <Button
+                  <button
                     onClick={() => setProMode(proMode === 'split-view' ? null : 'split-view')}
-                    className={`${
+                    className={`flex flex-col items-start px-4 py-3 rounded-xl font-medium transition-all duration-300 border-2 ${
                       proMode === 'split-view'
-                        ? 'neumorphic-button bg-purple-500 text-white'
-                        : 'neumorphic-button-secondary bg-[#e0e0e0] text-gray-700'
-                    } px-4 py-2 rounded-xl font-medium transition-all duration-300`}
+                        ? 'bg-purple-500 text-white border-purple-600 shadow-inner'
+                        : 'bg-[#e0e0e0] text-gray-700 border-gray-300 neumorphic-button-secondary'
+                    }`}
                   >
-                    Then/Now Split-View
-                  </Button>
-                  <Button
+                    <span>Then/Now Split-View</span>
+                    <span className={`text-xs mt-0.5 font-semibold ${proMode === 'split-view' ? 'text-purple-100' : 'text-gray-400'}`}>
+                      {proMode === 'split-view' ? '● ACTIVE' : '○ Tap to activate'}
+                    </span>
+                  </button>
+                  <button
                     onClick={() => setProMode(proMode === 'ghost' ? null : 'ghost')}
-                    className={`${
+                    className={`flex flex-col items-start px-4 py-3 rounded-xl font-medium transition-all duration-300 border-2 ${
                       proMode === 'ghost'
-                        ? 'neumorphic-button bg-purple-500 text-white'
-                        : 'neumorphic-button-secondary bg-[#e0e0e0] text-gray-700'
-                    } px-4 py-2 rounded-xl font-medium transition-all duration-300`}
+                        ? 'bg-purple-500 text-white border-purple-600 shadow-inner'
+                        : 'bg-[#e0e0e0] text-gray-700 border-gray-300 neumorphic-button-secondary'
+                    }`}
                   >
-                    Long-Exposure Ghost
-                  </Button>
+                    <span>Long-Exposure Ghost</span>
+                    <span className={`text-xs mt-0.5 font-semibold ${proMode === 'ghost' ? 'text-purple-100' : 'text-gray-400'}`}>
+                      {proMode === 'ghost' ? '● ACTIVE' : '○ Tap to activate'}
+                    </span>
+                  </button>
                 </>
               )}
-               {hasHauntedLens && (
-                  <>
-                    <Button
-                      onClick={() => {
-                        setHauntedMode(!hauntedMode);
-                        if (!hauntedMode) {
-                          AuditEvent.create({ 
-                            event_name: 'haunted_lens_effect_applied', 
-                            user_email: currentUser?.email, 
-                            properties: { effect_type: 'haunted_mode_toggle' } 
-                          });
-                        }
-                      }}
-                      className={`${
-                        hauntedMode
-                          ? 'neumorphic-button bg-gray-800 text-white'
-                          : 'neumorphic-button-secondary bg-[#e0e0e0] text-gray-700'
-                      } px-4 py-2 rounded-xl font-medium transition-all duration-300 flex items-center gap-2`}
-                    >
-                      <Ghost className="w-4 h-4"/> Haunted Mode
-                    </Button>
-                  </>
-                )}
+              {hasHauntedLens && (
+                <button
+                  onClick={() => {
+                    setHauntedMode(!hauntedMode);
+                    if (!hauntedMode) {
+                      AuditEvent.create({ 
+                        event_name: 'haunted_lens_effect_applied', 
+                        user_email: currentUser?.email, 
+                        properties: { effect_type: 'haunted_mode_toggle' } 
+                      });
+                    }
+                  }}
+                  className={`flex flex-col items-start px-4 py-3 rounded-xl font-medium transition-all duration-300 border-2 ${
+                    hauntedMode
+                      ? 'bg-gray-800 text-white border-gray-900 shadow-inner'
+                      : 'bg-[#e0e0e0] text-gray-700 border-gray-300 neumorphic-button-secondary'
+                  }`}
+                >
+                  <span className="flex items-center gap-2"><Ghost className="w-4 h-4"/> Haunted Mode</span>
+                  <span className={`text-xs mt-0.5 font-semibold ${hauntedMode ? 'text-gray-300' : 'text-gray-400'}`}>
+                    {hauntedMode ? '● ACTIVE' : '○ Tap to activate'}
+                  </span>
+                </button>
+              )}
             </div>
           </div>
         )}
