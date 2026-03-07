@@ -98,13 +98,14 @@ export default function QARunbooksPage() {
     enabled: !!user
   });
 
+  const myRunIds = myRuns.map(r => r.test_run_id);
+
   const { data: allTestResults = [] } = useQuery({
-    queryKey: ['testResults', user?.id],
+    queryKey: ['testResults', user?.id, myRunIds.join(',')],
     queryFn: async () => {
       if (!user || myRuns.length === 0) return [];
-      const runIds = myRuns.map(r => r.test_run_id);
       const results = [];
-      for (const runId of runIds) {
+      for (const runId of myRunIds) {
         const runResults = await base44.entities.TestResult.filter({ test_run_id: runId });
         results.push(...runResults);
       }
