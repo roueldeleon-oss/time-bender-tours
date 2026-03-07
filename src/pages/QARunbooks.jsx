@@ -44,12 +44,17 @@ export default function QARunbooksPage() {
   const [selectedRunbook, setSelectedRunbook] = useState(null);
   const [activeTestRun, setActiveTestRun] = useState(null);
   const [testResults, setTestResults] = useState({});
-  const [environment, setEnvironment] = useState('staging');
-  const [deviceInfo, setDeviceInfo] = useState({
-    platform: 'ios',
-    model: 'iPhone 15',
-    os_version: 'iOS 18.2',
-    app_version: '1.9.0'
+  const [environment, setEnvironment] = useState(() => 
+    localStorage.getItem('qa_environment') || 'staging'
+  );
+  const [deviceInfo, setDeviceInfo] = useState(() => {
+    const saved = localStorage.getItem('qa_device_info');
+    return saved ? JSON.parse(saved) : {
+      platform: 'ios',
+      model: 'iPhone 15',
+      os_version: 'iOS 18.2',
+      app_version: '1.9.0'
+    };
   });
 
   const queryClient = useQueryClient();
