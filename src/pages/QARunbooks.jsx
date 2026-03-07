@@ -147,6 +147,8 @@ export default function QARunbooksPage() {
     },
     onSuccess: (run) => {
       setActiveTestRun(run);
+      setSubmittedCases({});
+      setTestResults({});
       queryClient.invalidateQueries({ queryKey: ['testRuns'] });
     }
   });
