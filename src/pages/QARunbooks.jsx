@@ -204,6 +204,8 @@ export default function QARunbooksPage() {
     }
   });
 
+  const [submittedCases, setSubmittedCases] = useState({});
+
   const submitResultMutation = useMutation({
     mutationFn: async ({ caseId, status, notes, failReport, attachments }) => {
       await base44.entities.TestResult.create({
@@ -235,9 +237,12 @@ export default function QARunbooksPage() {
           status: 'open'
         });
       }
+      return caseId;
     },
-    onSuccess: () => {
+    onSuccess: (caseId) => {
+      setSubmittedCases(prev => ({ ...prev, [caseId]: true }));
       queryClient.invalidateQueries({ queryKey: ['testRuns'] });
+      queryClient.invalidateQueries({ queryKey: ['testResults'] });
     }
   });
 
