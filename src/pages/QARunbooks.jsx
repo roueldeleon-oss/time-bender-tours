@@ -843,44 +843,47 @@ export default function QARunbooksPage() {
                   <Card key={run.id}>
                     <Collapsible open={isExpanded} onOpenChange={() => toggleRunExpansion(run.id)}>
                       <CardContent className="pt-6">
-                        <div className="flex items-center justify-between mb-4">
-                          <div className="flex-1">
+                        <div className="mb-4">
+                          <div className="flex items-start justify-between">
                             <h3 className="font-semibold text-gray-900">{runbook?.title || 'Unknown Runbook'}</h3>
-                            <div className="flex items-center gap-2 text-sm text-gray-600 mt-1">
-                              <Calendar className="w-4 h-4" />
-                              {new Date(run.started_at).toLocaleString()}
-                            </div>
-                            <div className="flex items-center gap-2 mt-2">
-                              <Badge variant="outline">{run.environment}</Badge>
-                              <Badge variant="outline">{run.device?.model}</Badge>
-                              <Badge className={run.status === 'completed' ? 'bg-green-500' : 'bg-yellow-500'}>
-                                {run.status}
-                              </Badge>
-                            </div>
-                            {stats.total > 0 && (
-                              <div className="flex items-center gap-3 mt-3 text-sm">
-                                <span className="flex items-center gap-1 text-green-600">
-                                  <CheckCircle className="w-4 h-4" />
-                                  {stats.passed} passed
-                                </span>
-                                <span className="flex items-center gap-1 text-red-600">
-                                  <XCircle className="w-4 h-4" />
-                                  {stats.failed} failed
-                                </span>
-                                <span className="text-gray-600">
-                                  ({stats.total} total)
-                                </span>
-                              </div>
-                            )}
+                            <CollapsibleTrigger asChild>
+                              <Button size="sm" variant="ghost" className="ml-2 flex-shrink-0">
+                                {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                              </Button>
+                            </CollapsibleTrigger>
                           </div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 text-sm text-gray-600 mt-1">
+                            <Calendar className="w-4 h-4" />
+                            {new Date(run.started_at).toLocaleString()}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-2 mt-2">
+                            <Badge variant="outline">{run.environment}</Badge>
+                            <Badge variant="outline">{run.device?.model}</Badge>
+                            <Badge className={run.status === 'completed' ? 'bg-green-500' : 'bg-yellow-500'}>
+                              {run.status}
+                            </Badge>
+                          </div>
+                          {stats.total > 0 && (
+                            <div className="flex items-center gap-3 mt-3 text-sm">
+                              <span className="flex items-center gap-1 text-green-600">
+                                <CheckCircle className="w-4 h-4" />
+                                {stats.passed} passed
+                              </span>
+                              <span className="flex items-center gap-1 text-red-600">
+                                <XCircle className="w-4 h-4" />
+                                {stats.failed} failed
+                              </span>
+                              <span className="text-gray-600">
+                                ({stats.total} total)
+                              </span>
+                            </div>
+                          )}
+                          <div className="flex items-center gap-2 mt-4">
                             {run.status === 'in_progress' && (
                               <Button
                                 size="sm"
                                 className="bg-indigo-600"
-                                onClick={() => {
-                                  setActiveTestRun(run);
-                                }}
+                                onClick={() => setActiveTestRun(run)}
                               >
                                 <Play className="w-4 h-4 mr-1" />
                                 Resume
@@ -895,11 +898,6 @@ export default function QARunbooksPage() {
                               <RotateCcw className="w-4 h-4 mr-1" />
                               Re-run
                             </Button>
-                            <CollapsibleTrigger asChild>
-                              <Button size="sm" variant="ghost">
-                                {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                              </Button>
-                            </CollapsibleTrigger>
                           </div>
                         </div>
 
