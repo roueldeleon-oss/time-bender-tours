@@ -132,7 +132,7 @@ export default function PremiumBundlePaywall({ bundle, onClose, onPurchase, onRe
           </div>
 
           {/* Benefits */}
-          <div className="bg-green-50 rounded-lg p-4 mb-6">
+          <div className="bg-green-50 rounded-lg p-3 mb-4">
             <div className="flex items-start gap-3 mb-2">
               <Check className="w-5 h-5 text-green-600 mt-0.5" />
               <div>
