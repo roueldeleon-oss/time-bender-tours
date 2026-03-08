@@ -75,8 +75,8 @@ export default function PremiumBundlePaywall({ bundle, onClose, onPurchase, onRe
 
         <CardContent>
           {/* Price Display */}
-          <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl p-6 mb-6 text-center">
-            <div className="text-4xl font-bold text-indigo-600 mb-2">
+          <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl p-4 mb-4 text-center">
+            <div className="text-3xl font-bold text-indigo-600 mb-1">
               {bundle.price_display || '$4.99'}
             </div>
             <p className="text-sm text-gray-600">One-time purchase • Unlock forever</p>
