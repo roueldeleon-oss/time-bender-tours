@@ -83,8 +83,8 @@ export default function PremiumBundlePaywall({ bundle, onClose, onPurchase, onRe
           </div>
 
           {/* What's Included */}
-          <div className="mb-6">
-            <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+          <div className="mb-4">
+            <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
               <Check className="w-5 h-5 text-green-500" />
               What's Included
             </h4>
