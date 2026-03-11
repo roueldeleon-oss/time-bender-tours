@@ -517,7 +517,7 @@ export default function CameraPage() {
           
           <h2 className="text-2xl font-bold text-gray-800 mb-4">Capture a Location</h2>
           <p className="text-gray-600 mb-6">
-            Take a photo of a landmark, building, or area to discover its {selectedPreset.toLowerCase()} stories
+            Take a photo of a landmark, building, or area to discover its {selectedPresets.length === 1 ? selectedPresets[0].toLowerCase() : 'selected'} stories
           </p>
 
           <input
