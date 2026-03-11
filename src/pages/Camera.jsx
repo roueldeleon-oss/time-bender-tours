@@ -229,7 +229,7 @@ export default function CameraPage() {
         longitude: location?.longitude
       });
       
-      AuditEvent.create({ event_name: 'infospot_created', user_email: currentUser?.email, properties: { category: selectedPreset, confidence: aiResult.confidence, with_location: !!location } });
+      AuditEvent.create({ event_name: 'infospot_created', user_email: currentUser?.email, properties: { categories: selectedPresets.join(','), confidence: aiResult.confidence, with_location: !!location } });
 
       setInfospots(prev => [newInfospot, ...prev]);
       setSelectedInfospot(newInfospot);
