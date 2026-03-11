@@ -186,7 +186,7 @@ export default function CameraPage() {
       **Context:**
       - ${locationContext}
       - ${landmarkContext}
-      - The user is interested in the "${selectedPreset}" aspect of this location.
+      - The user is interested in the following aspects of this location: "${selectedPresets.join(', ')}".
 
       **Procedure:**
       1.  **Strictly follow your Primary Directive.** If landmark context is provided, you MUST first try to match the image to the provided landmarks.
