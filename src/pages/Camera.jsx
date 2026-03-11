@@ -222,7 +222,7 @@ export default function CameraPage() {
         location_name: aiResult.location_name,
         description: aiResult.description,
         historical_content: aiResult.interesting_fact,
-        category: selectedPreset,
+        category: selectedPresets[0],
         image_url: file_url,
         ai_confidence: aiResult.confidence,
         latitude: location?.latitude,
