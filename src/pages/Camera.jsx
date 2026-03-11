@@ -445,22 +445,44 @@ export default function CameraPage() {
 
         {/* Preset Selector */}
         <div className="neumorphic-card p-6 rounded-2xl mb-6">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">Choose Your Discovery Mode</h3>
-          <div className="flex flex-wrap gap-3">
-            {presets.map((preset) => (
-              <Button
-                key={preset}
-                onClick={() => setSelectedPreset(preset)}
-                className={`${
-                  selectedPreset === preset 
-                    ? 'neumorphic-button bg-blue-500 text-white' 
-                    : 'neumorphic-button-secondary bg-[#e0e0e0] text-gray-700'
-                } px-4 py-2 rounded-xl font-medium transition-all duration-300`}
-              >
-                {preset}
-              </Button>
-            ))}
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold text-gray-800">Choose Your Discovery Mode</h3>
+            <button
+              onClick={() => setSelectedPresets(selectedPresets.length === presets.length ? ['Historical'] : [...presets])}
+              className="text-sm text-blue-500 font-medium hover:text-blue-600 transition-colors"
+            >
+              {selectedPresets.length === presets.length ? 'Reset' : 'Select All'}
+            </button>
           </div>
+          <div className="flex flex-wrap gap-3">
+            {presets.map((preset) => {
+              const isActive = selectedPresets.includes(preset);
+              return (
+                <Button
+                  key={preset}
+                  onClick={() => {
+                    if (isActive) {
+                      if (selectedPresets.length === 1) return; // prevent empty
+                      setSelectedPresets(selectedPresets.filter(p => p !== preset));
+                    } else {
+                      setSelectedPresets([...selectedPresets, preset]);
+                    }
+                  }}
+                  className={`${
+                    isActive
+                      ? 'neumorphic-button bg-blue-500 text-white' 
+                      : 'neumorphic-button-secondary bg-[#e0e0e0] text-gray-700'
+                  } px-4 py-2 rounded-xl font-medium transition-all duration-300`}
+                >
+                  {isActive && <Check className="w-3 h-3 mr-1" />}
+                  {preset}
+                </Button>
+              );
+            })}
+          </div>
+          {selectedPresets.length > 1 && (
+            <p className="text-xs text-gray-500 mt-3">{selectedPresets.length} modes active — AI will cover all selected topics</p>
+          )}
         </div>
 
         {/* AR View CTA */}
