@@ -201,6 +201,9 @@ export default function CameraPage() {
       5.  Provide your confidence level (1-100). For known landmark matches, this should be >90. For general matches, it can vary. For unidentified gems, it must be <40.`;
 
 
+      // Step 2: Analyze
+      setProcessingStep('analyzing');
+      if (cancelledRef.current) return;
       const aiResult = await InvokeLLM({
         prompt: analysisPrompt,
         file_urls: [file_url],
