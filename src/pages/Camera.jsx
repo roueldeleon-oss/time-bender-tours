@@ -261,12 +261,15 @@ export default function CameraPage() {
 
   const handleFileInput = (e) => {
     const file = e.target.files[0];
+    // Reset so same file can be selected again
+    e.target.value = '';
     if (file) {
-      // Check file size (limit to 5MB to avoid timeouts)
       if (file.size > 5 * 1024 * 1024) {
         setError('Image too large. Please choose an image smaller than 5MB.');
         return;
       }
+      // Clear previous result when starting a new capture
+      setSelectedInfospot(null);
       handleImageCapture(file);
     }
   };
@@ -274,6 +277,13 @@ export default function CameraPage() {
   const handleTryAgain = () => {
     setError('');
     fileInputRef.current?.click();
+  };
+
+  const handleCancel = () => {
+    cancelledRef.current = true;
+    setIsProcessing(false);
+    setProcessingStep('');
+    setError('');
   };
 
   useEffect(() => {
