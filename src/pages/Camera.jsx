@@ -542,6 +542,7 @@ export default function CameraPage() {
             Take a photo of a landmark, building, or area to discover its {selectedPresets.length === 1 ? selectedPresets[0].toLowerCase() : 'selected'} stories
           </p>
 
+          {/* Two separate inputs: camera and gallery */}
           <input
             ref={fileInputRef}
             type="file"
@@ -550,26 +551,74 @@ export default function CameraPage() {
             onChange={handleFileInput}
             className="hidden"
           />
+          <input
+            id="galleryInput"
+            type="file"
+            accept="image/*"
+            onChange={handleFileInput}
+            className="hidden"
+          />
 
-          <Button
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isProcessing}
-            className="neumorphic-button bg-blue-500 text-white px-8 py-4 rounded-2xl text-lg font-semibold hover:bg-blue-600 transition-all duration-300 flex items-center gap-3 mx-auto"
-          >
-            {isProcessing ? (
-              <>
-                <Loader2 className="animate-spin w-6 h-6" />
-                Analyzing... (this may take 30-60 seconds)
-              </>
-            ) : (
-              <>
+          {isProcessing ? (
+            <div className="space-y-4">
+              {/* Step progress */}
+              <div className="flex items-center justify-center gap-2 mb-2">
+                {['uploading', 'analyzing', 'saving'].map((step, i) => {
+                  const steps = ['uploading', 'analyzing', 'saving'];
+                  const currentIdx = steps.indexOf(processingStep);
+                  const isDone = i < currentIdx;
+                  const isActive = i === currentIdx;
+                  return (
+                    <div key={step} className="flex items-center gap-1">
+                      <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                        isDone ? 'bg-green-500 text-white' :
+                        isActive ? 'bg-blue-500 text-white' :
+                        'bg-gray-300 text-gray-500'
+                      }`}>
+                        {isDone ? '✓' : i + 1}
+                      </div>
+                      <span className={`text-xs ${isActive ? 'text-blue-600 font-semibold' : 'text-gray-400'}`}>
+                        {step.charAt(0).toUpperCase() + step.slice(1)}
+                      </span>
+                      {i < 2 && <div className={`w-6 h-0.5 ${isDone ? 'bg-green-400' : 'bg-gray-300'}`} />}
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="flex items-center justify-center gap-3">
+                <Loader2 className="animate-spin w-6 h-6 text-blue-500" />
+                <span className="text-gray-700 font-medium">
+                  {processingStep === 'uploading' ? 'Uploading image...' :
+                   processingStep === 'analyzing' ? 'AI is identifying location...' :
+                   'Saving discovery...'}
+                </span>
+              </div>
+              <button
+                onClick={handleCancel}
+                className="text-sm text-red-500 underline hover:text-red-600 transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Button
+                onClick={() => fileInputRef.current?.click()}
+                className="neumorphic-button bg-blue-500 text-white px-8 py-4 rounded-2xl text-lg font-semibold hover:bg-blue-600 transition-all duration-300 flex items-center gap-3"
+              >
                 <Camera className="w-6 h-6" />
                 Take Photo
-              </>
-            )}
-          </Button>
+              </Button>
+              <Button
+                onClick={() => document.getElementById('galleryInput')?.click()}
+                className="neumorphic-button-secondary bg-[#e0e0e0] text-gray-700 px-8 py-4 rounded-2xl text-lg font-semibold transition-all duration-300 flex items-center gap-3"
+              >
+                <Layers className="w-6 h-6" />
+                Choose from Gallery
+              </Button>
+            </div>
+          )}
           
-          {/* Step 4: Add UI Guidance */}
           <p className="text-xs text-gray-500 mt-4">
             For best results, allow location access and capture the entire front of the building.
           </p>
