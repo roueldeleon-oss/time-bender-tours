@@ -155,9 +155,12 @@ export default function CameraPage() {
   };
 
   const analyzeImage = async (file, location) => {
+    cancelledRef.current = false;
     try {
-      // Upload the image first
+      // Step 1: Upload
+      setProcessingStep('uploading');
       const { file_url } = await UploadFile({ file });
+      if (cancelledRef.current) return;
       
       // AGGRESSIVE HYPER-CONTEXTUAL PROMPT ENGINEERING
       let landmarkContext = "";
