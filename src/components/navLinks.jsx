@@ -13,7 +13,6 @@ export const getNavLinks = (user, t) => {
     { href: createPageUrl('About'), label: l.navAbout || 'About', icon: Info, public: true },
     { href: createPageUrl('PrivacyPolicy'), label: l.navPrivacy || 'Privacy', icon: Shield, public: true },
     { href: createPageUrl('Accessibility'), label: l.navAccessibility || 'Accessibility', icon: Accessibility, public: true },
-    { href: createPageUrl('Profile'), label: l.navProfile || 'Profile', icon: UserCircle, requiresAuth: true },
     { href: createPageUrl('Notifications'), label: l.navNotifications || 'Notifications', icon: Bell, requiresAuth: true },
     { href: createPageUrl('Achievements'), label: l.navAchievements || 'Achievements', icon: Trophy, requiresAuth: true },
     { href: createPageUrl('MyItineraries'), label: l.navMyItineraries || 'My Itineraries', icon: Calendar, requiresAuth: true },
