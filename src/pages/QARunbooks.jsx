@@ -217,8 +217,18 @@ export default function QARunbooksPage() {
     base44.entities.TestResult.filter({ test_run_id: activeTestRun.test_run_id })
       .then(savedResults => {
         const submitted = {};
-        savedResults.forEach(r => { submitted[r.case_id] = true; });
+        const restored = {};
+        savedResults.forEach(r => {
+          submitted[r.case_id] = true;
+          restored[r.case_id] = {
+            status: r.status,
+            notes: r.notes || '',
+            failReport: r.fail_report || undefined,
+            attachments: r.attachments || []
+          };
+        });
         setSubmittedCases(submitted);
+        setTestResults(restored);
       })
       .catch(() => {});
   }, [activeTestRun?.test_run_id]);
