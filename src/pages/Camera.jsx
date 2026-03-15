@@ -254,6 +254,7 @@ export default function CameraPage() {
       setError(userErrorMessage);
     } finally {
       setIsProcessing(false);
+      setProcessingStep('');
     }
   };
 
