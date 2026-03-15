@@ -226,7 +226,9 @@ export default function CameraPage() {
         throw new Error("AI analysis failed to produce a valid result.");
       }
 
-      // Create InfoSpot with the new, more accurate data
+      if (cancelledRef.current) return;
+      // Step 3: Save
+      setProcessingStep('saving');
       const newInfospot = await InfoSpot.create({
         location_name: aiResult.location_name,
         description: aiResult.description,
