@@ -79,7 +79,8 @@ export default function ToursDiscovery() {
     const matchesCategory = selectedCategory === 'all' ||
                            (selectedCategory === 'free' && t.tour_type === 'free') ||
                            (selectedCategory === 'premium' && t.tour_type !== 'free');
-    return matchesSearch && matchesCategory;
+    const matchesStepFree = !stepFreeOnly || t.is_step_free === true;
+    return matchesSearch && matchesCategory && matchesStepFree;
   });
 
   // Sort tours: Featured tours first, then free, then premium
