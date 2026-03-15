@@ -5,6 +5,7 @@ export const getNavLinks = (user, t) => {
   const l = t || {};
   return [
     { href: createPageUrl('Home'), label: l.navHome || 'Home', icon: Home, public: true },
+    { href: createPageUrl('Profile'), label: l.navProfile || 'Profile', icon: UserCircle, requiresAuth: true },
     { href: createPageUrl('AtlantaMap'), label: l.navBeltline || 'New! Beltline Interactive', icon: Map, public: true },
     { href: createPageUrl('ToursDiscovery'), label: l.navTours || 'Tours & Neighborhoods', icon: MapPin, public: true },
     { href: createPageUrl('Camera'), label: l.navCamera || 'Camera', icon: Camera, public: true },
