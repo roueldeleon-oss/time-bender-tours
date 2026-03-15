@@ -175,6 +175,15 @@ export default function ToursDiscovery() {
             >
               {t.premium}
             </Button>
+            <Button
+              variant={stepFreeOnly ? 'default' : 'outline'}
+              onClick={() => setStepFreeOnly(prev => !prev)}
+              size="sm"
+              className={stepFreeOnly ? 'bg-blue-600 hover:bg-blue-700' : ''}
+            >
+              <Accessibility className="w-4 h-4 mr-1" />
+              Step-Free
+            </Button>
           </div>
         </div>
 
