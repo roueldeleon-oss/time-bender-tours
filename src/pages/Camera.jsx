@@ -207,6 +207,7 @@ export default function CameraPage() {
       const aiResult = await InvokeLLM({
         prompt: analysisPrompt,
         file_urls: [file_url],
+        add_context_from_internet: true,
         response_json_schema: {
           type: "object",
           properties: {
