@@ -237,6 +237,12 @@ export default function ToursDiscovery() {
                           {isPremiumTour && (
                             <Badge className="bg-amber-500 text-white">{t.premium} $</Badge>
                           )}
+                          {tour.is_step_free && (
+                            <Badge className="bg-blue-100 text-blue-700 flex items-center gap-1">
+                              <Accessibility className="w-3 h-3" />
+                              Step-Free
+                            </Badge>
+                          )}
                           {tour.theme && (
                             <Badge className="bg-gray-100 text-gray-700 capitalize">
                               {tour.theme === 'historical' ? t.historical : 
