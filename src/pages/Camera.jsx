@@ -92,6 +92,8 @@ const knownLandmarks = [
 
 export default function CameraPage() {
   const [isProcessing, setIsProcessing] = useState(false);
+  const [processingStep, setProcessingStep] = useState(''); // 'uploading' | 'analyzing' | 'saving'
+  const cancelledRef = useRef(false);
   const [selectedPresets, setSelectedPresets] = useState(['Historical']);
   const [infospots, setInfospots] = useState([]);
   const [selectedInfospot, setSelectedInfospot] = useState(null);
