@@ -17,6 +17,7 @@ export default function ToursDiscovery() {
   const [user, setUser] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [stepFreeOnly, setStepFreeOnly] = useState(false);
   const { language } = useLanguage();
   const t = getTranslations(language);
 
