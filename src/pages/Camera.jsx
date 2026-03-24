@@ -612,10 +612,10 @@ export default function CameraPage() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button
                 onClick={() => fileInputRef.current?.click()}
-                className="neumorphic-button bg-blue-500 text-white px-8 py-4 rounded-2xl text-lg font-semibold hover:bg-blue-600 transition-all duration-300 flex items-center gap-3"
+                className="neumorphic-button-blue px-10 py-5 rounded-2xl text-xl font-bold flex items-center gap-3 w-full sm:w-auto justify-center"
               >
                 <Camera className="w-6 h-6" />
-                Take Photo
+                📸 Take Photo
               </Button>
               <Button
                 onClick={() => document.getElementById('galleryInput')?.click()}
@@ -896,20 +896,6 @@ export default function CameraPage() {
                 </div>
               ))}
             </div>
-          </div>
-        )}
-
-        {/* Sticky Capture Button */}
-        {!isProcessing && (
-          <div className="fixed bottom-6 left-0 right-0 flex justify-center z-50 px-4">
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="neumorphic-button-blue flex items-center gap-3 px-8 py-4 text-lg font-bold shadow-2xl"
-              style={{borderRadius: '999px'}}
-            >
-              <Camera className="w-6 h-6" />
-              📸 Tap to Capture
-            </button>
           </div>
         )}
 
