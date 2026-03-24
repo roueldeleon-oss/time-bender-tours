@@ -615,7 +615,7 @@ export default function CameraPage() {
                 className="neumorphic-button-blue px-10 py-5 rounded-2xl text-xl font-bold flex items-center gap-3 w-full sm:w-auto justify-center"
               >
                 <Camera className="w-6 h-6" />
-                📸 Take Photo
+                Take Photo
               </Button>
               <Button
                 onClick={() => document.getElementById('galleryInput')?.click()}
