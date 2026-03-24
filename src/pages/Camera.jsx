@@ -135,80 +135,39 @@ export default function CameraPage() {
 
   const handleImageCapture = async (file) => {
     if (!file) return;
-    
     setIsProcessing(true);
     setError('');
-    
-    // Step 1: Get user's current location
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const { latitude, longitude } = position.coords;
-        await analyzeImage(file, { latitude, longitude });
-      },
-      async (error) => {
-        console.warn(`Geolocation error: ${error.message}`);
-        // Proceed without location, but the prompt will be less effective
-        await analyzeImage(file);
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
-    );
+    cancelledRef.current = false;
+
+    // Start upload AND location fetch in parallel — don't wait for GPS before uploading
+    const locationPromise = new Promise((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+        () => resolve(null),
+        { enableHighAccuracy: true, timeout: 5000, maximumAge: 30000 }
+      );
+    });
+
+    setProcessingStep('uploading');
+    const [{ file_url }, location] = await Promise.all([
+      UploadFile({ file }),
+      locationPromise
+    ]);
+
+    if (cancelledRef.current) return;
+    await analyzeImage(file_url, location);
   };
 
-  const analyzeImage = async (file, location) => {
-    cancelledRef.current = false;
+  const analyzeImage = async (file_url, location) => {
     try {
-      // Step 1: Upload
-      setProcessingStep('uploading');
-      const { file_url } = await UploadFile({ file });
       if (cancelledRef.current) return;
-      
-      // AGGRESSIVE HYPER-CONTEXTUAL PROMPT ENGINEERING
-      let landmarkContext = "";
-      let instructionPriority = "Your primary task is to use your general visual analysis and internet search capabilities to identify the landmark in the image.";
-      
-      if (location && knownLandmarks.length > 0) {
-        const nearbyLandmarks = knownLandmarks.filter(landmark => {
-          const distance = getDistance(location.latitude, location.longitude, landmark.latitude, landmark.longitude);
-          return distance < landmark.radius_meters;
-        });
-
-        if (nearbyLandmarks.length > 0) {
-          const landmarkDetails = nearbyLandmarks.map(l => `${l.name} (Keywords: ${l.keywords.join(', ')})`).join('; ');
-          landmarkContext = `The user is physically located near these known landmarks: ${landmarkDetails}.`;
-          instructionPriority = `Your PRIMARY, most important task is to determine if the building in the image is one of the known landmarks listed in the context. ONLY if you are certain it is NOT one of those, should you proceed with a general search.`;
-        }
-      }
-      
-      const locationContext = location 
-        ? `The photo was taken near latitude ${location.latitude} and longitude ${location.longitude}.`
-        : `The location context is unavailable, so rely solely on visual cues.`;
-
-      const analysisPrompt = `You are a highly accurate landmark identification expert for Atlanta.
-
-      **Primary Directive:**
-      ${instructionPriority}
-
-      **Context:**
-      - ${locationContext}
-      - ${landmarkContext}
-      - The user is interested in the following aspects of this location: "${selectedPresets.join(', ')}".
-
-      **Procedure:**
-      1.  **Strictly follow your Primary Directive.** If landmark context is provided, you MUST first try to match the image to the provided landmarks.
-      2.  If you confirm a match with a known landmark, provide its official name and generate a fresh, interesting description and a fascinating fact relevant to the user's interest.
-      3.  If you determine it does NOT match any provided landmarks, OR if no context was given, then perform a general visual analysis to identify the location.
-      4.  If, after all steps, you cannot identify the location with high confidence, name it "Unidentified Architectural Gem" and describe its architecture.
-      5.  Provide your confidence level (1-100). For known landmark matches, this should be >90. For general matches, it can vary. For unidentified gems, it must be <40.
-      6.  Based on what the location actually IS, assign the most accurate category from this list: "Historical", "Sports", "Unusual/Funny", "Restaurants & Bars", "Events/Conventions". A stadium is "Sports". A restaurant or bar is "Restaurants & Bars". A historic building is "Historical". An arena or convention center is "Events/Conventions". Do NOT assign "Restaurants & Bars" to landmarks, stadiums, or civic buildings.`;
-
-
       // Step 2: Analyze
       setProcessingStep('analyzing');
       if (cancelledRef.current) return;
       const aiResult = await InvokeLLM({
         prompt: analysisPrompt,
         file_urls: [file_url],
-        add_context_from_internet: true,
+        add_context_from_internet: false,
         response_json_schema: {
           type: "object",
           properties: {
@@ -229,36 +188,42 @@ export default function CameraPage() {
       }
 
       if (cancelledRef.current) return;
-      // Step 3: Generate historical image for Then/Now split-view
-      let historical_image_url = null;
-      try {
-        const histResult = await GenerateImage({
-          prompt: `A vintage sepia-toned historical photograph or illustration of ${aiResult.location_name} in Atlanta, Georgia. Aged photo style, 1920s-1950s era aesthetic, architectural details visible, nostalgic and authentic-looking.`
-        });
-        historical_image_url = histResult?.url || null;
-      } catch (e) {
-        console.warn('Historical image generation failed:', e);
-      }
-
-      if (cancelledRef.current) return;
-      // Step 4: Save
+      // Step 3: Generate historical image + save in parallel
       setProcessingStep('saving');
-      const newInfospot = await InfoSpot.create({
-        location_name: aiResult.location_name,
-        description: aiResult.description,
-        historical_content: aiResult.interesting_fact,
-        category: aiResult.category || selectedPresets[0],
-        image_url: file_url,
-        historical_image_url,
-        ai_confidence: aiResult.confidence,
-        latitude: location?.latitude,
-        longitude: location?.longitude
+      const [newInfospot] = await Promise.all([
+        InfoSpot.create({
+          location_name: aiResult.location_name,
+          description: aiResult.description,
+          historical_content: aiResult.interesting_fact,
+          category: aiResult.category || selectedPresets[0],
+          image_url: file_url,
+          historical_image_url: null, // placeholder, updated after image gen
+          ai_confidence: aiResult.confidence,
+          latitude: location?.latitude,
+          longitude: location?.longitude
+        }),
+        GenerateImage({
+          prompt: `A vintage sepia-toned historical photograph or illustration of ${aiResult.location_name} in Atlanta, Georgia. Aged photo style, 1920s-1950s era aesthetic, architectural details visible, nostalgic and authentic-looking.`
+        }).then(async (histResult) => {
+          const historical_image_url = histResult?.url || null;
+          if (historical_image_url) {
+            // We'll update after we have the ID — handled below
+            return historical_image_url;
+          }
+        }).catch(() => null)
+      ]).then(async ([spot, historical_image_url]) => {
+        if (historical_image_url && spot?.id) {
+          await InfoSpot.update(spot.id, { historical_image_url });
+          return { ...spot, historical_image_url };
+        }
+        return spot;
       });
+      const newInfospotFinal = newInfospot;
 
       AuditEvent.create({ event_name: 'infospot_created', user_email: currentUser?.email, properties: { categories: selectedPresets.join(','), confidence: aiResult.confidence, with_location: !!location } });
 
-      setInfospots(prev => [newInfospot, ...prev]);
-      setSelectedInfospot(newInfospot);
+      setInfospots(prev => [newInfospotFinal, ...prev]);
+      setSelectedInfospot(newInfospotFinal);
       
     } catch (error) {
       console.error('Error processing image:', error);
