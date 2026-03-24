@@ -13,6 +13,7 @@ import ProPackOffer from '../components/camera/ProPackOffer';
 import ProPhotoToolsPaywall from '../components/camera/ProPhotoToolsPaywall';
 import HauntedLensPaywall from '../components/camera/HauntedLensPaywall';
 import ARView from '../components/ar/ARView';
+import InfoSpotDirections from '../components/camera/InfoSpotDirections';
 
 // Define a list of known landmarks with their coordinates and a radius
 // The AI will prioritize identifying these if the user is nearby
@@ -875,7 +876,12 @@ export default function CameraPage() {
                           <span className="font-semibold text-gray-800">{spot.location_name}</span>
                         </div>
                         <p className="text-gray-700 mb-4 leading-relaxed text-sm">{spot.description}</p>
-                        {spot.historical_content && (
+                         <InfoSpotDirections
+                           latitude={spot.latitude}
+                           longitude={spot.longitude}
+                           locationName={spot.location_name}
+                         />
+                         {spot.historical_content && (
                           <div className="bg-white/60 border border-blue-100 p-3 rounded-xl">
                             <div className="flex items-center gap-2 mb-2">
                               <Clock className="w-4 h-4 text-purple-500" />
