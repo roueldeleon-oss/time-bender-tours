@@ -33,7 +33,7 @@ export default function InfoSpotDirections({ latitude, longitude, locationName }
         {MODES.map((mode) => (
           <button
             key={mode.key}
-            onClick={() => setSelectedMode(mode.key)}
+            onClick={(e) => { e.stopPropagation(); setSelectedMode(mode.key); }}
             className={`flex-1 flex flex-col items-center py-2 rounded-xl text-xs font-semibold transition-all duration-200 ${
               selectedMode === mode.key
                 ? 'bg-blue-500 text-white shadow-inner'
@@ -47,7 +47,7 @@ export default function InfoSpotDirections({ latitude, longitude, locationName }
       </div>
 
       <button
-        onClick={handleGetDirections}
+        onClick={(e) => { e.stopPropagation(); handleGetDirections(); }}
         className="w-full py-2 rounded-xl bg-blue-500 text-white text-sm font-semibold flex items-center justify-center gap-2 hover:bg-blue-600 transition-colors"
       >
         <Navigation className="w-4 h-4" />
