@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Camera, Loader2, MapPin, Clock, Sparkles, ArrowLeft, AlertCircle, Ghost, Layers, Check, ChevronDown } from 'lucide-react';
-import { UploadFile, InvokeLLM } from '@/integrations/Core';
+import { UploadFile, InvokeLLM, GenerateImage } from '@/integrations/Core';
 import { InfoSpot } from '@/entities/InfoSpot';
 import { User } from '@/entities/User';
 import { AuditEvent } from '@/entities/AuditEvent';
@@ -229,7 +229,19 @@ export default function CameraPage() {
       }
 
       if (cancelledRef.current) return;
-      // Step 3: Save
+      // Step 3: Generate historical image for Then/Now split-view
+      let historical_image_url = null;
+      try {
+        const histResult = await GenerateImage({
+          prompt: `A vintage sepia-toned historical photograph or illustration of ${aiResult.location_name} in Atlanta, Georgia. Aged photo style, 1920s-1950s era aesthetic, architectural details visible, nostalgic and authentic-looking.`
+        });
+        historical_image_url = histResult?.url || null;
+      } catch (e) {
+        console.warn('Historical image generation failed:', e);
+      }
+
+      if (cancelledRef.current) return;
+      // Step 4: Save
       setProcessingStep('saving');
       const newInfospot = await InfoSpot.create({
         location_name: aiResult.location_name,
@@ -237,11 +249,12 @@ export default function CameraPage() {
         historical_content: aiResult.interesting_fact,
         category: aiResult.category || selectedPresets[0],
         image_url: file_url,
+        historical_image_url,
         ai_confidence: aiResult.confidence,
         latitude: location?.latitude,
         longitude: location?.longitude
       });
-      
+
       AuditEvent.create({ event_name: 'infospot_created', user_email: currentUser?.email, properties: { categories: selectedPresets.join(','), confidence: aiResult.confidence, with_location: !!location } });
 
       setInfospots(prev => [newInfospot, ...prev]);
@@ -600,7 +613,7 @@ export default function CameraPage() {
                 <span className="text-gray-700 font-medium">
                   {processingStep === 'uploading' ? 'Uploading image...' :
                    processingStep === 'analyzing' ? 'AI is identifying location...' :
-                   'Saving discovery...'}
+                   'Saving & generating historical view...'}
                 </span>
               </div>
               <button
@@ -739,7 +752,8 @@ export default function CameraPage() {
               <Sparkles className="w-5 h-5 text-purple-500" />
               Premium Camera Modes
             </h3>
-            <div className="flex flex-wrap gap-3">
+            <p className="text-xs text-gray-500 mb-4 italic">✦ Effects apply when viewing a discovery below — tap any discovery to see it in action.</p>
+          <div className="flex flex-wrap gap-3">
               {hasProPack && (
                 <>
                   <button
@@ -860,20 +874,31 @@ export default function CameraPage() {
                         {spot.image_url && (
                           <div className={`relative w-full h-56 rounded-xl mb-4 overflow-hidden ${hauntedMode ? 'grayscale' : ''}`}>
                             {proMode === 'split-view' ? (
-                              <div className="flex h-full">
-                                <img src="https://i.imgur.com/u6g06g2.jpeg" alt="Historical view" className="w-1/2 h-full object-cover"/>
-                                <img src={spot.image_url} alt="Captured location" className="w-1/2 h-full object-cover"/>
-                              </div>
+                                   <div className="relative flex h-full">
+                                     <div className="w-1/2 h-full relative overflow-hidden">
+                                       <img src={spot.historical_image_url || 'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=400'} alt="Historical view" className="w-full h-full object-cover sepia"/>
+                                       <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs text-center py-1 font-semibold tracking-wide">THEN</div>
+                                     </div>
+                                     <div className="w-1/2 h-full relative overflow-hidden">
+                                       <img src={spot.image_url} alt="Now" className="w-full h-full object-cover"/>
+                                       <div className="absolute bottom-0 left-0 right-0 bg-black/60 text-white text-xs text-center py-1 font-semibold tracking-wide">NOW</div>
+                                     </div>
+                                     <div className="absolute inset-y-0 left-1/2 w-0.5 bg-white/80 shadow-lg"></div>
+                                   </div>
                             ) : (
                               <>
                                 <img src={spot.image_url} alt="Captured location" className="w-full h-full object-cover"/>
                                 {proMode === 'ghost' && (
-                                  <img src="https://www.transparentpng.com/thumb/ghost/IK5zED-ghost-background.png" alt="Ghost effect" className="absolute inset-0 w-full h-full object-contain opacity-30 mix-blend-lighten pointer-events-none"/>
+                                  <div className="absolute inset-0 pointer-events-none" style={{background: 'radial-gradient(ellipse at center, rgba(200,220,255,0.18) 0%, rgba(120,160,255,0.10) 60%, transparent 100%)', mixBlendMode: 'screen'}}>
+                                    <div className="absolute inset-0" style={{backdropFilter: 'blur(0.5px)', opacity: 0.6}}></div>
+                                    <div className="absolute inset-0 animate-pulse" style={{background: 'linear-gradient(135deg, rgba(180,210,255,0.12) 0%, transparent 50%, rgba(180,210,255,0.08) 100%)'}}></div>
+                                  </div>
                                 )}
                                 {hauntedMode && (
                                   <>
-                                    <div className="absolute inset-0 bg-black opacity-20 mix-blend-multiply"></div>
-                                    <img src="https://i.imgur.com/m4soQ18.png" alt="Eerie ghost" className="absolute bottom-0 right-0 w-1/3 h-auto opacity-40 mix-blend-screen pointer-events-none animate-pulse"/>
+                                    <div className="absolute inset-0 pointer-events-none" style={{background: 'linear-gradient(to bottom, rgba(20,0,40,0.35), rgba(60,10,10,0.25))', mixBlendMode: 'multiply'}}></div>
+                                    <div className="absolute inset-0 pointer-events-none animate-pulse" style={{background: 'radial-gradient(ellipse at 70% 80%, rgba(100,20,20,0.3) 0%, transparent 60%)', mixBlendMode: 'screen'}}></div>
+                                    <div className="absolute inset-0 pointer-events-none" style={{backgroundImage: 'repeating-linear-gradient(0deg, rgba(0,0,0,0.04) 0px, transparent 1px, transparent 3px)', mixBlendMode: 'multiply'}}></div>
                                   </>
                                 )}
                               </>
