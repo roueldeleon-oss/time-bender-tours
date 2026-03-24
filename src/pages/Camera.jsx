@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Camera, Loader2, MapPin, Clock, Sparkles, ArrowLeft, AlertCircle, Ghost, Layers, Check } from 'lucide-react';
+import { Camera, Loader2, MapPin, Clock, Sparkles, ArrowLeft, AlertCircle, Ghost, Layers, Check, ChevronDown } from 'lucide-react';
 import { UploadFile, InvokeLLM } from '@/integrations/Core';
 import { InfoSpot } from '@/entities/InfoSpot';
 import { User } from '@/entities/User';
@@ -507,6 +507,14 @@ export default function CameraPage() {
           )}
         </div>
 
+        {/* Scroll Guide Arrow */}
+        {!isProcessing && (
+          <div className="flex flex-col items-center gap-1 mb-2 animate-bounce">
+            <p className="text-sm font-semibold text-blue-500">Now take a photo below</p>
+            <ChevronDown className="w-6 h-6 text-blue-500" />
+          </div>
+        )}
+
         {/* AR View CTA */}
         {currentUser && selectedInfospot && (
           <div className="neumorphic-card p-6 rounded-2xl mb-6 bg-gradient-to-br from-blue-50 to-purple-50 border-2 border-blue-200">
@@ -532,7 +540,7 @@ export default function CameraPage() {
         )}
 
         {/* Camera Interface */}
-        <div className="neumorphic-card p-8 rounded-2xl mb-6 text-center">
+        <div id="capture-section" className="neumorphic-card p-8 rounded-2xl mb-6 text-center border-2 border-blue-300" style={{boxShadow: '0 0 0 4px rgba(59,130,246,0.15), 9px 9px 18px #bebebe, -9px -9px 18px #ffffff'}}>
           <div className="neumorphic-icon-container w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center">
             <Camera className="w-10 h-10 text-blue-500" />
           </div>
@@ -888,6 +896,20 @@ export default function CameraPage() {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* Sticky Capture Button */}
+        {!isProcessing && (
+          <div className="fixed bottom-6 left-0 right-0 flex justify-center z-50 px-4">
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="neumorphic-button-blue flex items-center gap-3 px-8 py-4 text-lg font-bold shadow-2xl"
+              style={{borderRadius: '999px'}}
+            >
+              <Camera className="w-6 h-6" />
+              📸 Tap to Capture
+            </button>
           </div>
         )}
 
