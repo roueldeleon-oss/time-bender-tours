@@ -9,15 +9,26 @@ const MODES = [
 ];
 
 export default function InfoSpotDirections({ latitude, longitude, locationName }) {
-  const [selectedMode, setSelectedMode] = useState('walk');
+  const [selectedModes, setSelectedModes] = useState(['walk']);
 
   if (!latitude || !longitude) return null;
 
-  const handleGetDirections = () => {
-    const mode = MODES.find(m => m.key === selectedMode);
+  const toggleMode = (e, key) => {
+    e.stopPropagation();
+    setSelectedModes(prev =>
+      prev.includes(key)
+        ? prev.length === 1 ? prev : prev.filter(k => k !== key)
+        : [...prev, key]
+    );
+  };
+
+  const handleGetDirections = (e) => {
+    e.stopPropagation();
+    const primaryMode = selectedModes.length === 1
+      ? MODES.find(m => m.key === selectedModes[0]).gmaps
+      : 'transit';
     const dest = encodeURIComponent(`${latitude},${longitude}`);
-    const label = encodeURIComponent(locationName || 'Destination');
-    const url = `https://www.google.com/maps/dir/?api=1&destination=${dest}&destination_place_id=${label}&travelmode=${mode.gmaps}`;
+    const url = `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=${primaryMode}`;
     window.open(url, '_blank');
   };
 
@@ -28,14 +39,13 @@ export default function InfoSpotDirections({ latitude, longitude, locationName }
         Get Directions
       </p>
 
-      {/* Transport mode selector */}
       <div className="flex gap-2 mb-3">
         {MODES.map((mode) => (
           <button
             key={mode.key}
-            onClick={(e) => { e.stopPropagation(); setSelectedMode(mode.key); }}
+            onClick={(e) => toggleMode(e, mode.key)}
             className={`flex-1 flex flex-col items-center py-2 rounded-xl text-xs font-semibold transition-all duration-200 ${
-              selectedMode === mode.key
+              selectedModes.includes(mode.key)
                 ? 'bg-blue-500 text-white shadow-inner'
                 : 'bg-[#e0e0e0] text-gray-600 neumorphic-button-secondary'
             }`}
@@ -46,8 +56,12 @@ export default function InfoSpotDirections({ latitude, longitude, locationName }
         ))}
       </div>
 
+      {selectedModes.length > 1 && (
+        <p className="text-xs text-gray-500 mb-2 text-center">Mixed route — Google Maps will open with best available mode</p>
+      )}
+
       <button
-        onClick={(e) => { e.stopPropagation(); handleGetDirections(); }}
+        onClick={handleGetDirections}
         className="w-full py-2 rounded-xl bg-blue-500 text-white text-sm font-semibold flex items-center justify-center gap-2 hover:bg-blue-600 transition-colors"
       >
         <Navigation className="w-4 h-4" />
