@@ -814,87 +814,89 @@ export default function CameraPage() {
           />
         )}
 
-        {/* Active InfoSpot Detail */}
-        {selectedInfospot && (
-          <div className="neumorphic-card p-8 rounded-2xl mb-6">
-            <div className="flex items-center gap-3 mb-4">
-              <Sparkles className="w-6 h-6 text-yellow-500" />
-              <h3 className="text-xl font-bold text-gray-800">Discovery Found!</h3>
-              <Badge className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full">
-                {selectedInfospot.ai_confidence}% confident
-              </Badge>
-            </div>
-            
-            {/* Image display with Pro Mode effects */}
-            {selectedInfospot.image_url && (
-              <div className={`relative w-full h-64 rounded-xl mb-4 neumorphic-feature-card overflow-hidden ${hauntedMode ? 'grayscale' : ''}`}>
-                {proMode === 'split-view' ? (
-                  <div className="flex h-full">
-                    {/* Placeholder for historical image for split-view */}
-                    <img src="https://i.imgur.com/u6g06g2.jpeg" alt="Historical view" className="w-1/2 h-full object-cover"/>
-                    <img src={selectedInfospot.image_url} alt="Captured location" className="w-1/2 h-full object-cover"/>
-                  </div>
-                ) : (
-                  <>
-                    <img src={selectedInfospot.image_url} alt="Captured location" className="w-full h-full object-cover"/>
-                    {proMode === 'ghost' && (
-                       <img src="https://www.transparentpng.com/thumb/ghost/IK5zED-ghost-background.png" alt="Ghost effect" className="absolute inset-0 w-full h-full object-contain opacity-30 mix-blend-lighten pointer-events-none"/>
-                    )}
-                    {hauntedMode && (
-                        <>
-                           <div className="absolute inset-0 bg-black opacity-20 mix-blend-multiply"></div>
-                           <img src="https://i.imgur.com/m4soQ18.png" alt="Eerie ghost" className="absolute bottom-0 right-0 w-1/3 h-auto opacity-40 mix-blend-screen pointer-events-none animate-pulse"/>
-                        </>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
-            
-            <h4 className="text-2xl font-semibold text-gray-800 mb-3 flex items-center gap-2">
-              <MapPin className="w-5 h-5 text-red-500" />
-              {selectedInfospot.location_name}
-            </h4>
-            
-            <p className="text-gray-700 mb-4 leading-relaxed">{selectedInfospot.description}</p>
-            
-            <div className="neumorphic-feature-card p-4 rounded-xl">
-              <div className="flex items-center gap-2 mb-3">
-                <Clock className="w-4 h-4 text-purple-500" />
-                <span className="font-semibold text-gray-800">Interesting Fact</span>
-              </div>
-              <p className="text-gray-600 leading-relaxed">{selectedInfospot.historical_content}</p>
-            </div>
-          </div>
-        )}
-
         {/* InfoSpots History */}
         {infospots.length > 0 && (
           <div className="neumorphic-card p-6 rounded-2xl">
             <h3 className="text-xl font-bold text-gray-800 mb-4">Your Discoveries ({infospots.length})</h3>
             <div className="grid gap-4">
-              {infospots.map((spot) => (
-                <div
-                  key={spot.id}
-                  onClick={() => setSelectedInfospot(spot)}
-                  className={`neumorphic-feature-card p-4 rounded-xl cursor-pointer transition-all duration-300 ${
-                    selectedInfospot?.id === spot.id ? 'ring-2 ring-blue-400' : ''
-                  }`}
-                >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <h4 className="font-semibold text-gray-800">{spot.location_name}</h4>
-                      <p className="text-gray-600 text-sm mt-1 line-clamp-2">{spot.description}</p>
-                      <div className="flex items-center gap-2 mt-2">
-                        <Badge className="bg-gray-100 text-gray-700 text-xs px-2 py-1 rounded-full">
-                          {spot.category}
-                        </Badge>
-                        <span className="text-xs text-gray-500">{spot.ai_confidence}% confidence</span>
+              {infospots.map((spot) => {
+                const isSelected = selectedInfospot?.id === spot.id;
+                return (
+                  <div
+                    key={spot.id}
+                    onClick={() => setSelectedInfospot(isSelected ? null : spot)}
+                    className={`rounded-xl cursor-pointer transition-all duration-300 overflow-hidden ${
+                      isSelected
+                        ? 'ring-2 ring-blue-500 shadow-lg bg-blue-50'
+                        : 'neumorphic-feature-card p-4'
+                    }`}
+                  >
+                    {/* Collapsed header — always visible */}
+                    <div className={`flex items-start justify-between ${isSelected ? 'p-4 border-b border-blue-100' : ''}`}>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          {isSelected && <div className="w-2 h-2 rounded-full bg-blue-500 flex-shrink-0"></div>}
+                          <h4 className={`font-semibold ${isSelected ? 'text-blue-800 text-lg' : 'text-gray-800'}`}>{spot.location_name}</h4>
+                        </div>
+                        {!isSelected && (
+                          <p className="text-gray-600 text-sm mt-1 line-clamp-2">{spot.description}</p>
+                        )}
+                        <div className="flex items-center gap-2 mt-2">
+                          <Badge className={`text-xs px-2 py-1 rounded-full ${isSelected ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-700'}`}>
+                            {spot.category}
+                          </Badge>
+                          <span className="text-xs text-gray-500">{spot.ai_confidence}% confidence</span>
+                          {!isSelected && <span className="text-xs text-blue-500 ml-auto">Tap to expand ›</span>}
+                          {isSelected && <span className="text-xs text-blue-600 ml-auto font-medium">▲ Tap to close</span>}
+                        </div>
                       </div>
                     </div>
+
+                    {/* Expanded detail — inline */}
+                    {isSelected && (
+                      <div className="p-4">
+                        {spot.image_url && (
+                          <div className={`relative w-full h-56 rounded-xl mb-4 overflow-hidden ${hauntedMode ? 'grayscale' : ''}`}>
+                            {proMode === 'split-view' ? (
+                              <div className="flex h-full">
+                                <img src="https://i.imgur.com/u6g06g2.jpeg" alt="Historical view" className="w-1/2 h-full object-cover"/>
+                                <img src={spot.image_url} alt="Captured location" className="w-1/2 h-full object-cover"/>
+                              </div>
+                            ) : (
+                              <>
+                                <img src={spot.image_url} alt="Captured location" className="w-full h-full object-cover"/>
+                                {proMode === 'ghost' && (
+                                  <img src="https://www.transparentpng.com/thumb/ghost/IK5zED-ghost-background.png" alt="Ghost effect" className="absolute inset-0 w-full h-full object-contain opacity-30 mix-blend-lighten pointer-events-none"/>
+                                )}
+                                {hauntedMode && (
+                                  <>
+                                    <div className="absolute inset-0 bg-black opacity-20 mix-blend-multiply"></div>
+                                    <img src="https://i.imgur.com/m4soQ18.png" alt="Eerie ghost" className="absolute bottom-0 right-0 w-1/3 h-auto opacity-40 mix-blend-screen pointer-events-none animate-pulse"/>
+                                  </>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        )}
+                        <div className="flex items-center gap-2 mb-2">
+                          <MapPin className="w-4 h-4 text-red-500" />
+                          <span className="font-semibold text-gray-800">{spot.location_name}</span>
+                        </div>
+                        <p className="text-gray-700 mb-4 leading-relaxed text-sm">{spot.description}</p>
+                        {spot.historical_content && (
+                          <div className="bg-white/60 border border-blue-100 p-3 rounded-xl">
+                            <div className="flex items-center gap-2 mb-2">
+                              <Clock className="w-4 h-4 text-purple-500" />
+                              <span className="font-semibold text-gray-800 text-sm">Interesting Fact</span>
+                            </div>
+                            <p className="text-gray-600 leading-relaxed text-sm">{spot.historical_content}</p>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}
