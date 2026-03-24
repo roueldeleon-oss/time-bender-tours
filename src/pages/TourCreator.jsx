@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Plus, MapPin, Trash2, Save, Upload, X } from 'lucide-react';
+import { ArrowLeft, Plus, MapPin, Trash2, Save, Upload, X, Clock, Footprints } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { base44 } from '@/api/base44Client';
@@ -13,6 +13,7 @@ import SmartStopSuggestions from '../components/creator/SmartStopSuggestions';
 import AITourBuilder from '../components/creator/AITourBuilder';
 import AITourOptimizer from '../components/creator/AITourOptimizer';
 import RouteDrawingTool from '../components/creator/RouteDrawingTool';
+import LocationSearch from '../components/creator/LocationSearch';
 
 const tourThemes = [
   { id: 'sports', name: 'Sports & Stadiums', color: 'bg-blue-100 text-blue-700' },
@@ -30,10 +31,11 @@ export default function TourCreatorPage() {
     title: '',
     description: '',
     theme: '',
-    image_url: '', // Added image_url to tourData state
-    estimated_duration: { walk: '1-2 hrs', bike: '45-60 min' },
+    image_url: '',
+    estimated_duration: { walk: '', bike: '', marta: '', drive: '' },
     total_distance_km: 0,
-    is_active: true
+    is_active: true,
+    is_step_free: false
   });
   const [stops, setStops] = useState([]);
   const [currentStop, setCurrentStop] = useState({
@@ -45,6 +47,7 @@ export default function TourCreatorPage() {
     did_you_know: '',
     photo_prompts: ['']
   });
+  const [stopLocationName, setStopLocationName] = useState('');
   const [isCreating, setIsCreating] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [imagePreview, setImagePreview] = useState('');
@@ -114,6 +117,9 @@ export default function TourCreatorPage() {
         did_you_know: '',
         photo_prompts: ['']
       });
+      setStopLocationName('');
+    } else {
+      alert('Please enter a stop name and search for a location.');
     }
   };
 
@@ -378,6 +384,39 @@ export default function TourCreatorPage() {
               className="neumorphic-input h-24"
             />
           </div>
+
+          {/* Estimated Durations */}
+          <div className="mt-6">
+            <label className="block text-sm font-medium text-gray-700 mb-3 flex items-center gap-2">
+              <Clock className="w-4 h-4" /> Estimated Duration (optional)
+            </label>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              {[{key:'walk',label:'🚶 Walk'},{key:'bike',label:'🚴 Bike'},{key:'marta',label:'🚇 Transit'},{key:'drive',label:'🚗 Drive'}].map(m => (
+                <div key={m.key}>
+                  <label className="block text-xs text-gray-500 mb-1">{m.label}</label>
+                  <Input
+                    value={tourData.estimated_duration[m.key]}
+                    onChange={(e) => setTourData({ ...tourData, estimated_duration: { ...tourData.estimated_duration, [m.key]: e.target.value } })}
+                    placeholder="e.g. 1-2 hrs"
+                    className="neumorphic-input text-sm"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-6 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setTourData({ ...tourData, is_step_free: !tourData.is_step_free })}
+              className={'w-10 h-6 rounded-full transition-colors ' + (tourData.is_step_free ? 'bg-green-500' : 'bg-gray-300')}
+            >
+              <div className={'w-4 h-4 bg-white rounded-full shadow transition-transform mx-1 ' + (tourData.is_step_free ? 'translate-x-4' : 'translate-x-0')} />
+            </button>
+            <label className="text-sm text-gray-700 flex items-center gap-1">
+              <Footprints className="w-4 h-4" /> Step-free / Wheelchair accessible route
+            </label>
+          </div>
         </div>
 
         {/* Add Stop Form */}
@@ -409,27 +448,21 @@ export default function TourCreatorPage() {
                 </SelectContent>
               </Select>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Latitude</label>
-              <Input
-                value={currentStop.latitude}
-                onChange={(e) => setCurrentStop({ ...currentStop, latitude: e.target.value })}
-                placeholder="33.7725"
-                className="neumorphic-input"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Longitude</label>
-              <Input
-                value={currentStop.longitude}
-                onChange={(e) => setCurrentStop({ ...currentStop, longitude: e.target.value })}
-                placeholder="-84.3658"
-                className="neumorphic-input"
-              />
-            </div>
           </div>
+
           <div className="mt-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">Story/Description</label>
+            <label className="block text-sm font-medium text-gray-700 mb-2">Search Location</label>
+            <LocationSearch
+              placeholder="Search for this stop's address or place name..."
+              onLocationSelected={(loc) => {
+                setStopLocationName(loc.name);
+                setCurrentStop(prev => ({ ...prev, latitude: loc.latitude.toString(), longitude: loc.longitude.toString() }));
+              }}
+            />
+          </div>
+
+          <div className="mt-6">
+            <label className="block text-sm font-medium text-gray-700 mb-2">Story / Description</label>
             <Textarea
               value={currentStop.story_beat}
               onChange={(e) => setCurrentStop({ ...currentStop, story_beat: e.target.value })}
@@ -485,7 +518,7 @@ export default function TourCreatorPage() {
                       </div>
                       <p className="text-gray-600 text-sm">{stop.story_beat}</p>
                       <div className="flex items-center gap-4 mt-2 text-xs text-gray-500">
-                        <span>📍 {stop.latitude}, {stop.longitude}</span>
+                        {stop.latitude && stop.longitude && <span>📍 {parseFloat(stop.latitude).toFixed(4)}, {parseFloat(stop.longitude).toFixed(4)}</span>}
                         <span>🏷️ {stop.stop_type}</span>
                       </div>
                     </div>
