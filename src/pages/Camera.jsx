@@ -198,7 +198,8 @@ export default function CameraPage() {
       2.  If you confirm a match with a known landmark, provide its official name and generate a fresh, interesting description and a fascinating fact relevant to the user's interest.
       3.  If you determine it does NOT match any provided landmarks, OR if no context was given, then perform a general visual analysis to identify the location.
       4.  If, after all steps, you cannot identify the location with high confidence, name it "Unidentified Architectural Gem" and describe its architecture.
-      5.  Provide your confidence level (1-100). For known landmark matches, this should be >90. For general matches, it can vary. For unidentified gems, it must be <40.`;
+      5.  Provide your confidence level (1-100). For known landmark matches, this should be >90. For general matches, it can vary. For unidentified gems, it must be <40.
+      6.  Based on what the location actually IS, assign the most accurate category from this list: "Historical", "Sports", "Unusual/Funny", "Restaurants & Bars", "Events/Conventions". A stadium is "Sports". A restaurant or bar is "Restaurants & Bars". A historic building is "Historical". An arena or convention center is "Events/Conventions". Do NOT assign "Restaurants & Bars" to landmarks, stadiums, or civic buildings.`;
 
 
       // Step 2: Analyze
@@ -214,9 +215,10 @@ export default function CameraPage() {
             location_name: { type: "string" },
             description: { type: "string" },
             interesting_fact: { type: "string" },
-            confidence: { type: "number" }
+            confidence: { type: "number" },
+            category: { type: "string", enum: ["Historical", "Sports", "Unusual/Funny", "Restaurants & Bars", "Events/Conventions"] }
           },
-          required: ["location_name", "description", "interesting_fact", "confidence"]
+          required: ["location_name", "description", "interesting_fact", "confidence", "category"]
         }
       });
 
@@ -233,7 +235,7 @@ export default function CameraPage() {
         location_name: aiResult.location_name,
         description: aiResult.description,
         historical_content: aiResult.interesting_fact,
-        category: selectedPresets[0],
+        category: aiResult.category || selectedPresets[0],
         image_url: file_url,
         ai_confidence: aiResult.confidence,
         latitude: location?.latitude,
