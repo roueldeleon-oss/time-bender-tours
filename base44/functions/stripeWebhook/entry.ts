@@ -8,43 +8,35 @@ const ENTITLEMENT_MAP = {
   'bundle_premium_neighborhood_pack': {
     type: 'tour_bundle',
     tour_ids: [
-      '6963e75fb69dbfd8037157a0', // Sweet Auburn
-      '6963e75fb69dbfd80371579c', // South Downtown
-      '6963e75fb69dbfd8037157a3', // Candler Park
-      '6963e75fb69dbfd80371579d', // Castleberry Hill
-      '6963e75fb69dbfd80371579e', // Atlanta University Center Tour (West End)
-      '6963e75fb69dbfd8037157a2', // Little Five Points
-      '6963e75fb69dbfd80371579f', // Summerhill
+      '6963e75fb69dbfd8037157a0',
+      '6963e75fb69dbfd80371579c',
+      '6963e75fb69dbfd8037157a3',
+      '6963e75fb69dbfd80371579d',
+      '6963e75fb69dbfd80371579e',
+      '6963e75fb69dbfd8037157a2',
+      '6963e75fb69dbfd80371579f',
     ],
   },
-  'addon_pro_photo_tools': {
-    type: 'feature',
-    feature_flag: 'pro_photo_tools',
-  },
-  'addon_haunted_atl_lens': {
-    type: 'feature',
-    feature_flag: 'haunted_lens',
-  },
-  'addon_time_capsule_keepsake': {
-    type: 'feature',
-    feature_flag: 'time_capsule_video',
-  },
-  'addon_accessibility_plus': {
-    type: 'feature',
-    feature_flag: 'accessibility_plus',
-  },
-  'addon_friends_teams_mode': {
-    type: 'feature',
-    feature_flag: 'friends_teams_mode',
-  },
-  'addon_creator_tipjar_unlockables': {
-    type: 'feature',
-    feature_flag: 'creator_tipjar',
-  },
-  'feature_atlanta_interactive_map': {
-    type: 'feature',
-    feature_flag: 'atlanta_interactive_map',
-  },
+  'addon_pro_photo_tools': { type: 'feature', feature_flag: 'pro_photo_tools' },
+  'addon_haunted_atl_lens': { type: 'feature', feature_flag: 'haunted_lens' },
+  'addon_time_capsule_keepsake': { type: 'feature', feature_flag: 'time_capsule_video' },
+  'addon_accessibility_plus': { type: 'feature', feature_flag: 'accessibility_plus' },
+  'addon_friends_teams_mode': { type: 'feature', feature_flag: 'friends_teams_mode' },
+  'addon_creator_tipjar_unlockables': { type: 'feature', feature_flag: 'creator_tipjar' },
+  'feature_atlanta_interactive_map': { type: 'feature', feature_flag: 'atlanta_interactive_map' },
+  'addon_transformation_atlanta': { type: 'feature', feature_flag: 'transformation_atlanta' },
+};
+
+// SKU to unlocked_packs ID mapping (for UI compatibility)
+const PACK_ID_MAP = {
+  'bundle_premium_neighborhood_pack': 'neighborhoods_food_photo_pack',
+  'addon_transformation_atlanta': 'transformation_atlanta_v1',
+  'addon_accessibility_plus': 'accessibility_enhancements_plus_v1',
+  'addon_creator_tipjar_unlockables': 'creator_tip_jar_unlockables_v1',
+  'addon_pro_photo_tools': 'pro_photo_tools_v1',
+  'addon_haunted_atl_lens': 'haunted_atl_lens_v1',
+  'addon_time_capsule_keepsake': 'time_capsule_keepsake_v1',
+  'addon_friends_teams_mode': 'friends_teams_mode_v1',
 };
 
 Deno.serve(async (req) => {
@@ -130,6 +122,25 @@ Deno.serve(async (req) => {
               status: 'active',
             });
             console.log('[stripeWebhook] Granted feature access:', entitlement.feature_flag);
+          }
+
+          // Also update user's unlocked_packs for UI compatibility
+          const packId = PACK_ID_MAP[sku];
+          if (packId) {
+            try {
+              const users = await base44.asServiceRole.entities.User.filter({ id: user_id });
+              if (users.length > 0) {
+                const currentPacks = users[0].unlocked_packs || [];
+                if (!currentPacks.includes(packId)) {
+                  await base44.asServiceRole.entities.User.update(user_id, {
+                    unlocked_packs: [...currentPacks, packId]
+                  });
+                  console.log('[stripeWebhook] Updated unlocked_packs with:', packId);
+                }
+              }
+            } catch (packErr) {
+              console.error('[stripeWebhook] Failed to update unlocked_packs:', packErr.message);
+            }
           }
         } else {
           console.warn('[stripeWebhook] No entitlement mapping found for SKU:', sku);

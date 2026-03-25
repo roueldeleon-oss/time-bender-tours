@@ -118,7 +118,7 @@ export default function AccessibilitySettings() {
 
   const handlePurchase = async () => {
     await base44.analytics.track({
-      eventName: 'accessibility_plus_purchase_success',
+      eventName: 'accessibility_plus_purchase_initiated',
       properties: { source: 'settings' }
     });
 
@@ -128,7 +128,16 @@ export default function AccessibilitySettings() {
       setHasPlus(true);
       setShowPaywall(false);
     } else {
-      alert('Purchase flow would be triggered here. This requires IAP integration.');
+      if (window !== window.top) {
+        alert('Checkout is only available in the published app.');
+        return;
+      }
+      const response = await base44.functions.invoke('createCheckout', {
+        sku: 'addon_accessibility_plus',
+        successUrl: `${window.location.origin}/Success?product=Accessibility+Enhancements+Plus`,
+        cancelUrl: window.location.href,
+      });
+      if (response.data?.url) window.location.href = response.data.url;
     }
   };
 

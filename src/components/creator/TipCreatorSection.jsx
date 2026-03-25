@@ -13,7 +13,7 @@ export default function TipCreatorSection({ tour, user }) {
 
   if (!tour || tour.tour_type !== 'user_created' || !tour.creator_name) return null;
 
-  const hasUnlockedTipping = user?.role === 'admin' || (user?.unlocked_packs || []).includes('creator_tip_jar_v1');
+  const hasUnlockedTipping = user?.role === 'admin' || (user?.unlocked_packs || []).includes('creator_tip_jar_unlockables_v1');
 
   const handleTipClick = (amount) => {
     if (!user) {
@@ -53,12 +53,21 @@ export default function TipCreatorSection({ tour, user }) {
 
   const handleUnlockTipping = async () => {
     if (user?.role === 'admin') {
-      const updatedPacks = [...(user.unlocked_packs || []), 'creator_tip_jar_v1'];
+      const updatedPacks = [...(user.unlocked_packs || []), 'creator_tip_jar_unlockables_v1'];
       await base44.auth.updateMe({ unlocked_packs: updatedPacks });
       setShowPaywall(false);
       if (selectedAmount) sendTip(selectedAmount);
     } else {
-      alert('Purchase flow would be triggered here. This requires IAP integration.');
+      if (window !== window.top) {
+        alert('Checkout is only available in the published app.');
+        return;
+      }
+      const response = await base44.functions.invoke('createCheckout', {
+        sku: 'addon_creator_tipjar_unlockables',
+        successUrl: `${window.location.origin}/Success?product=Creator+Tip+Jar`,
+        cancelUrl: window.location.href,
+      });
+      if (response.data?.url) window.location.href = response.data.url;
     }
   };
 

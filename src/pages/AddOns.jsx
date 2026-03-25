@@ -255,9 +255,17 @@ export default function AddOnsPage() {
     return user?.role === 'admin' || user?.unlocked_packs?.includes(packId) || false;
   };
 
-  const filteredPacks = selectedCategory === 'all' 
-    ? packs 
-    : packs.filter(p => p.category === selectedCategory);
+  const LAUNCH_PACK_IDS = [
+    'neighborhoods_food_photo_pack',
+    'transformation_atlanta_v1',
+    'accessibility_enhancements_plus_v1',
+    'creator_tip_jar_unlockables_v1'
+  ];
+
+  const filteredPacks = (selectedCategory === 'all'
+    ? packs
+    : packs.filter(p => p.category === selectedCategory)
+  ).filter(p => LAUNCH_PACK_IDS.includes(p.id));
 
   if (loading) {
     return (
