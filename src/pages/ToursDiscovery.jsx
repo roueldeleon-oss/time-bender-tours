@@ -125,7 +125,7 @@ export default function ToursDiscovery() {
             </Button>
           </Link>
           <Link to={createPageUrl('MyPacks')}>
-            <Button variant="outline">
+            <Button className="border-2 border-indigo-600 text-indigo-700 bg-white hover:bg-indigo-50 font-semibold">
               <Users className="w-4 h-4 mr-2" />
               {t.myToursAddOns}
             </Button>

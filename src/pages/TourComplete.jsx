@@ -201,7 +201,7 @@ export default function TourCompletePage() {
               </p>
               <div className="grid md:grid-cols-2 gap-4">
                 <Link to={createPageUrl('ToursDiscovery')}>
-                  <Button variant="outline" className="w-full py-6">
+                  <Button className="w-full py-6 border-2 border-indigo-600 text-indigo-700 bg-white hover:bg-indigo-50 font-semibold">
                     <ArrowLeft className="w-5 h-5 mr-2" />
                     Explore More Tours
                   </Button>
@@ -219,8 +219,7 @@ export default function TourCompletePage() {
                       alert('Link copied to clipboard!');
                     }
                   }}
-                  variant="outline" 
-                  className="w-full py-6"
+                  className="w-full py-6 border-2 border-indigo-600 text-indigo-700 bg-white hover:bg-indigo-50 font-semibold"
                 >
                   <Share2 className="w-5 h-5 mr-2" />
                   Share Time Bender Tours
@@ -390,12 +389,12 @@ export default function TourCompletePage() {
         {/* Actions */}
         <div className="grid md:grid-cols-2 gap-4">
           <Link to={createPageUrl('ToursDiscovery')}>
-            <Button variant="outline" className="w-full py-6">
+            <Button className="w-full py-6 border-2 border-indigo-600 text-indigo-700 bg-white hover:bg-indigo-50 font-semibold">
               <ArrowLeft className="w-5 h-5 mr-2" />
               Explore More Tours
             </Button>
           </Link>
-          <Button onClick={handleShare} variant="outline" className="w-full py-6">
+          <Button onClick={handleShare} className="w-full py-6">
             <Share2 className="w-5 h-5 mr-2" />
             Share This Tour
           </Button>

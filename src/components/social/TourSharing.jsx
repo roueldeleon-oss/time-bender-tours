@@ -110,7 +110,7 @@ export default function TourSharing({ tourId, tourTitle, tourDescription, compac
             {t.share}
           </Button>
         )}
-        <Button size="sm" variant="outline" onClick={copyToClipboard}>
+        <Button size="sm" className="border-2 border-indigo-600 text-indigo-700 bg-white hover:bg-indigo-50 font-semibold" onClick={copyToClipboard}>
           {copied ? <Check className="w-4 h-4 mr-1" /> : <Copy className="w-4 h-4 mr-1" />}
           {copied ? (language === 'es' ? '¡Copiado!' : 'Copied!') : t.copyLink}
         </Button>
@@ -141,7 +141,7 @@ export default function TourSharing({ tourId, tourTitle, tourDescription, compac
               readOnly 
               className="text-sm"
             />
-            <Button onClick={copyToClipboard} variant="outline">
+            <Button onClick={copyToClipboard} className="border-2 border-indigo-600 text-indigo-700 bg-white hover:bg-indigo-50 font-semibold">
               {copied ? (
                 <>
                   <Check className="w-4 h-4 mr-2" />
@@ -163,8 +163,7 @@ export default function TourSharing({ tourId, tourTitle, tourDescription, compac
           <div className="space-y-3">
             <Button 
               onClick={() => setShowQR(!showQR)} 
-              variant="outline"
-              className="w-full"
+              className="w-full border-2 border-indigo-600 text-indigo-700 bg-white hover:bg-indigo-50 font-semibold"
             >
               <QrCode className="w-4 h-4 mr-2" />
               {showQR ? 'Hide QR Code' : 'Generate QR Code'}
@@ -200,16 +199,16 @@ export default function TourSharing({ tourId, tourTitle, tourDescription, compac
           <label className="text-sm font-semibold text-gray-700">Share Via</label>
           <div className="grid grid-cols-2 gap-2">
             {navigator.share && (
-              <Button onClick={useWebShare} variant="outline" size="sm">
+              <Button onClick={useWebShare} className="border-2 border-indigo-600 text-indigo-700 bg-white hover:bg-indigo-50 font-semibold" size="sm">
                 <Share2 className="w-4 h-4 mr-2" />
                 Share Menu
               </Button>
             )}
-            <Button onClick={shareViaEmail} variant="outline" size="sm">
+            <Button onClick={shareViaEmail} className="border-2 border-indigo-600 text-indigo-700 bg-white hover:bg-indigo-50 font-semibold" size="sm">
               <Mail className="w-4 h-4 mr-2" />
               Email
             </Button>
-            <Button onClick={shareViaSMS} variant="outline" size="sm">
+            <Button onClick={shareViaSMS} className="border-2 border-indigo-600 text-indigo-700 bg-white hover:bg-indigo-50 font-semibold" size="sm">
               <MessageCircle className="w-4 h-4 mr-2" />
               SMS
             </Button>

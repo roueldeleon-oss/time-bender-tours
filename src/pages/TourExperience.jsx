@@ -310,7 +310,7 @@ export default function TourExperiencePage() {
       <div className="max-w-6xl mx-auto">
         {/* Header */}
         <Link to={createPageUrl('ToursDiscovery')}>
-          <Button variant="ghost" className="mb-6">
+          <Button className="mb-6 border-2 border-gray-400 text-gray-700 bg-white hover:bg-gray-50 font-semibold">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Tours
           </Button>
@@ -431,7 +431,7 @@ export default function TourExperiencePage() {
                   setAudioEnabled(!audioEnabled);
                   if (audioEnabled) stopAudio();
                 }}
-                className={`${audioEnabled ? 'bg-purple-600 text-white' : 'bg-gray-100 text-gray-700'} px-6 py-3 rounded-lg flex items-center gap-2 transition-all hover:opacity-90`}
+                className={`${audioEnabled ? 'bg-purple-600 text-white' : 'bg-white border-2 border-purple-600 text-purple-700'} px-6 py-3 rounded-lg flex items-center gap-2 transition-all hover:opacity-90 font-semibold`}
               >
                 {audioEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
                 {audioEnabled ? 'Audio Narration ON' : 'Enable Audio Narration'}
@@ -454,8 +454,7 @@ export default function TourExperiencePage() {
                   {skippedStops.length > 0 && (
                     <Button
                       onClick={() => setSkippedStops([])}
-                      variant="outline"
-                      className="text-sm sm:text-base px-3 sm:px-4 py-2"
+                      className="border-2 border-gray-500 text-gray-700 bg-white hover:bg-gray-50 font-semibold text-sm sm:text-base px-3 sm:px-4 py-2"
                     >
                       Reset Selection ({activeStops.length} stops)
                     </Button>

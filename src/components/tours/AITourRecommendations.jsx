@@ -260,12 +260,11 @@ Return JSON format with tour recommendations.`;
             )}
 
             <Button
-              variant="outline"
               onClick={() => {
                 setRecommendations(null);
                 setPreferences({ interests: '', duration: '', groupType: '', accessibility: '' });
               }}
-              className="w-full"
+              className="w-full border-2 border-indigo-600 text-indigo-700 bg-white hover:bg-indigo-50 font-semibold"
             >
               Get New Recommendations
             </Button>
