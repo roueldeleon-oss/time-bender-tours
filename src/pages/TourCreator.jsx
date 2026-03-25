@@ -422,13 +422,15 @@ export default function TourCreatorPage() {
           <div className="mt-6 flex items-center gap-3">
             <button
               type="button"
+              role="switch"
+              aria-checked={tourData.is_step_free}
               onClick={() => setTourData({ ...tourData, is_step_free: !tourData.is_step_free })}
-              className={'w-10 h-6 rounded-full transition-colors ' + (tourData.is_step_free ? 'bg-green-500' : 'bg-gray-300')}
+              className={'w-11 h-6 rounded-full transition-colors border-2 flex-shrink-0 ' + (tourData.is_step_free ? 'bg-green-500 border-green-600' : 'bg-white border-gray-400')}
             >
-              <div className={'w-4 h-4 bg-white rounded-full shadow transition-transform mx-1 ' + (tourData.is_step_free ? 'translate-x-4' : 'translate-x-0')} />
+              <div className={'w-4 h-4 rounded-full shadow transition-transform mx-0.5 ' + (tourData.is_step_free ? 'bg-white translate-x-5' : 'bg-gray-400 translate-x-0')} />
             </button>
-            <label className="text-sm text-gray-700 flex items-center gap-1">
-              <Footprints className="w-4 h-4" /> Step-free / Wheelchair accessible route
+            <label className="text-sm font-medium text-gray-800 flex items-center gap-1 cursor-pointer">
+              <Footprints className="w-4 h-4 text-green-600" /> Step-free / Wheelchair accessible route
             </label>
           </div>
         </div>
@@ -496,7 +498,7 @@ export default function TourCreatorPage() {
           <div className="mt-6">
             <Button
               onClick={addStop}
-              className="neumorphic-button bg-green-500 text-white px-6 py-3 rounded-xl hover:bg-green-600"
+              className="neumorphic-button-green px-6 py-3 rounded-xl text-base font-semibold"
             >
               <Plus className="w-4 h-4 mr-2" />
               Add Stop
@@ -554,7 +556,7 @@ export default function TourCreatorPage() {
           <Button
             onClick={saveTour}
             disabled={isCreating || !tourData.title || stops.length === 0}
-            className="neumorphic-button bg-blue-500 text-white px-8 py-4 rounded-2xl text-lg font-semibold hover:bg-blue-600 disabled:opacity-50"
+            className="neumorphic-button-blue px-8 py-4 rounded-2xl text-lg font-semibold disabled:opacity-50"
           >
             {isCreating ? (
               <>

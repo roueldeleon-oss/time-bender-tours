@@ -54,7 +54,7 @@ export default function LocationSearch({ onLocationSelected, placeholder = "Sear
         <button
           onClick={search}
           type="button"
-          className="neumorphic-button bg-blue-500 text-white px-4 py-2 rounded-xl flex items-center gap-1 text-sm font-medium"
+          className="neumorphic-button-blue px-5 py-2 rounded-xl flex items-center gap-1 text-sm font-semibold"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
           Search
