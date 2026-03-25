@@ -192,9 +192,23 @@ export default function TourCreatorPage() {
         creator_name: user.full_name || user.email
       });
 
+      // Auto-create or update CreatorProfile
+      try {
+        const existing = await base44.entities.CreatorProfile.filter({ user_id: user.id });
+        if (existing.length === 0) {
+          await base44.entities.CreatorProfile.create({
+            user_id: user.id,
+            display_name: user.full_name || user.email,
+            tip_jar_enabled: true
+          });
+        }
+      } catch (e) {
+        console.warn('Could not create creator profile', e);
+      }
+
       // Create all stops
       for (const stop of stops) {
-        await base44.entities.TourStop.create({ // Updated to use base44.entities.TourStop
+        await base44.entities.TourStop.create({
           ...stop,
           tour_id: newTour.id,
           cluster: 'main'

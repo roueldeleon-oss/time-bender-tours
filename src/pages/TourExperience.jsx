@@ -13,6 +13,7 @@ import TourCollaboration from '../components/social/TourCollaboration';
 import TourReviews from '../components/tours/TourReviews';
 import AIReviewSummary from '../components/tours/AIReviewSummary';
 import TourSharing from '../components/social/TourSharing';
+import TipCreatorSection from '../components/creator/TipCreatorSection';
 
 export default function TourExperiencePage() {
   const urlParams = new URLSearchParams(window.location.search);
@@ -481,6 +482,11 @@ export default function TourExperiencePage() {
             tourTitle={tour.title}
             tourDescription={tour.description}
           />
+        )}
+
+        {/* Tip Creator - community tours only */}
+        {!showNavigator && tour?.tour_type === 'user_created' && (
+          <TipCreatorSection tour={tour} user={user} />
         )}
 
         {/* Reviews Section */}
