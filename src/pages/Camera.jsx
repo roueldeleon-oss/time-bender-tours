@@ -427,6 +427,7 @@ export default function CameraPage() {
           <div>
             <h1 className="text-3xl font-bold text-gray-800">Time Bender Camera</h1>
             <p className="text-gray-600">Discover the stories around you</p>
+            <p className="text-xs text-amber-600 mt-1">📍 Our AI tour guide currently knows Atlanta best. More cities are coming soon.</p>
           </div>
         </div>
 
@@ -527,9 +528,10 @@ export default function CameraPage() {
           </div>
           
           <h2 className="text-2xl font-bold text-gray-800 mb-4">Capture a Location</h2>
-          <p className="text-gray-600 mb-6">
+          <p className="text-gray-600 mb-2">
             Take a photo of a landmark, building, or area to discover its {selectedPresets.length === 1 ? selectedPresets[0].toLowerCase() : 'selected'} stories
           </p>
+          <p className="text-xs text-amber-600 mb-6">📍 Our AI tour guide currently knows Atlanta best. More cities are coming soon.</p>
 
           {/* Two separate inputs: camera and gallery */}
           <input
