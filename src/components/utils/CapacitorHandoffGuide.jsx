@@ -127,3 +127,84 @@ Defined in `functions/stripeWebhook.js`:
 6. Check **Dashboard → Code → Functions → stripeWebhook** logs for confirmation
 
 For native app testing, verify the system browser opens (not WebView) and the app resumes correctly after payment.
+
+---
+
+## Native In-App Purchases (iOS & Android) — Staged for Mobile Release
+
+> **Status: Not yet implemented. Staged for the Capacitor mobile build phase.**
+> The current Stripe integration handles all web payments. When mobile apps are submitted to the App Store and Google Play, Apple and Google require their own native payment systems for digital content purchased within the app.
+
+### How It Will Work
+
+#### 1. Product Setup (One-time, before submission)
+
+**Apple App Store Connect:**
+- Log in to [appstoreconnect.apple.com](https://appstoreconnect.apple.com)
+- Navigate to your app → **In-App Purchases** → Create each product
+- Use Product IDs that match the `store_sku_ios` field in the `Product` entity (e.g. `com.timebendertours.neighborhoods`)
+
+**Google Play Console:**
+- Log in to [play.google.com/console](https://play.google.com/console)
+- Navigate to **Monetize → Products → In-app products**
+- Use Product IDs that match `store_sku_android` in the `Product` entity
+
+#### 2. Install the IAP Plugin
+
+```bash
+npm install @capgo/capacitor-purchases
+npx cap sync
+```
+
+This plugin provides a single unified API that wraps both **Apple StoreKit** and **Google Play Billing**.
+
+#### 3. Purchase Flow (Frontend)
+
+Replace `CheckoutButton.jsx` with a platform-aware version:
+
+```
+User taps "Buy"
+  → Detect platform: Capacitor.getPlatform() → 'ios' | 'android' | 'web'
+  → iOS/Android: call Purchases.getProducts([store_sku]) → native payment sheet appears
+  → User completes payment (Apple/Google handle all UI and fraud)
+  → Plugin returns a receipt/purchase token
+  → App sends receipt to backend (validateMobilePurchase function)
+  → Backend validates with Apple/Google servers
+  → Backend writes UserEntitlement record (same as Stripe webhook does today)
+  → User sees content unlocked
+```
+
+#### 4. Backend Validation (To Be Built)
+
+Create a new backend function `functions/validateMobilePurchase.js`:
+
+- **iOS**: Send receipt to `https://buy.itunes.apple.com/verifyReceipt` with your shared secret
+- **Android**: Use Google Play Developer API to verify the purchase token
+- On success: create a `Purchase` record and `UserEntitlement` records — identical structure to what `stripeWebhook.js` does today
+
+#### 5. Entitlement Architecture (Already Compatible)
+
+The `UserEntitlement` entity already has a `source` field with values `ios`, `android`, `web`. No schema changes needed — the mobile purchases simply use the appropriate source value.
+
+| Platform | Payment Handler | Entitlement Source |
+|----------|----------------|-------------------|
+| Web | Stripe webhook | `web` |
+| iOS App | Apple StoreKit + `validateMobilePurchase` | `ios` |
+| Android App | Google Play Billing + `validateMobilePurchase` | `android` |
+
+#### 6. Implementation Checklist (When Ready)
+
+- [ ] Set up products in App Store Connect (match `store_sku_ios` values)
+- [ ] Set up products in Google Play Console (match `store_sku_android` values)
+- [ ] Install `@capgo/capacitor-purchases` and sync
+- [ ] Update `CheckoutButton.jsx` to detect platform and route to IAP vs Stripe
+- [ ] Build `functions/validateMobilePurchase.js` backend function
+- [ ] Add Apple shared secret and Google service account key as secrets
+- [ ] Test on physical iOS device (StoreKit sandbox) and Android device (Play test track)
+- [ ] Confirm `UserEntitlement` records are created correctly post-purchase
+
+#### Important Notes
+
+- Apple takes **30%** (15% for small developers) and Google takes **15-30%** of every in-app purchase
+- Stripe cannot be used for digital content purchases within iOS/Android apps per Apple/Google policy — it can only be used for physical goods or web purchases
+- The web version can continue using Stripe indefinitely; only the native app builds require native IAP
