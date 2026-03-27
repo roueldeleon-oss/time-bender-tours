@@ -531,7 +531,12 @@ export default function CameraPage() {
           <p className="text-gray-600 mb-2">
             Take a photo of a landmark, building, or area to discover its {selectedPresets.length === 1 ? selectedPresets[0].toLowerCase() : 'selected'} stories
           </p>
-          <p className="text-xs text-amber-600 mb-6">📍 Our AI tour guide currently knows Atlanta best. More cities are coming soon.</p>
+          <p className="text-xs text-amber-600 mb-4">📍 Our AI tour guide currently knows Atlanta best. More cities are coming soon.</p>
+          <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-6 text-left">
+            <p className="text-xs text-amber-800 leading-relaxed">
+              <span className="font-semibold">⚠️ AI Disclaimer:</span> Our AI does its best to identify locations and provide historical context, but results may not always be accurate. Please verify important details independently. Confidence scores are estimates only.
+            </p>
+          </div>
 
           {/* Two separate inputs: camera and gallery */}
           <input
@@ -612,6 +617,9 @@ export default function CameraPage() {
           
           <p className="text-xs text-gray-500 mt-4">
             For best results, allow location access and capture the entire front of the building.
+          </p>
+          <p className="text-xs text-amber-700 mt-2">
+            ⚠️ AI identifications are best-effort estimates and may contain errors. Always verify with a secondary source.
           </p>
         </div>
 
