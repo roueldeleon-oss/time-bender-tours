@@ -3,6 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Camera, Loader2, MapPin, Clock, Sparkles, ArrowLeft, AlertCircle, Ghost, Layers, Check, ChevronDown } from 'lucide-react';
 import { UploadFile, InvokeLLM, GenerateImage } from '@/integrations/Core';
+import { Camera as NativeCamera, Platform } from '@/components/utils/NativePlugins';
+import PermissionRequest from '@/components/utils/PermissionRequest';
 import { InfoSpot } from '@/entities/InfoSpot';
 import { User } from '@/entities/User';
 import { AuditEvent } from '@/entities/AuditEvent';
@@ -99,12 +101,11 @@ export default function CameraPage() {
   const [infospots, setInfospots] = useState([]);
   const [selectedInfospot, setSelectedInfospot] = useState(null);
   const [error, setError] = useState('');
-  const fileInputRef = useRef(null);
   const [currentUser, setCurrentUser] = useState(null);
   const [hasProPack, setHasProPack] = useState(false);
-  const [hasHauntedLens, setHasHauntedLens] = useState(false); // New state for Haunted Lens
-  const [proMode, setProMode] = useState(null); // 'split-view' | 'ghost'
-  const [hauntedMode, setHauntedMode] = useState(false); // New state for Haunted Mode
+  const [hasHauntedLens, setHasHauntedLens] = useState(false);
+  const [proMode, setProMode] = useState(null);
+  const [hauntedMode, setHauntedMode] = useState(false);
   const [showProPaywall, setShowProPaywall] = useState(false);
   const [showHauntedPaywall, setShowHauntedPaywall] = useState(false);
   const [selectedOverlay, setSelectedOverlay] = useState(null);
@@ -113,6 +114,9 @@ export default function CameraPage() {
   const [showARView, setShowARView] = useState(false);
   const [currentLocation, setCurrentLocation] = useState(null);
   const [nearbyTourStop, setNearbyTourStop] = useState(null);
+  const [showCameraPermPrompt, setShowCameraPermPrompt] = useState(false);
+  const [showLocationPermPrompt, setShowLocationPermPrompt] = useState(false);
+  const [pendingCapture, setPendingCapture] = useState(null);
 
 
   const presets = ['Historical', 'Sports', 'Unusual/Funny', 'Restaurants & Bars', 'Events/Conventions'];
@@ -240,24 +244,71 @@ export default function CameraPage() {
   };
 
 
-  const handleFileInput = (e) => {
-    const file = e.target.files[0];
-    // Reset so same file can be selected again
-    e.target.value = '';
-    if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        setError('Image too large. Please choose an image smaller than 5MB.');
-        return;
+  const executeCapture = async (type) => {
+    setSelectedInfospot(null);
+    setError('');
+    const result = type === 'camera'
+      ? await NativeCamera.takePicture({ quality: 85 })
+      : await NativeCamera.pickFromGallery({ quality: 85 });
+
+    if (!result.success) {
+      if (result.error && !result.error.toLowerCase().includes('cancel')) {
+        setError('Could not access camera. Please check your permissions in Settings.');
       }
-      // Clear previous result when starting a new capture
-      setSelectedInfospot(null);
-      handleImageCapture(file);
+      return;
     }
+
+    let file;
+    if (result.file) {
+      // Web fallback provides the File object directly
+      file = result.file;
+    } else {
+      // Native: convert URI (webPath) to File
+      const response = await fetch(result.uri);
+      const blob = await response.blob();
+      file = new File([blob], 'photo.jpg', { type: blob.type || 'image/jpeg' });
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Image too large. Please choose an image smaller than 5MB.');
+      return;
+    }
+    handleImageCapture(file);
+  };
+
+  const handleCapture = async (type) => {
+    if (Platform.isNative() && !sessionStorage.getItem('camera_perm_shown')) {
+      setPendingCapture(type);
+      setShowCameraPermPrompt(true);
+      return;
+    }
+    await executeCapture(type);
+  };
+
+  const handleCameraPermGrant = async () => {
+    sessionStorage.setItem('camera_perm_shown', '1');
+    if (window.Capacitor?.Plugins?.Camera) {
+      await window.Capacitor.Plugins.Camera.requestPermissions().catch(() => {});
+    }
+    const type = pendingCapture;
+    setPendingCapture(null);
+    setShowCameraPermPrompt(false);
+    if (type) await executeCapture(type);
+  };
+
+  const handleLocationPermGrant = async () => {
+    sessionStorage.setItem('location_perm_shown', '1');
+    setShowLocationPermPrompt(false);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => setCurrentLocation({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+      () => {},
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
   };
 
   const handleTryAgain = () => {
     setError('');
-    fileInputRef.current?.click();
+    handleCapture('camera');
   };
 
   const handleCancel = () => {
@@ -293,21 +344,18 @@ export default function CameraPage() {
         console.error('Error loading infospots:', error);
       }
 
-      // Get current location for AR
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setCurrentLocation({
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude
-          });
-        },
-        (error) => {
-          console.warn('Location access denied:', error);
-        }
-      );
-    };
-    loadData();
-  }, []);
+      // Get current location — show pre-permission prompt on native (first time only)
+      if (Platform.isNative() && !sessionStorage.getItem('location_perm_shown')) {
+        setShowLocationPermPrompt(true);
+      } else {
+        navigator.geolocation.getCurrentPosition(
+          (position) => setCurrentLocation({ latitude: position.coords.latitude, longitude: position.coords.longitude }),
+          (error) => console.warn('Location access denied:', error)
+        );
+      }
+      };
+      loadData();
+      }, []);
 
   const handleUnlockProPack = async () => {
     if (!currentUser) {
@@ -538,23 +586,6 @@ export default function CameraPage() {
             </p>
           </div>
 
-          {/* Two separate inputs: camera and gallery */}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={handleFileInput}
-            className="hidden"
-          />
-          <input
-            id="galleryInput"
-            type="file"
-            accept="image/*"
-            onChange={handleFileInput}
-            className="hidden"
-          />
-
           {isProcessing ? (
             <div className="space-y-4">
               {/* Step progress */}
@@ -599,14 +630,14 @@ export default function CameraPage() {
           ) : (
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button
-                onClick={() => fileInputRef.current?.click()}
+                onClick={() => handleCapture('camera')}
                 className="neumorphic-button-blue px-10 py-5 rounded-2xl text-xl font-bold flex items-center gap-3 w-full sm:w-auto justify-center"
               >
                 <Camera className="w-6 h-6" />
                 Take Photo
               </Button>
               <Button
-                onClick={() => document.getElementById('galleryInput')?.click()}
+                onClick={() => handleCapture('gallery')}
                 className="neumorphic-button-secondary bg-[#e0e0e0] text-gray-700 px-8 py-4 rounded-2xl text-lg font-semibold transition-all duration-300 flex items-center gap-3"
               >
                 <Layers className="w-6 h-6" />
@@ -622,6 +653,22 @@ export default function CameraPage() {
             ⚠️ AI identifications are best-effort estimates and may contain errors. Always verify with a secondary source.
           </p>
         </div>
+
+        {/* Permission Pre-Prompts */}
+        <PermissionRequest
+          permissionType="camera"
+          isOpen={showCameraPermPrompt}
+          onClose={() => { setShowCameraPermPrompt(false); setPendingCapture(null); }}
+          onGrant={handleCameraPermGrant}
+          onDeny={() => { setShowCameraPermPrompt(false); setPendingCapture(null); }}
+        />
+        <PermissionRequest
+          permissionType="location"
+          isOpen={showLocationPermPrompt}
+          onClose={() => { sessionStorage.setItem('location_perm_shown', '1'); setShowLocationPermPrompt(false); }}
+          onGrant={handleLocationPermGrant}
+          onDeny={() => { sessionStorage.setItem('location_perm_shown', '1'); setShowLocationPermPrompt(false); }}
+        />
 
         {/* Pro Pack Offer */}
         {currentUser && !hasProPack && currentUser.role !== 'admin' && (
