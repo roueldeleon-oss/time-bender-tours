@@ -1,18 +1,18 @@
-
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Play, MapPin, Clock, Route, Star } from 'lucide-react';
+import { ArrowLeft, Play, MapPin, Clock, Route, Star, Lock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
-import { AuditEvent } from '@/entities/AuditEvent';
-import { User } from '@/entities/User';
+import { base44 } from '@/api/base44Client';
+import CheckoutButton from '../components/checkout/CheckoutButton';
 
 export default function TransformationAtlantaPage() {
     const [selectedMode, setSelectedMode] = useState('walk');
     const [selectedCluster, setSelectedCluster] = useState('both');
     const [user, setUser] = useState(null);
+    const [hasAccess, setHasAccess] = useState(false);
 
     const tourModes = {
         walk: { label: 'Walking', time: '2.5–3.5 hrs', icon: '🚶‍♂️', color: 'bg-green-100 text-green-700' },
@@ -28,32 +28,27 @@ export default function TransformationAtlantaPage() {
     };
 
     useEffect(() => {
-        const fetchUser = async () => {
-            try {
-                const currentUser = await User.me();
+        base44.auth.me()
+            .then((currentUser) => {
                 setUser(currentUser);
-                AuditEvent.create({ 
-                    event_name: 'tour_page_view', 
-                    user_email: currentUser.email, 
-                    properties: { tour: 'transformation_atlanta' } 
-                });
-            } catch (error) {
-                console.log("User not logged in");
-            }
-        };
-        fetchUser();
+                const access = currentUser.role === 'admin' ||
+                    (currentUser.unlocked_packs || []).includes('transformation_atlanta_v1');
+                setHasAccess(access);
+                base44.entities.AuditEvent.create({
+                    event_name: 'tour_page_view',
+                    user_email: currentUser.email,
+                    properties: { tour: 'transformation_atlanta' }
+                }).catch(() => {});
+            })
+            .catch(() => { setUser(null); setHasAccess(false); });
     }, []);
 
     const handleStartTour = () => {
-        AuditEvent.create({ 
-            event_name: 'tour_started', 
-            user_email: user?.email || 'anonymous', 
-            properties: { 
-                tour: 'transformation_atlanta',
-                mode: selectedMode,
-                cluster: selectedCluster
-            } 
-        });
+        base44.entities.AuditEvent.create({
+            event_name: 'tour_started',
+            user_email: user?.email || 'anonymous',
+            properties: { tour: 'transformation_atlanta', mode: selectedMode, cluster: selectedCluster }
+        }).catch(() => {});
     };
 
     return (
@@ -218,17 +213,40 @@ export default function TransformationAtlantaPage() {
                     </p>
                 </div>
 
-                {/* Start Tour Button */}
+                {/* Start Tour Button — gated by entitlement */}
                 <div className="text-center">
-                    <Link to={createPageUrl('TourExperience?tour_id=transformation_atlanta')}>
-                        <Button 
-                            onClick={handleStartTour}
-                            className="neumorphic-button bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 sm:px-10 py-3 sm:py-4 rounded-2xl text-base sm:text-lg font-bold hover:from-purple-600 hover:to-pink-600 transition-all duration-300 flex items-center gap-3 mx-auto"
+                    {hasAccess ? (
+                        <Link to={createPageUrl('TourExperience?tour_id=transformation_atlanta')}>
+                            <Button
+                                onClick={handleStartTour}
+                                className="neumorphic-button bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 sm:px-10 py-3 sm:py-4 rounded-2xl text-base sm:text-lg font-bold hover:from-purple-600 hover:to-pink-600 transition-all duration-300 flex items-center gap-3 mx-auto"
+                            >
+                                <Play className="w-5 h-5 sm:w-6 sm:h-6" />
+                                Start Transformation Atlanta Tour
+                            </Button>
+                        </Link>
+                    ) : !user ? (
+                        <Button
+                            onClick={() => base44.auth.redirectToLogin(window.location.href)}
+                            className="neumorphic-button bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 sm:px-10 py-3 sm:py-4 rounded-2xl text-base sm:text-lg font-bold flex items-center gap-3 mx-auto"
                         >
-                            <Play className="w-5 h-5 sm:w-6 sm:h-6" />
-                            Start Transformation Atlanta Tour
+                            <Lock className="w-5 h-5" />
+                            Sign In to Unlock — $3.99
                         </Button>
-                    </Link>
+                    ) : (
+                        <div className="flex flex-col items-center gap-3">
+                            <p className="text-gray-600 font-medium">Unlock this add-on to start exploring</p>
+                            <CheckoutButton
+                                sku="addon_transformation_atlanta"
+                                productName="Transformation Atlanta"
+                                price={3.99}
+                                className="neumorphic-button bg-gradient-to-r from-purple-500 to-pink-500 text-white px-10 py-4 rounded-2xl text-lg font-bold flex items-center gap-3"
+                            >
+                                <Lock className="w-5 h-5" />
+                                Unlock for $3.99
+                            </CheckoutButton>
+                        </div>
+                    )}
                     <p className="text-sm text-gray-500 mt-4">
                         Estimated time with selected options: <strong>{tourModes[selectedMode].time}</strong>
                     </p>
