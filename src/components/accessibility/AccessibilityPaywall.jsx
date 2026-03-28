@@ -50,7 +50,7 @@ export default function AccessibilityPaywall({ onClose, onPurchase, onRestore })
             </p>
             <div className="mt-4">
               <Badge className="bg-blue-600 text-white text-xl px-6 py-2">
-                $0.99
+                $2.99
               </Badge>
               <span className="text-gray-500 text-sm ml-2">one-time purchase</span>
             </div>
@@ -101,7 +101,7 @@ export default function AccessibilityPaywall({ onClose, onPurchase, onRestore })
               onClick={onPurchase}
               className="w-full bg-blue-600 hover:bg-blue-700 text-white py-6 text-lg font-semibold"
             >
-              Unlock for $0.99
+              Unlock for $2.99
             </Button>
             
             <Button

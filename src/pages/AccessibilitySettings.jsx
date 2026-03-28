@@ -23,7 +23,7 @@ export default function AccessibilitySettings() {
         const currentUser = await base44.auth.me();
         setUser(currentUser);
         const packs = currentUser.unlocked_packs || [];
-        if (packs.includes('accessibility_enhancements_plus_v1')) {
+        if (currentUser.role === 'admin' || packs.includes('accessibility_enhancements_plus_v1')) {
           setHasPlus(true);
         }
 
@@ -134,15 +134,25 @@ export default function AccessibilitySettings() {
       }
       const response = await base44.functions.invoke('createCheckout', {
         sku: 'addon_accessibility_plus',
-        successUrl: `${window.location.origin}/Success?product=Accessibility+Enhancements+Plus`,
+        successUrl: `${window.location.origin}/Success?sku=addon_accessibility_plus`,
         cancelUrl: window.location.href,
       });
       if (response.data?.url) window.location.href = response.data.url;
     }
   };
 
-  const handleRestore = () => {
-    alert('Restore purchase would check for existing receipts. This requires IAP integration.');
+  const handleRestore = async () => {
+    const { restorePurchases } = await import('../components/utils/IAPPurchase');
+    const result = await restorePurchases();
+    if (result.success) {
+      const refreshed = await base44.auth.me();
+      setUser(refreshed);
+      setHasPlus(refreshed.role === 'admin' || (refreshed.unlocked_packs || []).includes('accessibility_enhancements_plus_v1'));
+      setShowPaywall(false);
+      alert(`Restored ${result.count} purchase(s) successfully.`);
+    } else {
+      alert(result.error || 'No purchases found to restore.');
+    }
   };
 
   if (!user || !profile) {
@@ -195,7 +205,7 @@ export default function AccessibilitySettings() {
                   Premium Enhancements
                 </h3>
                 {!hasPlus && (
-                  <Badge className="bg-blue-600 text-white">$0.99</Badge>
+                  <Badge className="bg-blue-600 text-white">$2.99</Badge>
                 )}
               </div>
 
@@ -313,7 +323,7 @@ export default function AccessibilitySettings() {
                   onClick={() => setShowPaywall(true)}
                   className="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white py-4"
                 >
-                  Unlock Premium Features for $0.99
+                  Unlock Premium Features for $2.99
                 </Button>
               )}
             </div>
