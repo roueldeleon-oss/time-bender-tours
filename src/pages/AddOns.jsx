@@ -258,8 +258,8 @@ export default function AddOnsPage() {
   const LAUNCH_PACK_IDS = [
     'neighborhoods_food_photo_pack',
     'transformation_atlanta_v1',
-    'accessibility_enhancements_plus_v1',
-    'creator_tip_jar_unlockables_v1'
+    'accessibility_enhancements_plus_v1'
+    // 'creator_tip_jar_unlockables_v1' -- hidden until tip payment flow is ready
   ];
 
   const filteredPacks = (selectedCategory === 'all'
