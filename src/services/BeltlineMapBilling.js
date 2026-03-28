@@ -1,0 +1,123 @@
+/**
+ * BeltlineMapBilling — purchase abstraction layer
+ * Provider adapters: apple_iap | google_play | stripe_web | admin_grant
+ * Add native StoreKit / Play Billing adapters here without touching the rest of the app.
+ */
+import { base44 } from '@/api/base44Client';
+import { createCheckout } from '@/functions/createCheckout';
+
+export const FEATURE_KEY = 'beltline_interactive_map';
+export const ENTITLEMENT_ID = `feature:${FEATURE_KEY}`;
+export const PRICE_USD = 3.99;
+export const PRICE_DISPLAY = '$3.99';
+export const SKU = 'feature_beltline_interactive_map';
+
+// ─── Product details ────────────────────────────────────────────────────────
+export function getProductDetails() {
+  return {
+    feature_key: FEATURE_KEY,
+    entitlement_id: ENTITLEMENT_ID,
+    title: 'Beltline Interactive Map',
+    description: 'Full interactive Beltline map with clickable stops, route overlays, and deeper discovery.',
+    price_usd: PRICE_USD,
+    price_display: PRICE_DISPLAY,
+    sku: SKU,
+    purchase_type: 'one_time_lifetime',
+    restore_supported: true,
+  };
+}
+
+// ─── Verify entitlement (server-side source of truth) ───────────────────────
+export async function verifyEntitlement() {
+  try {
+    const user = await base44.auth.me();
+    if (!user) return { active: false, entitlement: null, user: null };
+
+    // Admin bypass
+    if (user.role === 'admin') return { active: true, entitlement: null, user, isAdmin: true };
+
+    const entitlements = await base44.entities.UserEntitlement.filter({
+      user_id: user.id,
+      status: 'active',
+    });
+
+    const match = entitlements.find(e =>
+      e.entitlement_id === ENTITLEMENT_ID ||
+      e.entitlement_id === 'feature:atlanta_interactive_map' // legacy compat
+    );
+
+    return { active: !!match, entitlement: match || null, user };
+  } catch {
+    return { active: false, entitlement: null, user: null };
+  }
+}
+
+// ─── Sync / refresh entitlements ────────────────────────────────────────────
+export async function syncEntitlements() {
+  return verifyEntitlement();
+}
+
+// ─── Purchase (web: Stripe | native: IAP adapter) ───────────────────────────
+export async function purchaseFeature({ successUrl, cancelUrl, sourceSurface = 'paywall' } = {}) {
+  const platform = detectPlatform();
+
+  base44.analytics.track({
+    eventName: 'beltline_map_purchase_started',
+    properties: { feature_key: FEATURE_KEY, platform, price: PRICE_DISPLAY, source_surface: sourceSurface },
+  });
+
+  if (platform === 'ios') {
+    // Future: window.webkit.messageHandlers.iap.postMessage({ sku: SKU })
+    throw new Error('ios_iap_not_implemented');
+  }
+
+  if (platform === 'android') {
+    // Future: Android.purchaseProduct(SKU)
+    throw new Error('android_iap_not_implemented');
+  }
+
+  // Web: Stripe checkout
+  const response = await createCheckout({
+    sku: SKU,
+    productName: 'Beltline Interactive Map',
+    price: PRICE_DISPLAY,
+    successUrl: successUrl || window.location.href,
+    cancelUrl: cancelUrl || window.location.href,
+  });
+
+  if (response?.data?.url) {
+    window.location.href = response.data.url;
+  } else {
+    throw new Error('checkout_url_missing');
+  }
+}
+
+// ─── Restore purchases ───────────────────────────────────────────────────────
+export async function restorePurchases() {
+  base44.analytics.track({
+    eventName: 'beltline_map_restore_started',
+    properties: { feature_key: FEATURE_KEY },
+  });
+
+  const result = await syncEntitlements();
+
+  base44.analytics.track({
+    eventName: result.active ? 'beltline_map_restore_completed' : 'beltline_map_restore_failed',
+    properties: { feature_key: FEATURE_KEY, found: result.active },
+  });
+
+  return result;
+}
+
+// ─── Platform detection ──────────────────────────────────────────────────────
+function detectPlatform() {
+  if (typeof window === 'undefined') return 'web';
+  const ua = navigator.userAgent || '';
+  if (/iPhone|iPad|iPod/.test(ua)) return 'ios';
+  if (/Android/.test(ua)) return 'android';
+  return 'web';
+}
+
+export function getPlatform() {
+  return detectPlatform();
+}

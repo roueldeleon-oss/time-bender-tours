@@ -24,6 +24,7 @@ const ENTITLEMENT_MAP = {
   'addon_friends_teams_mode': { type: 'feature', feature_flag: 'friends_teams_mode' },
   'addon_creator_tipjar_unlockables': { type: 'feature', feature_flag: 'creator_tipjar' },
   'feature_atlanta_interactive_map': { type: 'feature', feature_flag: 'atlanta_interactive_map' },
+  'feature_beltline_interactive_map': { type: 'feature', feature_flag: 'beltline_interactive_map' },
   'addon_transformation_atlanta': { type: 'feature', feature_flag: 'transformation_atlanta' },
 };
 
@@ -37,6 +38,7 @@ const PACK_ID_MAP = {
   'addon_haunted_atl_lens': 'haunted_atl_lens_v1',
   'addon_time_capsule_keepsake': 'time_capsule_keepsake_v1',
   'addon_friends_teams_mode': 'friends_teams_mode_v1',
+  'feature_beltline_interactive_map': 'beltline_interactive_map_v1',
 };
 
 Deno.serve(async (req) => {
