@@ -64,7 +64,7 @@ export default function TipCreatorSection({ tour, user }) {
       }
       const response = await base44.functions.invoke('createCheckout', {
         sku: 'addon_creator_tipjar_unlockables',
-        successUrl: `${window.location.origin}/Success?product=Creator+Tip+Jar`,
+        successUrl: `${window.location.origin}/Success?sku=addon_creator_tipjar_unlockables`,
         cancelUrl: window.location.href,
       });
       if (response.data?.url) window.location.href = response.data.url;
@@ -113,7 +113,16 @@ export default function TipCreatorSection({ tour, user }) {
         <CreatorTipJarPaywall
           onClose={() => setShowPaywall(false)}
           onPurchase={handleUnlockTipping}
-          onRestore={() => alert('Restore requires IAP integration.')}
+          onRestore={async () => {
+          const { restorePurchases } = await import('../utils/IAPPurchase');
+          const result = await restorePurchases();
+          if (result.success) {
+            setShowPaywall(false);
+            window.location.reload();
+          } else {
+            alert(result.error || 'No purchases found to restore.');
+          }
+        }}
         />
       )}
     </div>

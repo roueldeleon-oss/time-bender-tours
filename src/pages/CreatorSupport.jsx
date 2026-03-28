@@ -28,7 +28,7 @@ export default function CreatorSupportPage() {
         const currentUser = await base44.auth.me();
         setUser(currentUser);
         const packs = currentUser.unlocked_packs || [];
-        if (packs.includes('creator_tip_jar_unlockables_v1')) {
+        if (currentUser.role === 'admin' || packs.includes('creator_tip_jar_unlockables_v1')) {
           setHasTipJar(true);
         }
       } catch (error) {
@@ -161,12 +161,31 @@ export default function CreatorSupportPage() {
       setHasTipJar(true);
       setShowPaywall(false);
     } else {
-      alert('Purchase flow would be triggered here. This requires IAP integration.');
+      if (window !== window.top) {
+        alert('Checkout is only available in the published app.');
+        return;
+      }
+      const response = await base44.functions.invoke('createCheckout', {
+        sku: 'addon_creator_tipjar_unlockables',
+        successUrl: `${window.location.origin}/Success?sku=addon_creator_tipjar_unlockables`,
+        cancelUrl: window.location.href,
+      });
+      if (response.data?.url) window.location.href = response.data.url;
     }
   };
 
-  const handleRestore = () => {
-    alert('Restore purchase would check for existing receipts. This requires IAP integration.');
+  const handleRestore = async () => {
+    const { restorePurchases } = await import('../components/utils/IAPPurchase');
+    const result = await restorePurchases();
+    if (result.success) {
+      const refreshed = await base44.auth.me();
+      setUser(refreshed);
+      setHasTipJar(refreshed.role === 'admin' || (refreshed.unlocked_packs || []).includes('creator_tip_jar_unlockables_v1'));
+      setShowPaywall(false);
+      alert(`Restored ${result.count} purchase(s) successfully.`);
+    } else {
+      alert(result.error || 'No purchases found to restore.');
+    }
   };
 
   if (!user) {
