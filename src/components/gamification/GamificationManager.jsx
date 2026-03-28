@@ -1,5 +1,32 @@
 import { base44 } from '@/api/base44Client';
 
+// Rewards granted automatically when milestones are hit
+const ACHIEVEMENT_REWARDS = {
+  early_adopter: 'addon_pro_photo_tools',       // Early Adopter badge → free Pro Photo Tools
+  tour_legend: 'neighborhoods_food_photo_pack'   // Tour Legend (50 tours) → free Neighborhoods pack
+};
+
+const STREAK_REWARDS = {
+  7: 'reward_streak7_map_skin'   // 7-day streak → unlocks themed map skin
+};
+
+const LEVEL_REWARDS = {
+  5: 'reward_level5_bonus_map'   // Level 5 → unlocks bonus neighborhood map layer
+};
+
+// Grant a pack/reward to the current user's unlocked_packs
+async function grantPackReward(packId) {
+  try {
+    const user = await base44.auth.me();
+    const current = user.unlocked_packs || [];
+    if (current.includes(packId)) return; // already granted
+    await base44.auth.updateMe({ unlocked_packs: [...current, packId] });
+    console.log(`[Gamification] Reward granted: ${packId}`);
+  } catch (e) {
+    console.warn('[Gamification] Could not grant reward:', e);
+  }
+}
+
 // Points awarded for different actions
 export const POINTS = {
   // Tours
@@ -214,7 +241,15 @@ export async function awardPoints(userEmail, pointType, customPoints = null) {
   // Calculate new level (100 points per level)
   const newLevel = Math.floor(newTotalPoints / 100) + 1;
   const leveledUp = newLevel > (progress.level || 1);
-  
+  const oldLevel = progress.level || 1;
+
+  // Grant level milestone rewards
+  for (const [lvl, packId] of Object.entries(LEVEL_REWARDS)) {
+    if (oldLevel < Number(lvl) && newLevel >= Number(lvl)) {
+      await grantPackReward(packId);
+    }
+  }
+
   await base44.entities.UserProgress.update(progress.id, {
     total_points: newTotalPoints,
     level: newLevel,
@@ -294,6 +329,10 @@ export async function checkAchievements(userEmail) {
       
       // Award achievement points
       await awardPoints(userEmail, null, achievement.points);
+
+      // Grant any associated pack reward
+      const rewardPack = ACHIEVEMENT_REWARDS[achievement.achievement_id];
+      if (rewardPack) await grantPackReward(rewardPack);
     }
   }
   
@@ -336,9 +375,10 @@ export async function updateStreak(userEmail) {
     last_activity_date: today
   });
   
-  // Award streak bonuses
+  // Award streak bonuses + rewards
   if (newStreak === 7) {
     await awardPoints(userEmail, 'STREAK_BONUS_7');
+    if (STREAK_REWARDS[7]) await grantPackReward(STREAK_REWARDS[7]);
   } else if (newStreak === 30) {
     await awardPoints(userEmail, 'STREAK_BONUS_30');
   }
