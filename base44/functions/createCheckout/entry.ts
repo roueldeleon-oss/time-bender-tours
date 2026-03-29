@@ -13,7 +13,8 @@ const PRICE_MAP = {
   'addon_friends_teams_mode': 'price_1T1cs2D3ILkUkm0maW9RJRad',
   'addon_creator_tipjar_unlockables': 'price_1T1cs2D3ILkUkm0mGzJRewMA',
   'feature_atlanta_interactive_map': 'price_1T6DnUD3ILkUkm0mTotNOB1K',
-  'addon_transformation_atlanta': 'price_1T8XeqD3ILkUkm0m6qwwLsLY'
+  'addon_transformation_atlanta': 'price_1T8XeqD3ILkUkm0m6qwwLsLY',
+  'feature_beltline_interactive_map': 'price_1TGA4ID3ILkUkm0mB089lar6'
 };
 
 Deno.serve(async (req) => {
