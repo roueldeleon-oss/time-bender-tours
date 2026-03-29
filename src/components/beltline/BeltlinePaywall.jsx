@@ -14,6 +14,7 @@ const BULLETS = [
 
 export default function BeltlinePaywall({ onClose, onSuccess, sourceSurface = 'paywall' }) {
   const [state, setState] = useState('idle'); // idle | purchasing | success | failed | restoring | restore_done | restore_failed
+  const [errorMsg, setErrorMsg] = useState('');
 
   const handleTrack = (eventName, extra = {}) => {
     base44.analytics.track({
@@ -37,6 +38,8 @@ export default function BeltlinePaywall({ onClose, onSuccess, sourceSurface = 'p
       handleTrack('beltline_map_purchase_completed');
       setTimeout(() => onSuccess?.(), 1200);
     } catch (err) {
+      console.error('[BeltlinePaywall] purchaseFeature error:', err.message, err);
+      setErrorMsg(err.message || 'unknown');
       setState('failed');
       handleTrack('beltline_map_purchase_failed', { reason: err.message });
     }
@@ -116,7 +119,7 @@ export default function BeltlinePaywall({ onClose, onSuccess, sourceSurface = 'p
             {(state === 'failed' || state === 'restore_failed') && (
               <div className="flex items-center gap-2 bg-red-50 border border-red-200 rounded-xl px-3 py-2 mb-4 text-sm text-red-700">
                 <AlertCircle className="w-4 h-4 shrink-0" />
-                {state === 'failed' ? 'Purchase could not be completed. Please try again.' : 'No eligible purchase found. Complete a purchase to unlock.'}
+                {state === 'failed' ? `Purchase could not be completed: ${errorMsg || 'unknown error'}. Please try again.` : 'No eligible purchase found. Complete a purchase to unlock.'}
               </div>
             )}
 
