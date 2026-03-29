@@ -85,10 +85,18 @@ export async function purchaseFeature({ successUrl, cancelUrl, sourceSurface = '
     cancelUrl: cancelUrl || window.location.href,
   });
 
-  if (response?.data?.url) {
-    window.location.href = response.data.url;
-  } else {
-    throw new Error('checkout_url_missing');
+  const url = response?.data?.url;
+  if (!url) throw new Error('checkout_url_missing');
+
+  // Try top-level navigation first, fall back to new tab
+  try {
+    if (window.top && window.top !== window) {
+      window.open(url, '_blank');
+    } else {
+      window.location.href = url;
+    }
+  } catch (e) {
+    window.open(url, '_blank');
   }
 }
 
