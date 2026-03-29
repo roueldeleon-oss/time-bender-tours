@@ -98,6 +98,8 @@ export async function purchaseFeature({ successUrl, cancelUrl, sourceSurface = '
   } catch (e) {
     window.open(url, '_blank');
   }
+
+  return { redirecting: true };
 }
 
 // ─── Restore purchases ───────────────────────────────────────────────────────

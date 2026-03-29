@@ -26,19 +26,19 @@ export default function BeltlinePaywall({ onClose, onSuccess, sourceSurface = 'p
     handleTrack('beltline_map_unlock_cta_clicked');
     setState('purchasing');
     try {
-      await purchaseFeature({ sourceSurface });
-      // If we're still here (no redirect), assume success
+      const result = await purchaseFeature({ sourceSurface });
+      if (result?.redirecting) {
+        // User was sent to Stripe — reset so they can return and try again
+        setState('idle');
+        return;
+      }
+      // Native IAP completed in-app
       setState('success');
       handleTrack('beltline_map_purchase_completed');
       setTimeout(() => onSuccess?.(), 1200);
     } catch (err) {
-      if (err.message === 'ios_iap_not_implemented' || err.message === 'android_iap_not_implemented') {
-        setState('failed');
-        handleTrack('beltline_map_purchase_failed', { reason: err.message });
-      } else {
-        setState('failed');
-        handleTrack('beltline_map_purchase_failed', { reason: err.message });
-      }
+      setState('failed');
+      handleTrack('beltline_map_purchase_failed', { reason: err.message });
     }
   };
 
