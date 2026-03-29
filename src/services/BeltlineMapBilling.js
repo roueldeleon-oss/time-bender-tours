@@ -120,8 +120,12 @@ export async function restorePurchases() {
 }
 
 // ─── Platform detection ──────────────────────────────────────────────────────
+// Only return 'ios'/'android' when running inside a native Capacitor shell,
+// not just a mobile browser (which should use Stripe web checkout).
 function detectPlatform() {
   if (typeof window === 'undefined') return 'web';
+  const isNative = !!(window.Capacitor?.isNativePlatform?.());
+  if (!isNative) return 'web';
   const ua = navigator.userAgent || '';
   if (/iPhone|iPad|iPod/.test(ua)) return 'ios';
   if (/Android/.test(ua)) return 'android';
