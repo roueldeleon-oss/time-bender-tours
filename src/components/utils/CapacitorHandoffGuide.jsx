@@ -113,14 +113,17 @@ Defined in `functions/stripeWebhook.js`:
 | `addon_accessibility_plus` | `feature` | `feature:accessibility_plus` |
 | `addon_friends_teams_mode` | `feature` | `feature:friends_teams_mode` |
 | `addon_creator_tipjar_unlockables` | `feature` | `feature:creator_tipjar` |
-| `feature_atlanta_interactive_map` | `feature` | `feature:atlanta_interactive_map` |
+| `feature_beltline_interactive_map` | `feature` | `feature:beltline_interactive_map` |
+| `feature_atlanta_interactive_map` | `feature` | `feature:atlanta_interactive_map` _(legacy alias, still supported)_ |
 
 ---
 
 ## Testing Checklist
 
+> ⚠️ **Stripe is now in Live Mode** — real cards will be charged. Use a real card for end-to-end testing, or switch to test keys in secrets for sandbox testing.
+
 1. Click "Buy" on `/Pricing` or `/AddOns`
-2. Use test card `4242 4242 4242 4242` (any future date, any CVC)
+2. Complete checkout with a real card (Live Mode)
 3. Complete checkout → redirects to `/Success`
 4. Check **Dashboard → Data → Purchase** for a new record
 5. Check **Dashboard → Data → UserEntitlement** for granted entitlements
@@ -133,7 +136,21 @@ For native app testing, verify the system browser opens (not WebView) and the ap
 ## Native In-App Purchases (iOS & Android) — Staged for Mobile Release
 
 > **Status: Not yet implemented. Staged for the Capacitor mobile build phase.**
-> The current Stripe integration handles all web payments. When mobile apps are submitted to the App Store and Google Play, Apple and Google require their own native payment systems for digital content purchased within the app.
+> The current Stripe integration handles all web payments (including mobile browsers on Android/iOS Chrome). When mobile apps are submitted to the App Store and Google Play, Apple and Google require their own native payment systems for digital content purchased within the app.
+
+### ⚠️ Platform Detection — Important Fix (2026-03-29)
+
+`BeltlineMapBilling.js` (and all billing services) use `window.Capacitor?.isNativePlatform?.()` to determine whether to route to native IAP or Stripe:
+
+```js
+const isNative = !!(window.Capacitor?.isNativePlatform?.());
+if (!isNative) return 'web'; // → Stripe checkout
+```
+
+**This means:**
+- ✅ Android Chrome / iOS Safari (mobile browser) → Stripe web checkout
+- ✅ Capacitor native shell (real app build) → native IAP (when implemented)
+- ❌ **Do NOT** use `navigator.userAgent` Android/iOS detection alone — that would incorrectly block mobile browser users from purchasing via Stripe
 
 ### How It Will Work
 
@@ -160,12 +177,12 @@ This plugin provides a single unified API that wraps both **Apple StoreKit** and
 
 #### 3. Purchase Flow (Frontend)
 
-Replace `CheckoutButton.jsx` with a platform-aware version:
+Replace the IAP stubs in `BeltlineMapBilling.js` (and other billing services) with a platform-aware version:
 
 ```
 User taps "Buy"
-  → Detect platform: Capacitor.getPlatform() → 'ios' | 'android' | 'web'
-  → iOS/Android: call Purchases.getProducts([store_sku]) → native payment sheet appears
+  → Detect platform: window.Capacitor?.isNativePlatform?.() → true/false
+  → Native iOS/Android: call Purchases.getProducts([store_sku]) → native payment sheet appears
   → User completes payment (Apple/Google handle all UI and fraud)
   → Plugin returns a receipt/purchase token
   → App sends receipt to backend (validateMobilePurchase function)
@@ -188,16 +205,16 @@ The `UserEntitlement` entity already has a `source` field with values `ios`, `an
 
 | Platform | Payment Handler | Entitlement Source |
 |----------|----------------|-------------------|
-| Web | Stripe webhook | `web` |
-| iOS App | Apple StoreKit + `validateMobilePurchase` | `ios` |
-| Android App | Google Play Billing + `validateMobilePurchase` | `android` |
+| Web / Mobile Browser | Stripe webhook | `web` |
+| iOS App (Capacitor native) | Apple StoreKit + `validateMobilePurchase` | `ios` |
+| Android App (Capacitor native) | Google Play Billing + `validateMobilePurchase` | `android` |
 
 #### 6. Implementation Checklist (When Ready)
 
 - [ ] Set up products in App Store Connect (match `store_sku_ios` values)
 - [ ] Set up products in Google Play Console (match `store_sku_android` values)
 - [ ] Install `@capgo/capacitor-purchases` and sync
-- [ ] Update `CheckoutButton.jsx` to detect platform and route to IAP vs Stripe
+- [ ] Replace IAP stubs in billing services with `@capgo/capacitor-purchases` calls
 - [ ] Build `functions/validateMobilePurchase.js` backend function
 - [ ] Add Apple shared secret and Google service account key as secrets
 - [ ] Test on physical iOS device (StoreKit sandbox) and Android device (Play test track)
@@ -207,4 +224,4 @@ The `UserEntitlement` entity already has a `source` field with values `ios`, `an
 
 - Apple takes **30%** (15% for small developers) and Google takes **15-30%** of every in-app purchase
 - Stripe cannot be used for digital content purchases within iOS/Android apps per Apple/Google policy — it can only be used for physical goods or web purchases
-- The web version can continue using Stripe indefinitely; only the native app builds require native IAP
+- The web version (including mobile browsers) continues using Stripe indefinitely; only the native Capacitor app builds require native IAP

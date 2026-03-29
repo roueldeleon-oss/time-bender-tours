@@ -84,6 +84,10 @@ Utility functions for safely opening external URLs without trapping the user in 
 | `consumePendingCheckout()` | Reads + clears `pendingCheckout` from localStorage; invalid if > 30 min old |
 | `isNativePlatform()` | Returns `true` if running inside Capacitor native app |
 
+### Platform Detection in Billing Services
+
+> ⚠️ **Important**: All billing/payment services (e.g. `BeltlineMapBilling.js`) use `window.Capacitor?.isNativePlatform?.()` to detect whether to use native IAP vs Stripe web checkout. **Do NOT** rely on `navigator.userAgent` Android/iOS detection for payment routing — that would incorrectly block mobile browser users from Stripe checkout. The Capacitor flag is only `true` inside the actual native app shell.
+
 ---
 
 ## Layout Integration
@@ -166,6 +170,8 @@ npx cap open android  # opens Android Studio
 ---
 
 ## Deep Link / Stripe Return URL
+
+Stripe is currently in **Live Mode** — real payments are processed.
 
 Stripe redirects back to `https://yourapp.base44.app/Success?session_id=...`. On native, this URL loads back in the WebView since it's the app's own domain — no special universal link or intent filter config is needed for this flow. The `AppResumeHandler` handles entitlement refresh on resume.
 
