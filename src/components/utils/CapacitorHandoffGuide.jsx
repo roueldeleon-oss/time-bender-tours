@@ -118,6 +118,57 @@ Defined in `functions/stripeWebhook.js`:
 
 ---
 
+## Tour Instantiation Flow (Added 2026-04-02)
+
+When a user chooses to "Start" or "Customize" a base Tour, the app creates a personal, editable copy via the `instantiateTour` backend function. This preserves the immutable canonical Tour while giving each user their own mutable `UserItinerary`.
+
+### How It Works
+
+```
+User taps "Start Tour"
+  → Frontend calls instantiateTour({ tour_id })
+  → Backend fetches Tour + all TourStops
+  → Creates a UserItinerary (status: "in_progress", owner: user email or "anonymous")
+  → Bulk-copies TourStops → ItineraryItems (preserves order, clusters map to days)
+  → Returns { itinerary_id, title, stop_count }
+  → Frontend navigates to the user's personal ItineraryBuilder/TourExperience with itinerary_id
+```
+
+### Key Behaviors
+
+- **Non-destructive**: the base `Tour` and `TourStop` records are never modified.
+- **Per-user isolation**: each user gets their own `UserItinerary` with independent `ItineraryItem` records.
+- **Guest support**: if no authenticated user exists, `user_email` is set to `"anonymous"`.
+- **Cluster → Day mapping**: TourStop clusters are mapped to day numbers (cluster 1 = Day 1, etc.). Stops without a cluster default to Day 1.
+- **Default travel mode**: all copied items default to `travel_mode: "walk"` — users can override per stop.
+
+### Progress Tracking & Resume
+
+The `UserItinerary` entity supports persistent progress via two fields:
+
+| Field | Purpose |
+|-------|---------|
+| `status` | `planning` / `in_progress` / `completed` |
+| `current_item_id` | ID of the last completed `ItineraryItem` — resume picks up from here |
+
+Combined with `ItineraryItem.completed` (boolean), the app can:
+1. Identify which stop the user is on
+2. Resume from exactly where they left off across sessions
+3. Show overall tour progress (completed items / total items)
+
+### User Customization After Instantiation
+
+Once a `UserItinerary` exists, users can freely:
+- ✅ Reorder `ItineraryItem`s (change `order`)
+- ✅ Add custom stops (`item_type: "custom_stop"`)
+- ✅ Remove stops (delete `ItineraryItem`)
+- ✅ Change `travel_mode` per stop (`walk`, `bike`, `marta`, `drive`)
+- ✅ Mark stops complete (`completed: true`) and track current position (`current_item_id`)
+
+None of these changes affect the base `Tour` or other users' itineraries.
+
+---
+
 ## Testing Checklist
 
 > ⚠️ **Stripe is now in Live Mode** — real cards will be charged. Use a real card for end-to-end testing, or switch to test keys in secrets for sandbox testing.
@@ -128,6 +179,13 @@ Defined in `functions/stripeWebhook.js`:
 4. Check **Dashboard → Data → Purchase** for a new record
 5. Check **Dashboard → Data → UserEntitlement** for granted entitlements
 6. Check **Dashboard → Code → Functions → stripeWebhook** logs for confirmation
+
+**Tour Instantiation Testing:**
+1. Call `instantiateTour` with a valid `tour_id`
+2. Verify a new `UserItinerary` record is created in **Dashboard → Data → UserItinerary**
+3. Verify `ItineraryItem` records match the `TourStop` count for that tour
+4. Verify `current_item_id` updates correctly as stops are completed
+5. Close and reopen tour → confirm resume lands on the correct next stop
 
 For native app testing, verify the system browser opens (not WebView) and the app resumes correctly after payment.
 
