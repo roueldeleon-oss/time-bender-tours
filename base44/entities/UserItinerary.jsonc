@@ -1,0 +1,114 @@
+{
+  "name": "UserItinerary",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Owner's email"
+    },
+    "title": {
+      "type": "string",
+      "description": "Itinerary title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Itinerary description"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Trip start date"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Trip end date"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "planning",
+        "confirmed",
+        "in_progress",
+        "completed"
+      ],
+      "default": "planning",
+      "description": "Itinerary status"
+    },
+    "current_item_id": {
+      "type": "string",
+      "description": "ID of the last completed or currently active ItineraryItem \u2014 used to resume where the user left off"
+    },
+    "visibility": {
+      "type": "string",
+      "enum": [
+        "private",
+        "shared",
+        "public"
+      ],
+      "default": "private",
+      "description": "Sharing settings"
+    },
+    "share_code": {
+      "type": "string",
+      "description": "Unique sharing code"
+    },
+    "total_days": {
+      "type": "number",
+      "description": "Trip duration in days"
+    },
+    "estimated_budget": {
+      "type": "number",
+      "description": "Estimated trip budget"
+    },
+    "notes": {
+      "type": "string",
+      "description": "General trip notes"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Tags for categorization"
+    },
+    "cover_image_url": {
+      "type": "string",
+      "description": "Cover image"
+    }
+  },
+  "required": [
+    "user_email",
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "visibility": "public"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "write": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
