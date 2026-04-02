@@ -1,0 +1,125 @@
+{
+  "name": "ItineraryItem",
+  "type": "object",
+  "properties": {
+    "itinerary_id": {
+      "type": "string",
+      "description": "Parent itinerary reference"
+    },
+    "day_number": {
+      "type": "number",
+      "description": "Which day of trip (1, 2, 3...)"
+    },
+    "order": {
+      "type": "number",
+      "description": "Order within day"
+    },
+    "item_type": {
+      "type": "string",
+      "enum": [
+        "tour",
+        "custom_stop",
+        "meal",
+        "accommodation",
+        "note"
+      ],
+      "description": "Type of item"
+    },
+    "tour_id": {
+      "type": "string",
+      "description": "Reference to tour if applicable"
+    },
+    "title": {
+      "type": "string",
+      "description": "Item title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Item details"
+    },
+    "location": {
+      "type": "string",
+      "description": "Location name or address"
+    },
+    "latitude": {
+      "type": "number",
+      "description": "GPS latitude"
+    },
+    "longitude": {
+      "type": "number",
+      "description": "GPS longitude"
+    },
+    "start_time": {
+      "type": "string",
+      "description": "Scheduled start time"
+    },
+    "duration_minutes": {
+      "type": "number",
+      "description": "Estimated duration"
+    },
+    "cost": {
+      "type": "number",
+      "description": "Cost estimate"
+    },
+    "notes": {
+      "type": "string",
+      "description": "Additional notes"
+    },
+    "booking_url": {
+      "type": "string",
+      "description": "Booking/reservation link"
+    },
+    "is_booked": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether item is confirmed"
+    },
+    "completed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether completed"
+    },
+    "travel_mode": {
+      "type": "string",
+      "enum": [
+        "walk",
+        "bike",
+        "marta",
+        "drive"
+      ],
+      "description": "Preferred travel mode to reach this item from the previous stop"
+    }
+  },
+  "required": [
+    "itinerary_id",
+    "day_number",
+    "item_type",
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "write": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
