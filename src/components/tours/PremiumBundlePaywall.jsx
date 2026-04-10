@@ -1,19 +1,36 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Lock, Check, Sparkles, X } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { createPageUrl } from '@/utils';
+import { Lock, Check, Sparkles, X, Loader2 } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
 
 export default function PremiumBundlePaywall({ bundle, onClose, onPurchase, onRestore }) {
   const [isProcessing, setIsProcessing] = useState(false);
 
   const handlePurchase = async () => {
+    // Check if running in iframe (preview mode)
+    if (window !== window.top) {
+      alert('⚠️ Checkout is disabled in preview mode.\n\nPlease use the published app URL to complete purchases.');
+      return;
+    }
     setIsProcessing(true);
     try {
-      await onPurchase();
-    } finally {
+      const successUrl = `${window.location.origin}/Success?sku=bundle_premium_tours`;
+      const cancelUrl = window.location.href;
+      const response = await base44.functions.invoke('createCheckout', {
+        sku: 'bundle_premium_tours',
+        successUrl,
+        cancelUrl,
+      });
+      if (response.data.url) {
+        window.location.href = response.data.url;
+      } else {
+        alert('Failed to create checkout session');
+        setIsProcessing(false);
+      }
+    } catch (error) {
+      console.error('[PremiumBundlePaywall] Error:', error);
+      alert('Failed to start checkout: ' + error.message);
       setIsProcessing(false);
     }
   };
@@ -77,7 +94,7 @@ export default function PremiumBundlePaywall({ bundle, onClose, onPurchase, onRe
           {/* Price Display */}
           <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl p-4 mb-4 text-center">
             <div className="text-3xl font-bold text-indigo-600 mb-1">
-              {bundle.price_display || '$4.99'}
+              $2.99
             </div>
             <p className="text-sm text-gray-600">One-time purchase • Unlock forever</p>
           </div>
@@ -157,9 +174,9 @@ export default function PremiumBundlePaywall({ bundle, onClose, onPurchase, onRe
               className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white py-6 text-lg font-semibold"
             >
               {isProcessing ? (
-                'Processing...'
+                <><Loader2 className="w-4 h-4 animate-spin mr-2" />Processing...</>
               ) : (
-                bundle.cta_primary || 'Unlock for $4.99'
+                'Unlock All 7 Tours — $2.99'
               )}
             </Button>
 

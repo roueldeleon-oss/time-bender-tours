@@ -217,36 +217,7 @@ export default function TourExperiencePage() {
   };
 
   const handlePurchase = async () => {
-    // Track analytics
-    await base44.analytics.track({
-      eventName: 'premium_bundle_purchase_started',
-      properties: { bundle_id: 'atl_premium_bundle_v1', tour_id: tourId }
-    });
-    
-    // In a real implementation, this would trigger the IAP flow
-    alert('Purchase flow would be triggered here. This requires IAP integration with iOS/Android stores.');
-    
-    // For demo purposes, simulate successful purchase (admin only)
-    if (user?.role === 'admin') {
-      try {
-        await base44.entities.UserEntitlement.create({
-          user_id: user.id,
-          entitlement_id: 'bundle:atl_premium_bundle_v1',
-          source: 'admin',
-          status: 'active',
-          granted_at: new Date().toISOString()
-        });
-        
-        await base44.analytics.track({
-          eventName: 'premium_bundle_purchase_success',
-          properties: { bundle_id: 'atl_premium_bundle_v1', tour_id: tourId }
-        });
-        
-        setShowPaywall(false);
-      } catch (error) {
-        console.error('Failed to grant entitlement:', error);
-      }
-    }
+    // No-op: checkout is handled inside PremiumBundlePaywall
   };
 
   const handleRestore = async () => {

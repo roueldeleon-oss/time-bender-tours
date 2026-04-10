@@ -6,7 +6,8 @@ const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY'));
 // Product SKU to Price ID mapping
 const PRICE_MAP = {
   'addon_accessibility_plus': 'price_1TGNYND5V9uPCQCOZ9LFparJ',
-  'feature_beltline_interactive_map': 'price_1TKdobD5V9uPCQCOuvsQAgeY'
+  'feature_beltline_interactive_map': 'price_1TKdobD5V9uPCQCOuvsQAgeY',
+  'bundle_premium_tours': 'price_1TKdsAD5V9uPCQCOwJVeESFu'
 };
 
 Deno.serve(async (req) => {

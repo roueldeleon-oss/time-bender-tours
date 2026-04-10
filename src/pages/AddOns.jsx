@@ -17,6 +17,26 @@ const categories = [
   { id: 'business', label: 'Business', icon: Briefcase }
 ];
 
+const premiumToursBundlePack = {
+  id: 'premium_tours_bundle_v1',
+  category: 'content',
+  name: 'Premium Tours Bundle',
+  sku: 'bundle_premium_tours',
+  price: 2.99,
+  icon: <Sparkles className="w-8 h-8" />,
+  tagline: 'All 7 premium Atlanta neighborhood tours — one price',
+  description: 'Unlock full access to all premium tours across Atlanta\'s most vibrant neighborhoods.',
+  features: [
+    'Sweet Auburn — civil rights & culture',
+    'South Downtown — urban revival',
+    'Candler Park — historic homes & parks',
+    'Castleberry Hill — arts district',
+    'West End — Atlanta University Center',
+    'Little Five Points — eclectic & alternative',
+    'Summerhill — stadium district reborn'
+  ]
+};
+
 const beltlineMapPack = {
   id: 'beltline_interactive_map_v1',
   category: 'content',
@@ -38,6 +58,7 @@ const beltlineMapPack = {
 
 const packs = [
   // CONTENT PACKS
+  premiumToursBundlePack,
   beltlineMapPack,
   {
     id: 'neighborhoods_food_photo_pack',
@@ -277,7 +298,8 @@ export default function AddOnsPage() {
 
   const LAUNCH_PACK_IDS = [
     'accessibility_enhancements_plus_v1',
-    'beltline_interactive_map_v1'
+    'beltline_interactive_map_v1',
+    'premium_tours_bundle_v1'
   ];
 
   const filteredPacks = (selectedCategory === 'all'
