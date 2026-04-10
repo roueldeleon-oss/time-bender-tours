@@ -213,22 +213,20 @@ User question: ${userMessage}`;
           <AlertTriangle className="w-3 h-3" />
           {isSpanish ? 'Ayuda de Emergencia:' : 'Emergency Help:'}
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {emergencyActions.map((action, idx) => (
             <Button
               key={idx}
               size="sm"
               onClick={action.action}
-              className={`${action.color} text-white text-xs flex items-center gap-1`}
+              className={`${action.color} text-white text-xs flex items-center gap-1 px-2 py-1 h-auto`}
             >
-              <action.icon className="w-3 h-3" />
+              <action.icon className="w-3 h-3 shrink-0" />
               {action.label}
             </Button>
           ))}
         </div>
       </div>
-
-      {/* Quick Prompts */}
       {messages.length === 1 && (
         <div className="px-4 pb-2">
           <p className="text-xs text-gray-500 mb-2">{isSpanish ? 'Preguntas rápidas:' : 'Quick questions:'}</p>
