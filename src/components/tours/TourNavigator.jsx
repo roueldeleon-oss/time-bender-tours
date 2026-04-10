@@ -383,6 +383,7 @@ export default function TourNavigator({ stops, allStops = [], skippedStops = [],
         </CardContent>
       </Card>
 
+      <style>{`.leaflet-control-attribution { display: none !important; }`}</style>
       <Card className="bg-white shadow-lg overflow-hidden" style={{ isolation: 'isolate' }}>
         <div className="w-full h-96 relative">
           <MapContainer
