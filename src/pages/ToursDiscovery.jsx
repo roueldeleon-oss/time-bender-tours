@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { getAllCachedTours } from '@/hooks/useTourCache';
+import DownloadTourButton from '../components/tours/DownloadTourButton';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -25,9 +27,12 @@ export default function ToursDiscovery() {
     base44.auth.me().then(setUser).catch(() => setUser(null));
   }, []);
 
+  const isOffline = !navigator.onLine;
+
   const { data: tours = [], isLoading: loadingTours } = useQuery({
     queryKey: ['tours'],
     queryFn: async () => {
+      if (isOffline) return getAllCachedTours();
       const allTours = await base44.entities.Tour.list();
       return allTours.filter(t => t.is_active !== false);
     },
@@ -293,13 +298,14 @@ export default function ToursDiscovery() {
                           </div>
                         )}
 
-                        <div className="mt-3 pt-3 border-t">
+                        <div className="mt-3 pt-3 border-t flex items-center justify-between">
                           <TourSharing 
                             tourId={tour.id}
                             tourTitle={tour.title}
                             tourDescription={tour.description}
                             compact
                           />
+                          <DownloadTourButton tour={tour} />
                         </div>
                       </CardContent>
                     </Card>
