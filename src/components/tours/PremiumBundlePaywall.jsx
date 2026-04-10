@@ -8,7 +8,6 @@ export default function PremiumBundlePaywall({ bundle, onClose, onPurchase, onRe
   const [isProcessing, setIsProcessing] = useState(false);
 
   const handlePurchase = async () => {
-    // Check if running in iframe (preview mode)
     if (window !== window.top) {
       alert('⚠️ Checkout is disabled in preview mode.\n\nPlease use the published app URL to complete purchases.');
       return;
@@ -93,9 +92,7 @@ export default function PremiumBundlePaywall({ bundle, onClose, onPurchase, onRe
         <CardContent>
           {/* Price Display */}
           <div className="bg-gradient-to-r from-indigo-50 to-purple-50 rounded-xl p-4 mb-4 text-center">
-            <div className="text-3xl font-bold text-indigo-600 mb-1">
-              $2.99
-            </div>
+            <div className="text-3xl font-bold text-indigo-600 mb-1">$2.99</div>
             <p className="text-sm text-gray-600">One-time purchase • Unlock forever</p>
           </div>
 
@@ -115,34 +112,12 @@ export default function PremiumBundlePaywall({ bundle, onClose, onPurchase, onRe
                 ))
               ) : (
                 <>
-                  <div className="flex items-center gap-3 text-gray-700">
-                    <div className="w-2 h-2 bg-indigo-500 rounded-full"></div>
-                    <span>Sweet Auburn</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-gray-700">
-                    <div className="w-2 h-2 bg-indigo-500 rounded-full"></div>
-                    <span>South Downtown</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-gray-700">
-                    <div className="w-2 h-2 bg-indigo-500 rounded-full"></div>
-                    <span>Candler Park</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-gray-700">
-                    <div className="w-2 h-2 bg-indigo-500 rounded-full"></div>
-                    <span>Castleberry Hill</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-gray-700">
-                    <div className="w-2 h-2 bg-indigo-500 rounded-full"></div>
-                    <span>Atlanta University Center Tour (West End)</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-gray-700">
-                    <div className="w-2 h-2 bg-indigo-500 rounded-full"></div>
-                    <span>Little Five Points</span>
-                  </div>
-                  <div className="flex items-center gap-3 text-gray-700">
-                    <div className="w-2 h-2 bg-indigo-500 rounded-full"></div>
-                    <span>Summerhill</span>
-                  </div>
+                  {['Sweet Auburn', 'South Downtown', 'Candler Park', 'Castleberry Hill', 'Atlanta University Center Tour (West End)', 'Little Five Points', 'Summerhill'].map((name) => (
+                    <div key={name} className="flex items-center gap-3 text-gray-700">
+                      <div className="w-2 h-2 bg-indigo-500 rounded-full"></div>
+                      <span>{name}</span>
+                    </div>
+                  ))}
                 </>
               )}
             </div>
@@ -190,11 +165,7 @@ export default function PremiumBundlePaywall({ bundle, onClose, onPurchase, onRe
             </Button>
 
             {onClose && (
-              <Button
-                onClick={onClose}
-                variant="ghost"
-                className="w-full"
-              >
+              <Button onClick={onClose} variant="ghost" className="w-full">
                 Not Now
               </Button>
             )}
