@@ -33,6 +33,12 @@ function AgentChat({ agentConfig }) {
   useEffect(() => {
     let unsubscribe;
     const init = async () => {
+      const isAuthed = await base44.auth.isAuthenticated();
+      if (!isAuthed) {
+        setMessages([{ role: 'assistant', content: agentConfig.greeting + '\n\n*Please sign in to chat with the AI Guide.*' }]);
+        setStarting(false);
+        return;
+      }
       const conv = await base44.agents.createConversation({ agent_name: agentConfig.key });
       setConversation(conv);
       setMessages([{ role: 'assistant', content: agentConfig.greeting }]);
