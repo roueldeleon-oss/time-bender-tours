@@ -1,4 +1,4 @@
-import { Shield, Home, FileCheck, Camera, Gift, ClipboardList, UserCircle, Settings, MapPin, Accessibility, LogOut, Info, Sparkles, Trophy, Calendar, Bell, Download, Map } from 'lucide-react';
+import { Shield, Home, FileCheck, Camera, Gift, ClipboardList, UserCircle, Settings, MapPin, Accessibility, LogOut, Info, Sparkles, Trophy, Calendar, Bell, Download, Map, HelpCircle } from 'lucide-react';
 import { createPageUrl } from '@/utils';
 
 export const getNavLinks = (user, t) => {
@@ -11,6 +11,7 @@ export const getNavLinks = (user, t) => {
     { href: createPageUrl('Camera'), label: l.navCamera || 'Camera', icon: Camera, public: true },
     { href: createPageUrl('AddOns'), label: l.navAddOns || 'Add-Ons', icon: Sparkles, public: true },
     { href: createPageUrl('About'), label: l.navAbout || 'About', icon: Info, public: true },
+    { href: '/support', label: 'Support', icon: HelpCircle, public: true },
     { href: createPageUrl('PrivacyPolicy'), label: l.navPrivacy || 'Privacy', icon: Shield, public: true },
     { href: createPageUrl('Accessibility'), label: l.navAccessibility || 'Accessibility', icon: Accessibility, public: true },
     { href: createPageUrl('Notifications'), label: l.navNotifications || 'Notifications', icon: Bell, requiresAuth: true },
