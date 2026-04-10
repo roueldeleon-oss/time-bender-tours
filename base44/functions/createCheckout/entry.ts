@@ -5,16 +5,8 @@ const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY'));
 
 // Product SKU to Price ID mapping
 const PRICE_MAP = {
-  'bundle_premium_neighborhood_pack': 'price_1T1cs2D3ILkUkm0mhObf6eBk',
-  'addon_pro_photo_tools': 'price_1T1cs2D3ILkUkm0m9DtkFUXi',
-  'addon_haunted_atl_lens': 'price_1T1cs2D3ILkUkm0mL1jXMhs5',
-  'addon_time_capsule_keepsake': 'price_1T1cs2D3ILkUkm0ml90riFN7',
-  'addon_accessibility_plus': 'price_1T1cs2D3ILkUkm0mhC90a8Cz',
-  'addon_friends_teams_mode': 'price_1T1cs2D3ILkUkm0maW9RJRad',
-  'addon_creator_tipjar_unlockables': 'price_1T1cs2D3ILkUkm0mGzJRewMA',
-  'feature_atlanta_interactive_map': 'price_1T6DnUD3ILkUkm0mTotNOB1K',
-  'addon_transformation_atlanta': 'price_1T8XeqD3ILkUkm0m6qwwLsLY',
-  'feature_beltline_interactive_map': 'price_1TGA4ID3ILkUkm0mB089lar6'
+  'addon_accessibility_plus': 'price_1TGNYND5V9uPCQCOZ9LFparJ',
+  'feature_beltline_interactive_map': 'price_1TKdobD5V9uPCQCOuvsQAgeY'
 };
 
 Deno.serve(async (req) => {

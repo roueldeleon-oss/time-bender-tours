@@ -17,8 +17,28 @@ const categories = [
   { id: 'business', label: 'Business', icon: Briefcase }
 ];
 
+const beltlineMapPack = {
+  id: 'beltline_interactive_map_v1',
+  category: 'content',
+  name: 'Beltline Interactive Map',
+  sku: 'feature_beltline_interactive_map',
+  price: 3.99,
+  icon: <Map className="w-8 h-8" />,
+  tagline: 'Explore the full Atlanta BeltLine with curated stops & trail access',
+  description: 'Unlock the full interactive Atlanta BeltLine map with curated POIs, trail access, and neighborhood exploration across all four corridors.',
+  features: [
+    'Full BeltLine trail map (all 4 corridors)',
+    'Curated POIs along the trail',
+    'Food, art, and history stops',
+    'Neighborhood crossover points',
+    'Offline access to trail data',
+    'Accessibility info per stop'
+  ]
+};
+
 const packs = [
   // CONTENT PACKS
+  beltlineMapPack,
   {
     id: 'neighborhoods_food_photo_pack',
     category: 'content',
@@ -256,10 +276,8 @@ export default function AddOnsPage() {
   };
 
   const LAUNCH_PACK_IDS = [
-    'neighborhoods_food_photo_pack',
-    'transformation_atlanta_v1',
-    'accessibility_enhancements_plus_v1'
-    // 'creator_tip_jar_unlockables_v1' -- hidden until tip payment flow is ready
+    'accessibility_enhancements_plus_v1',
+    'beltline_interactive_map_v1'
   ];
 
   const filteredPacks = (selectedCategory === 'all'
