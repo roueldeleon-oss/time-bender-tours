@@ -80,7 +80,7 @@ function AgentChat({ agentConfig }) {
   return (
     <div className="flex flex-col flex-1 min-h-0">
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-3">
+      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
         {messages.map((msg, i) => (
           <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm leading-relaxed ${
@@ -107,7 +107,7 @@ function AgentChat({ agentConfig }) {
       </div>
 
       {/* Input */}
-      <div className="p-3 border-t border-gray-100 flex gap-2">
+      <div className="px-4 py-3 border-t border-gray-100 flex gap-2">
         <input
           value={input}
           onChange={e => setInput(e.target.value)}
@@ -153,7 +153,7 @@ export default function AgentChatWidget() {
         <div className={`fixed z-50 bg-gray-50 rounded-2xl shadow-2xl flex flex-col transition-all overflow-hidden ${
           isMinimized
             ? 'bottom-6 left-6 w-72 h-14'
-            : 'bottom-6 left-6 w-[340px] h-[520px] sm:w-[380px]'
+            : 'bottom-6 left-6 w-[360px] h-[540px] sm:w-[400px]'
         }`}>
           {/* Header */}
           <div className={`flex items-center justify-between px-4 py-3 bg-gradient-to-r ${agent.color} text-white shrink-0`}>
