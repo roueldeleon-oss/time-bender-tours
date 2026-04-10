@@ -54,10 +54,10 @@ export default function AIAssistantWidget({ user }) {
       {/* Chat Window */}
       {isOpen && (
         <div
-          className={`fixed z-50 bg-white rounded-xl shadow-2xl transition-all ${
+          className={`fixed z-50 bg-white rounded-xl shadow-2xl flex flex-col transition-all ${
             isMinimized
-              ? 'bottom-6 right-6 w-80 h-16'
-              : 'bottom-6 right-6 w-96 h-[600px] md:w-[420px]'
+              ? 'bottom-6 right-4 w-72 h-16'
+              : 'bottom-6 right-4 left-4 sm:left-auto sm:w-[420px] h-[600px]'
           }`}
         >
           {/* Header */}
