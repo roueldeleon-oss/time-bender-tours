@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import ReactMarkdown from 'react-markdown';
 import { useMutation } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
@@ -60,6 +61,7 @@ You help with:
 
 Be concise, helpful, and conversational. Use emoji occasionally. If you don't have specific data, guide users on how to verify.
 For emergencies, be direct and clear with instructions.
+IMPORTANT: Never include source URLs, citation links, reference headers, or markdown link syntax in your response. Plain text and simple formatting only.
 
 User question: ${userMessage}`;
 
@@ -186,7 +188,21 @@ User question: ${userMessage}`;
                   : 'bg-gray-100 text-gray-900'
               }`}
             >
-              <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+              {message.role === 'assistant' ? (
+                <ReactMarkdown
+                  className="text-sm prose prose-sm max-w-none [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_a]:hidden"
+                  components={{
+                    a: () => null,
+                    h1: ({children}) => <p className="font-semibold">{children}</p>,
+                    h2: ({children}) => <p className="font-semibold">{children}</p>,
+                    h3: ({children}) => <p className="font-semibold">{children}</p>,
+                  }}
+                >
+                  {message.content}
+                </ReactMarkdown>
+              ) : (
+                <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+              )}
               <p className={`text-xs mt-1 ${
                 message.role === 'user' ? 'text-purple-200' : 'text-gray-500'
               }`}>
