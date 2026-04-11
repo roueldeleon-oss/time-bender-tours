@@ -7,7 +7,9 @@ const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY'));
 const PRICE_MAP = {
   'addon_accessibility_plus': 'price_1TGNYND5V9uPCQCOZ9LFparJ',
   'feature_beltline_interactive_map': 'price_1TKdobD5V9uPCQCOuvsQAgeY',
-  'bundle_premium_tours': 'price_1TKdsAD5V9uPCQCOwJVeESFu'
+  'bundle_premium_tours': 'price_1TKdsAD5V9uPCQCOwJVeESFu',
+  'addon_pro_photo_tools': 'price_1TL5RnD5V9uPCQCORPyjkseR',
+  'addon_haunted_atl_lens': 'price_1TL5RnD5V9uPCQCOclyrfqGz'
 };
 
 Deno.serve(async (req) => {

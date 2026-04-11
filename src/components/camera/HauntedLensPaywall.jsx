@@ -1,30 +1,40 @@
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { X, Check, Ghost, Filter, Volume2, MapPin, Share2, Calendar } from 'lucide-react';
 
 export default function HauntedLensPaywall({ onClose, onPurchase, onRestore }) {
-  const features = [
-    {
-      icon: <Ghost className="w-5 h-5" />,
-      title: 'Ghost Overlays + Creepy Textures',
-      description: 'Add ghost orbs, cemetery mist, and film scratches to your photos'
-    },
-    {
-      icon: <Filter className="w-5 h-5" />,
-      title: 'Vintage Sepia + Haunted Noir',
-      description: 'Apply classic horror movie filters for authentic spooky vibes'
-    },
-    {
-      icon: <Volume2 className="w-5 h-5" />,
-      title: 'Eerie Ambiance Sounds',
-      description: 'Whispers, cold wind, and haunting audio while you shoot'
-    },
-    {
-      icon: <MapPin className="w-5 h-5" />,
-      title: 'Haunted Location Markers',
-      description: 'Discover Atlanta\'s most haunted spots on the map'
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  const handlePurchase = async () => {
+    if (window !== window.top) {
+      alert('⚠️ Checkout is disabled in preview mode.\n\nPlease use the published app URL to complete purchases.');
+      return;
     }
+    setIsProcessing(true);
+    try {
+      const { base44 } = await import('@/api/base44Client');
+      const successUrl = `${window.location.origin}/Success?sku=addon_haunted_atl_lens`;
+      const cancelUrl = window.location.href;
+      const response = await base44.functions.invoke('createCheckout', { sku: 'addon_haunted_atl_lens', successUrl, cancelUrl });
+      if (response.data.url) {
+        window.location.href = response.data.url;
+      } else {
+        alert('Failed to create checkout session');
+        setIsProcessing(false);
+      }
+    } catch (error) {
+      alert('Failed to start checkout: ' + error.message);
+      setIsProcessing(false);
+    }
+  };
+
+  const features = [
+    { icon: <Ghost className="w-5 h-5" />, title: 'Ghost Overlays + Creepy Textures', description: 'Add ghost orbs, cemetery mist, and film scratches to your photos' },
+    { icon: <Filter className="w-5 h-5" />, title: 'Vintage Sepia + Haunted Noir', description: 'Apply classic horror movie filters for authentic spooky vibes' },
+    { icon: <Volume2 className="w-5 h-5" />, title: 'Eerie Ambiance Sounds', description: 'Whispers, cold wind, and haunting audio while you shoot' },
+    { icon: <MapPin className="w-5 h-5" />, title: 'Haunted Location Markers', description: "Discover Atlanta's most haunted spots on the map" }
   ];
 
   return (
@@ -50,7 +60,7 @@ export default function HauntedLensPaywall({ onClose, onPurchase, onRestore }) {
             </p>
             <div className="mt-4">
               <Badge className="bg-gray-700 text-white text-xl px-6 py-2">
-                $2.99
+                $0.99
               </Badge>
               <span className="text-gray-400 text-sm ml-2">one-time purchase</span>
             </div>
@@ -94,26 +104,19 @@ export default function HauntedLensPaywall({ onClose, onPurchase, onRestore }) {
           {/* Action Buttons */}
           <div className="space-y-3">
             <Button
-              onClick={onPurchase}
+              onClick={handlePurchase}
+              disabled={isProcessing}
               className="w-full bg-gray-800 hover:bg-gray-900 text-white py-6 text-lg font-semibold"
             >
-              Unlock for $2.99
+              {isProcessing ? 'Processing...' : 'Unlock for $0.99'}
             </Button>
             
-            <Button
-              onClick={onRestore}
-              variant="outline"
-              className="w-full py-4 border-gray-300"
-            >
+            <Button onClick={onRestore} variant="outline" className="w-full py-4 border-gray-300" disabled={isProcessing}>
               Restore Purchase
             </Button>
 
             {onClose && (
-              <Button
-                onClick={onClose}
-                variant="ghost"
-                className="w-full"
-              >
+              <Button onClick={onClose} variant="ghost" className="w-full">
                 Maybe Later
               </Button>
             )}
