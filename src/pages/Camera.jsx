@@ -171,19 +171,21 @@ export default function CameraPage() {
       if (cancelledRef.current) return;
 
       const categoryList = selectedPresets.join(', ');
-      const analysisPrompt = `You are an expert Atlanta city guide and historian. Analyze this photo and identify the location.
-
-The user is specifically interested in: ${categoryList}.
-Focus your description and interesting fact on these topic(s). If the location has relevance to multiple selected topics, cover all of them.
-
-Provide:
-- location_name: The name of the building, landmark, or area
-- description: A vivid 2-3 sentence description emphasizing the selected topic(s): ${categoryList}
-- interesting_fact: A surprising or little-known fact related to ${categoryList} about this location
-- confidence: Your confidence score (0-100) that you correctly identified the location
-- category: The best matching category from the user's selections (${categoryList}) - pick the single most relevant one`;
+      const analysisPrompt = 'You are an expert Atlanta city guide and historian. Analyze this photo and identify the location.\n\n' +
+        'The user is specifically interested in: ' + categoryList + '.\n' +
+        'Focus your description and interesting fact on these topic(s). If the location has relevance to multiple selected topics, cover all of them.\n\n' +
+        'Provide:\n' +
+        '- location_name: The name of the building, landmark, or area\n' +
+        '- description: A vivid 2-3 sentence description emphasizing the selected topic(s): ' + categoryList + '\n' +
+        '- interesting_fact: A surprising or little-known fact related to ' + categoryList + ' about this location\n' +
+        '- confidence: Your confidence score (0-100) that you correctly identified the location\n' +
+        '- category: The best matching category from the user selections (' + categoryList + ') - pick the single most relevant one';
 
       const aiResult = await InvokeLLM({
+        prompt: analysisPrompt,
+        file_urls: [file_url],
+        add_context_from_internet: false,
+        response_json_schema: {
           type: "object",
           properties: {
             location_name: { type: "string" },
