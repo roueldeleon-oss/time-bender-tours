@@ -678,8 +678,6 @@ export default function CameraPage() {
         )}
 
         {/* Add-on Teasers hidden — paywalls accessible via purchase flow only */}
-          </div>
-        )}
 
         {/* Pro & Haunted Pack Features */}
         {(hasProPack || hasHauntedLens) && (
