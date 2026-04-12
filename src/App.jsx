@@ -8,6 +8,7 @@ import { pagesConfig } from './pages.config'
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import Support from './pages/Support';
+import MapPage from './pages/Map';
 import TermsOfUse from './pages/TermsOfUse';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
@@ -63,6 +64,7 @@ const AuthenticatedApp = () => {
         />
       ))}
       <Route path="/support" element={<LayoutWrapper currentPageName="Support"><Support /></LayoutWrapper>} />
+      <Route path="/map" element={<LayoutWrapper currentPageName="Map"><MapPage /></LayoutWrapper>} />
       <Route path="/terms-of-use" element={<LayoutWrapper currentPageName="TermsOfUse"><TermsOfUse /></LayoutWrapper>} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
