@@ -214,14 +214,14 @@ export default function CameraPage() {
       if (cancelledRef.current) return;
       // Step 3: Generate historical image + save in parallel
       setProcessingStep('saving');
-      const [newInfospot] = await Promise.all([
+      const newInfospot = await Promise.all([
         InfoSpot.create({
           location_name: aiResult.location_name,
           description: aiResult.description,
           historical_content: aiResult.interesting_fact,
           category: aiResult.category || selectedPresets[0],
           image_url: file_url,
-          historical_image_url: null, // placeholder, updated after image gen
+          historical_image_url: null,
           ai_confidence: aiResult.confidence,
           latitude: location?.latitude,
           longitude: location?.longitude
@@ -229,11 +229,7 @@ export default function CameraPage() {
         GenerateImage({
           prompt: `A vintage sepia-toned historical photograph or illustration of ${aiResult.location_name} in Atlanta, Georgia. Aged photo style, 1920s-1950s era aesthetic, architectural details visible, nostalgic and authentic-looking.`
         }).then(async (histResult) => {
-          const historical_image_url = histResult?.url || null;
-          if (historical_image_url) {
-            // We'll update after we have the ID — handled below
-            return historical_image_url;
-          }
+          return histResult?.url || null;
         }).catch(() => null)
       ]).then(async ([spot, historical_image_url]) => {
         if (historical_image_url && spot?.id) {
