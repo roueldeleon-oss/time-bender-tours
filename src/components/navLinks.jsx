@@ -8,6 +8,7 @@ export const getNavLinks = (user, t) => {
     { href: createPageUrl('Profile'), label: l.navProfile || 'Profile', icon: UserCircle, requiresAuth: true },
     { href: createPageUrl('AtlantaMap'), label: l.navBeltline || 'New! Beltline Interactive', icon: Map, public: true },
     { href: createPageUrl('ToursDiscovery'), label: l.navTours || 'Tours & Neighborhoods', icon: MapPin, public: true },
+    { href: '/map', label: 'Discovery Map', icon: Map, public: true },
     { href: createPageUrl('Camera'), label: l.navCamera || 'Camera', icon: Camera, public: true },
     { href: createPageUrl('AddOns'), label: l.navAddOns || 'Add-Ons', icon: Sparkles, public: true },
     { href: createPageUrl('About'), label: l.navAbout || 'About', icon: Info, public: true },
