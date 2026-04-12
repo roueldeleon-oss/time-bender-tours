@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import Footer from './components/landing/Footer';
 import Header from './components/layout/Header';
 import AIAssistantWidget from './components/ai/AIAssistantWidget';
-import AgentChatWidget from './components/ai/AgentChatWidget';
+
 import OfflineDetector from './components/utils/OfflineDetector';
 import AndroidBackHandler from './components/utils/AndroidBackHandler';
 import AppResumeHandler from './components/utils/AppResumeHandler';
@@ -171,7 +171,6 @@ export default function Layout({ children }) {
         <main>{children}</main>
         <Footer />
         <AIAssistantWidget user={user} />
-        <AgentChatWidget />
       </div>
     </LanguageProvider>
   );

@@ -39,10 +39,10 @@ export default function AIAssistantWidget({ user }) {
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 right-6 z-50 bg-purple-600 hover:bg-purple-700 text-white rounded-full p-4 shadow-2xl transition-all hover:scale-110 flex items-center gap-2 pr-5"
+          className="fixed bottom-6 left-6 z-50 bg-purple-600 hover:bg-purple-700 text-white rounded-full px-4 py-2.5 shadow-xl transition-all hover:scale-105 flex items-center gap-2"
         >
-          <MessageCircle className="w-6 h-6" />
-          <span className="font-semibold text-sm">{t.chatAssistant || 'Chat Assistant'}</span>
+          <MessageCircle className="w-5 h-5" />
+          <span className="font-medium text-sm">{t.chatAssistant || 'Chat Assistant'}</span>
           {hasNewMessage && (
             <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 bg-red-500 text-white rounded-full">
               !
@@ -57,7 +57,7 @@ export default function AIAssistantWidget({ user }) {
           className={`fixed z-50 bg-white rounded-xl shadow-2xl flex flex-col transition-all ${
             isMinimized
               ? 'bottom-6 right-4 w-72 h-16'
-              : 'bottom-6 right-4 left-4 sm:left-auto sm:w-[420px] h-[600px]'
+              : 'bottom-6 left-4 right-4 sm:right-auto sm:w-[420px] h-[600px]'
           }`}
         >
           {/* Header */}
