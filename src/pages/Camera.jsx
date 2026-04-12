@@ -144,23 +144,30 @@ export default function CameraPage() {
     setError('');
     cancelledRef.current = false;
 
-    // Start upload AND location fetch in parallel — don't wait for GPS before uploading
-    const locationPromise = new Promise((resolve) => {
-      navigator.geolocation.getCurrentPosition(
-        (pos) => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
-        () => resolve(null),
-        { enableHighAccuracy: true, timeout: 5000, maximumAge: 30000 }
-      );
-    });
+    try {
+      // Start upload AND location fetch in parallel — don't wait for GPS before uploading
+      const locationPromise = new Promise((resolve) => {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+          () => resolve(null),
+          { enableHighAccuracy: true, timeout: 5000, maximumAge: 30000 }
+        );
+      });
 
-    setProcessingStep('uploading');
-    const [{ file_url }, location] = await Promise.all([
-      UploadFile({ file }),
-      locationPromise
-    ]);
+      setProcessingStep('uploading');
+      const [{ file_url }, location] = await Promise.all([
+        UploadFile({ file }),
+        locationPromise
+      ]);
 
-    if (cancelledRef.current) return;
-    await analyzeImage(file_url, location);
+      if (cancelledRef.current) return;
+      await analyzeImage(file_url, location);
+    } catch (error) {
+      console.error('Error during image upload:', error);
+      setError('Failed to upload image: ' + (error.message || 'Unknown error. Please try again.'));
+      setIsProcessing(false);
+      setProcessingStep('');
+    }
   };
 
   const analyzeImage = async (file_url, location) => {
@@ -244,9 +251,13 @@ export default function CameraPage() {
       
     } catch (error) {
       console.error('Error processing image:', error);
-      let userErrorMessage = 'Unable to analyze the image. This could be due to a slow connection or server timeout. Please try again with a different image or check your internet connection.';
+      let userErrorMessage;
       if (error.message && error.message.includes("AI analysis failed")) {
         userErrorMessage = "The AI couldn't identify a location from this image. Please try a clearer picture or a different angle.";
+      } else if (error.message) {
+        userErrorMessage = 'Analysis error: ' + error.message;
+      } else {
+        userErrorMessage = 'Unable to analyze the image. Please try again.';
       }
       setError(userErrorMessage);
     } finally {
