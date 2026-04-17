@@ -222,7 +222,7 @@ export default function ARView({ onClose, location, tourStop }) {
         </div>
 
         {/* Orientation Debug (dev mode) */}
-        {process.env.NODE_ENV === 'development' && (
+        {import.meta.env.DEV && (
           <div className="absolute top-20 right-4 bg-black/70 text-white text-xs p-2 rounded">
             <div>α: {deviceOrientation.alpha.toFixed(1)}°</div>
             <div>β: {deviceOrientation.beta.toFixed(1)}°</div>

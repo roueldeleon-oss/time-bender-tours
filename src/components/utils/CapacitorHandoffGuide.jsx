@@ -1,285 +1,472 @@
-# Capacitor Handoff Guide
+# Capacitor Handoff Guide - Time Bender Tours
 
-## The Problem
+## Project Overview
 
-Inside a Capacitor WebView, navigating to an external URL (Stripe checkout, OAuth login) can trap the user — the WebView loads the external page and the user has no way back to the app. The solution is to open external URLs in the **system browser**, then detect when the user returns to the app.
+**App Name:** Time Bender Tours  
+**Platform:** React + Base44 Backend + Capacitor  
+**Target:** iOS and Android  
+**Version:** 1.0 (Pilot - Atlanta)  
+**Bundle ID:** com.timebendertours.app
 
----
+## Architecture Summary
 
-## Stripe Checkout Handoff Flow
+### Tech Stack
+- **Frontend:** React 18, Tailwind CSS, Framer Motion
+- **Backend:** Base44 (BaaS with built-in auth, database, integrations)
+- **Native Wrapper:** Capacitor 5+
+- **State Management:** TanStack Query (React Query)
+- **UI Components:** shadcn/ui + custom neumorphic design system
+- **Maps:** React Leaflet
+- **Internationalization:** EN/ES support via LanguageContext
 
-### 1. User clicks "Buy"
-`CheckoutButton.jsx` is used on all purchase pages (AddOns, Pricing).
+### Key Features
 
+#### 1. AI Tour Guide
+- **Location:** `components/landing/AITourGuideSearch.js`
+- Uses Base44's `InvokeLLM` integration with internet context
+- Geolocation-aware recommendations
+- Bilingual support (EN/ES)
+
+#### 2. Camera-Based Discovery
+- **Location:** `pages/Camera.js`
+- Uses Capacitor Camera plugin
+- AI vision analysis via Base44 integrations
+- Landmark detection with predefined coordinates
+- Creates InfoSpot entities from discoveries
+
+#### 3. Tour Navigation
+- **Location:** `pages/TourExperience.js`, `components/tours/TourNavigator.js`
+- Multi-modal routing (walk, bike, MARTA, drive)
+- Real-time proximity detection
+- Weather-based route optimization
+- Audio narration support
+
+#### 4. Premium Features (IAP)
+- **Location:** `components/tours/PremiumBundlePaywall.js`
+- In-App Purchases for tour bundles
+- Entitlement system via UserEntitlement entity
+- Restoration flow for reinstalls
+
+#### 5. Group Sessions
+- **Location:** `pages/GroupSession.js`
+- Real-time location sharing
+- Team-based gamification
+- Invite code system
+
+#### 6. Accessibility
+- **Location:** `pages/AccessibilitySettings.js`
+- High contrast modes
+- Haptic feedback controls
+- Text scaling
+- Screen reader optimization
+
+## Database Entities
+
+### Core Entities
+1. **Tour** - Tour definitions with themes, types, and metadata
+2. **TourStop** - Individual stops with coordinates and narratives
+3. **Neighborhood** - City districts with featured POIs
+4. **NeighborhoodPOI** - Points of interest with rich metadata
+5. **InfoSpot** - User-discovered locations via camera
+6. **TourRating** - User reviews and ratings
+7. **KnownLandmark** - Predefined landmarks for AI matching
+
+### User & Access
+8. **User** - Built-in Base44 entity (email, role, full_name)
+9. **UserEntitlement** - Premium access tracking
+10. **Purchase** - IAP transaction records
+11. **AccessibilityProfile** - Per-user accessibility settings
+
+### Gamification
+12. **Achievement** - Unlockable achievements
+13. **UserProgress** - User stats and progress
+14. **LeaderboardEvent** - Group session scoring
+
+### Commerce
+15. **Product** - IAP product definitions
+16. **Bundle** - Tour bundle packages
+17. **CreatorProfile** - User-generated content creator profiles
+18. **SupportTransaction** - Tip jar transactions
+
+### Events & Groups
+19. **GroupSession** - Multi-user tour sessions
+20. **MemberPresence** - Real-time location data
+21. **Team** - Group session teams
+22. **Event** - Organized tour events
+23. **EventTour** - Event-specific tours
+
+### Content Management
+24. **UserItinerary** - Custom trip planning
+25. **ItineraryItem** - Individual itinerary entries
+26. **QuestPack** - Themed quest collections
+
+### Admin & QA
+27. **AuditEvent** - Analytics tracking
+28. **TestResult** - QA test results
+29. **QARunbook** - Testing procedures
+30. **QAIssue** - Bug tracking
+31. **Notification** - Push notifications
+
+## Key Components
+
+### Layout & Navigation
+- `Layout.js` - Main app wrapper with neumorphic theme
+- `components/layout/Header.js` - Top navigation (no language toggle, just notification bell)
+- `components/layout/MobileNav.js` - Mobile slide-out menu
+- `components/landing/Footer.js` - App footer
+
+### Context Providers
+- `components/context/LanguageContext.js` - EN/ES language switching
+- Wrapped in Layout.js for global access
+
+### Native Integration
+- `components/utils/AndroidBackHandler.js` - Hardware back button
+- `components/utils/OfflineDetector.js` - Network status monitoring
+- `components/utils/PermissionRequest.js` - Permission handling
+- `components/utils/NativePlugins.js` - Plugin initialization
+
+### Reusable Components
+- `components/landing/LanguageToggle.js` - Language switcher (on home page only)
+- `components/ai/AIAssistantWidget.js` - Floating AI chat widget
+- `components/notifications/NotificationBell.js` - Push notification UI
+- `components/tours/TourSharing.js` - Social sharing with QR codes
+- `components/tours/AITourRecommendations.js` - Personalized suggestions
+
+## Styling System
+
+### Neumorphic Design
+Custom CSS in `Layout.js`:
+- `.neumorphic-card` - Main card style
+- `.neumorphic-button` - Primary buttons
+- `.neumorphic-button-coral` - Accent buttons (#C5765E)
+- `.neumorphic-button-green/teal/blue/purple` - Themed buttons
+- `.neumorphic-input` - Form inputs
+- `.neumorphic-badge` - Small labels
+
+### Brand Colors
+- Primary: #C5765E (coral)
+- Background: #e0e0e0 (light gray)
+- Shadows: #bebebe / #ffffff
+
+### Safe Area Support
+```css
+body {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  /* ... */
+}
 ```
-CheckoutButton → createCheckout (backend) → Stripe session URL
+
+## Translations
+
+**Location:** `components/translations/translations.js`
+
+Bilingual support for:
+- Navigation labels
+- Tour discovery
+- Profile and settings
+- AI tour guide
+- Common actions
+
+Usage:
+```javascript
+import { useLanguage } from '@/components/context/LanguageContext';
+import { getTranslations } from '@/components/translations/translations';
+
+const { language } = useLanguage();
+const t = getTranslations(language);
 ```
 
-The component calls `openCheckout(url, productName)` from `SafeExternalUrl.js`:
+## Base44 SDK Usage
 
-- **Native**: stores `{ productName, timestamp }` in `localStorage.pendingCheckout`, then opens Stripe URL in the system browser via `Browser.open()` or `window.open('_system')`
-- **Web**: redirects via `window.location.href` (normal behavior)
-- **In iframe (preview)**: blocked — alerts the user that checkout only works from the published app
+### Authentication
+```javascript
+import { base44 } from '@/api/base44Client';
 
-### 2. User completes payment in system browser
-Stripe redirects to the app's `Success` page URL (e.g. `https://yourapp.base44.app/Success?session_id=...`).
+const user = await base44.auth.me(); // Get current user
+await base44.auth.updateMe(data); // Update user
+base44.auth.logout(); // Logout
+base44.auth.redirectToLogin(); // Redirect to login
+```
 
-On native, this URL opens back in the WebView (since it's the app's own domain).
+### Entities
+```javascript
+// List
+const tours = await base44.entities.Tour.list('-updated_date', 20);
 
-### 3. App resume detection
-`AppResumeHandler.jsx` (mounted in `Layout.js`) listens for `appStateChange`:
+// Filter
+const tours = await base44.entities.Tour.filter({tour_type: 'free'}, '-created_date', 10);
 
-```js
-window.Capacitor.Plugins.App.addListener('appStateChange', (state) => {
-  if (state.isActive) handleResume();
+// Create
+const tour = await base44.entities.Tour.create(tourData);
+
+// Update
+await base44.entities.Tour.update(id, updatedData);
+
+// Delete
+await base44.entities.Tour.delete(id);
+
+// Real-time subscriptions
+const unsubscribe = base44.entities.MemberPresence.subscribe((event) => {
+  // Handle create, update, delete events
 });
 ```
 
-On resume:
-1. Refreshes auth state (`base44.auth.me()`) — updates Layout's user state
-2. Calls `consumePendingCheckout()` — reads and clears `localStorage.pendingCheckout`
-3. If pending checkout found → logs it (entitlement verification happens server-side via webhook)
+### Integrations
+```javascript
+// AI Analysis
+const result = await base44.integrations.Core.InvokeLLM({
+  prompt: "Analyze this location...",
+  add_context_from_internet: true,
+  response_json_schema: {...}
+});
 
-### 4. Webhook grants entitlements (server-side, authoritative)
-`functions/stripeWebhook.js` handles `checkout.session.completed`:
-1. Verifies Stripe signature
-2. Creates a `Purchase` record
-3. Looks up entitlements in `ENTITLEMENT_MAP`
-4. Creates `UserEntitlement` records for the purchasing user
-5. Idempotent — duplicate webhooks are safely ignored
+// File Upload
+const {file_url} = await base44.integrations.Core.UploadFile({file});
 
-**Entitlement types:**
-- `tour_bundle` → creates `entitlement_id: "tour:{tourId}"` for each tour in the bundle
-- `feature` → creates `entitlement_id: "feature:{feature_flag}"`
+// Image Generation
+const {url} = await base44.integrations.Core.GenerateImage({
+  prompt: "Historic Atlanta landmark..."
+});
 
----
-
-## Auth Login Handoff Flow
-
-Same pattern for login redirects:
-
-```js
-import { safeRedirectToLogin } from '@/components/utils/SafeExternalUrl';
-
-// In components that need auth:
-safeRedirectToLogin(base44.auth, window.location.href);
+// Email
+await base44.integrations.Core.SendEmail({
+  to: email,
+  subject: "Welcome to Time Bender Tours",
+  body: "..."
+});
 ```
 
-- **Native**: stores `postLoginRedirect` in localStorage, opens login in system browser. On resume, `AppResumeHandler` refreshes auth state.
-- **Web**: calls `base44.auth.redirectToLogin(nextUrl)` (standard redirect)
-
----
-
-## Pending Checkout Format
-
-```json
-{
-  "productName": "Premium Neighborhood Pack",
-  "timestamp": 1708800000000
-}
+### Analytics
+```javascript
+base44.analytics.track({
+  eventName: "tour_started",
+  properties: { tour_id: "atl_downtown", mode: "walking" }
+});
 ```
 
-- Stored in `localStorage.pendingCheckout`
-- Cleared immediately when consumed
-- Considered expired if older than 30 minutes
+## Capacitor Plugins Used
 
----
+### Official Plugins
+1. **@capacitor/geolocation** - Location services
+2. **@capacitor/camera** - Photo capture
+3. **@capacitor/filesystem** - File storage
+4. **@capacitor/app** - App lifecycle events
+5. **@capacitor/haptics** - Vibration feedback
+6. **@capacitor/status-bar** - Status bar styling
+7. **@capacitor/network** - Connectivity monitoring
+8. **@capacitor/share** - Native sharing
+9. **@capacitor/browser** - In-app browser
+10. **@capacitor/toast** - Native toast messages
+11. **@capacitor/push-notifications** - Push notifications
 
-## Backend: createCheckout Function
+### Community Plugins
+12. **@capacitor-community/in-app-purchases** - IAP for premium bundles
+13. **@capacitor-community/speech-recognition** - Voice input
 
-Key metadata included in every Stripe session:
-```js
-metadata: {
-  base44_app_id: Deno.env.get('BASE44_APP_ID'),
-  sku: sku,                           // e.g. 'bundle_premium_neighborhood_pack'
-  user_id: userId || 'anonymous',     // Base44 user ID if authenticated
-}
+## Environment Setup
+
+### Required Environment Variables
+```
+VITE_APP_NAME=Time Bender Tours
+VITE_BASE44_API_URL=<your_base44_url>
 ```
 
-The webhook uses `user_id` from metadata to grant entitlements. Anonymous purchases create a `Purchase` record but no entitlements.
-
----
-
-## SKU → Entitlement Mapping
-
-Defined in `functions/stripeWebhook.js`:
-
-| SKU | Type | Entitlement |
-|-----|------|------------|
-| `bundle_premium_neighborhood_pack` | `tour_bundle` | 7 tour entitlements |
-| `addon_pro_photo_tools` | `feature` | `feature:pro_photo_tools` |
-| `addon_haunted_atl_lens` | `feature` | `feature:haunted_lens` |
-| `addon_time_capsule_keepsake` | `feature` | `feature:time_capsule_video` |
-| `addon_accessibility_plus` | `feature` | `feature:accessibility_plus` |
-| `addon_friends_teams_mode` | `feature` | `feature:friends_teams_mode` |
-| `addon_creator_tipjar_unlockables` | `feature` | `feature:creator_tipjar` |
-| `feature_beltline_interactive_map` | `feature` | `feature:beltline_interactive_map` |
-| `feature_atlanta_interactive_map` | `feature` | `feature:atlanta_interactive_map` _(legacy alias, still supported)_ |
-
----
-
-## Tour Instantiation Flow (Added 2026-04-02)
-
-When a user chooses to "Start" or "Customize" a base Tour, the app creates a personal, editable copy via the `instantiateTour` backend function. This preserves the immutable canonical Tour while giving each user their own mutable `UserItinerary`.
-
-### How It Works
-
-```
-User taps "Start Tour"
-  → Frontend calls instantiateTour({ tour_id })
-  → Backend fetches Tour + all TourStops
-  → Creates a UserItinerary (status: "in_progress", owner: user email or "anonymous")
-  → Bulk-copies TourStops → ItineraryItems (preserves order, clusters map to days)
-  → Returns { itinerary_id, title, stop_count }
-  → Frontend navigates to the user's personal ItineraryBuilder/TourExperience with itinerary_id
+### Development Mode
+```bash
+npm run dev
+npx cap sync
+npx cap open ios # or android
 ```
 
-### Key Behaviors
+### Production Build
+```bash
+npm run build
+npx cap sync
+npx cap copy
+```
 
-- **Non-destructive**: the base `Tour` and `TourStop` records are never modified.
-- **Per-user isolation**: each user gets their own `UserItinerary` with independent `ItineraryItem` records.
-- **Guest support**: if no authenticated user exists, `user_email` is set to `"anonymous"`.
-- **Cluster → Day mapping**: TourStop clusters are mapped to day numbers (cluster 1 = Day 1, etc.). Stops without a cluster default to Day 1.
-- **Default travel mode**: all copied items default to `travel_mode: "walk"` — users can override per stop.
+## Page Routes
 
-### Progress Tracking & Resume
+Main pages (see `pages.config.js` for mainPage setting):
+- `/` - Home (Landing with AI search, hero carousel)
+- `/tours-discovery` - Browse tours and neighborhoods
+- `/tour-experience` - Active tour with navigation
+- `/camera` - AI landmark discovery
+- `/neighborhood-detail` - Neighborhood POI viewer
+- `/profile` - User profile and stats
+- `/achievements` - Gamification achievements
+- `/accessibility-settings` - Accessibility controls
+- `/my-packs` - Purchased bundles
+- `/add-ons` - Available premium content
+- `/privacy-policy` - Privacy information
+- `/about` - App information
 
-The `UserItinerary` entity supports persistent progress via two fields:
+## Known Implementation Notes
 
-| Field | Purpose |
-|-------|---------|
-| `status` | `planning` / `in_progress` / `completed` |
-| `current_item_id` | ID of the last completed `ItineraryItem` — resume picks up from here |
+### 1. Paywall System
+- Premium tours require UserEntitlement check
+- Uses `@capacitor-community/in-app-purchases` for native IAP
+- Products defined in Product entity
+- Bundles in Bundle entity with multiple tours
 
-Combined with `ItineraryItem.completed` (boolean), the app can:
-1. Identify which stop the user is on
-2. Resume from exactly where they left off across sessions
-3. Show overall tour progress (completed items / total items)
+### 2. Geolocation Strategy
+- Requests location on app load where needed
+- Falls back to Atlanta coordinates (33.7490, -84.3880)
+- Proximity detection uses radius_m from POI entities
+- Continuous tracking during active tours
 
-### User Customization After Instantiation
+### 3. Offline Support
+- `OfflineDetector` monitors network status
+- Tours can be pre-loaded (future feature)
+- Fallback UI for offline mode
+- Queue actions for sync when online
 
-Once a `UserItinerary` exists, users can freely:
-- ✅ Reorder `ItineraryItem`s (change `order`)
-- ✅ Add custom stops (`item_type: "custom_stop"`)
-- ✅ Remove stops (delete `ItineraryItem`)
-- ✅ Change `travel_mode` per stop (`walk`, `bike`, `marta`, `drive`)
-- ✅ Mark stops complete (`completed: true`) and track current position (`current_item_id`)
+### 4. Accessibility Features
+- Stored per-user in AccessibilityProfile entity
+- Haptic intensity levels
+- Text scaling multipliers
+- High contrast and reduced motion options
 
-None of these changes affect the base `Tour` or other users' itineraries.
+### 5. Real-time Features
+- Group sessions use Base44 entity subscriptions
+- MemberPresence updates every 10 seconds
+- Leaderboard events for gamification
+- Automatic cleanup on session expiry
 
----
+### 6. Audio Narration
+- Text-to-speech for POI descriptions
+- Stored in `audio.narration_text` field
+- Controlled via TourNavigator component
 
 ## Testing Checklist
 
-> ⚠️ **Stripe is now in Live Mode** — real cards will be charged. Use a real card for end-to-end testing, or switch to test keys in secrets for sandbox testing.
+### iOS
+- [ ] Location permissions working
+- [ ] Camera capture and analysis
+- [ ] IAP purchase flow
+- [ ] IAP restore purchases
+- [ ] Push notifications
+- [ ] Haptic feedback
+- [ ] Offline mode
+- [ ] Voice recognition
+- [ ] Safe area insets (notch)
+- [ ] Dark/light status bar
 
-1. Click "Buy" on `/Pricing` or `/AddOns`
-2. Complete checkout with a real card (Live Mode)
-3. Complete checkout → redirects to `/Success`
-4. Check **Dashboard → Data → Purchase** for a new record
-5. Check **Dashboard → Data → UserEntitlement** for granted entitlements
-6. Check **Dashboard → Code → Functions → stripeWebhook** logs for confirmation
+### Android
+- [ ] Location permissions working
+- [ ] Camera capture and analysis
+- [ ] IAP purchase flow (Google Play)
+- [ ] IAP restore purchases
+- [ ] Push notifications
+- [ ] Haptic feedback
+- [ ] Offline mode
+- [ ] Voice recognition
+- [ ] Hardware back button
+- [ ] System navigation gestures
 
-**Tour Instantiation Testing:**
-1. Call `instantiateTour` with a valid `tour_id`
-2. Verify a new `UserItinerary` record is created in **Dashboard → Data → UserItinerary**
-3. Verify `ItineraryItem` records match the `TourStop` count for that tour
-4. Verify `current_item_id` updates correctly as stops are completed
-5. Close and reopen tour → confirm resume lands on the correct next stop
+### Cross-Platform
+- [ ] Language toggle (EN/ES)
+- [ ] Tour navigation (all modes)
+- [ ] AI tour guide search
+- [ ] Social sharing
+- [ ] QR code generation
+- [ ] Accessibility settings
+- [ ] Profile management
+- [ ] Tour ratings
+- [ ] Group sessions
 
-For native app testing, verify the system browser opens (not WebView) and the app resumes correctly after payment.
+## Deployment
+
+### iOS App Store
+1. Update version in Xcode project
+2. Create screenshots (6.7", 6.5", 5.5")
+3. Prepare App Store listing
+4. Submit via App Store Connect
+5. Include privacy manifest
+
+### Google Play Store
+1. Update version in build.gradle
+2. Create screenshots (phone & tablet)
+3. Prepare Play Store listing
+4. Upload AAB bundle
+5. Configure store presence
+
+## Support & Maintenance
+
+### Analytics Tracking
+- Events tracked via `base44.analytics.track`
+- View in Base44 Analytics Dashboard
+- Key events: tour starts, completions, purchases, camera usage
+
+### User Data
+- User entity stores profile data
+- UserProgress tracks stats
+- Purchase history in Purchase entity
+- All queries respect RLS rules
+
+### Error Handling
+- React error boundaries implemented
+- No try/catch blocks (errors bubble to you for fixes)
+- Network errors handled by NetworkRetry component
+
+## Contact & Resources
+
+- **Base44 Docs:** https://base44.com/docs
+- **Capacitor Docs:** https://capacitorjs.com/docs
+- **Project Repository:** [Your repo URL]
+- **Support:** [Your support contact]
+
+## Migration Notes for New Developer
+
+1. **Clone & Install:**
+   ```bash
+   git clone <repo>
+   npm install
+   ```
+
+2. **Configure Base44:**
+   - Get Base44 API credentials
+   - Update `.env` file
+
+3. **Native Setup:**
+   ```bash
+   npx cap add ios
+   npx cap add android
+   npx cap sync
+   ```
+
+4. **Install Plugins:**
+   ```bash
+   npm install @capacitor/geolocation @capacitor/camera
+   # ... (see CapacitorSetup.md for full list)
+   ```
+
+5. **Test Build:**
+   ```bash
+   npm run build
+   npx cap open ios
+   ```
+
+6. **Configure Signing:**
+   - iOS: Add team in Xcode
+   - Android: Generate keystore
+
+7. **Test on Device:**
+   - Run from Xcode/Android Studio
+   - Test all location and camera features
+
+## Future Roadmap Items
+
+- AR overlay for historical images (Then/Now)
+- Offline tour packages
+- Creator marketplace
+- Live event tours
+- Advanced gamification (team challenges)
+- Integration with local tourism boards
+- Multi-city expansion beyond Atlanta
 
 ---
 
-## Native In-App Purchases (iOS & Android) — Staged for Mobile Release
-
-> **Status: Not yet implemented. Staged for the Capacitor mobile build phase.**
-> The current Stripe integration handles all web payments (including mobile browsers on Android/iOS Chrome). When mobile apps are submitted to the App Store and Google Play, Apple and Google require their own native payment systems for digital content purchased within the app.
-
-### ⚠️ Platform Detection — Important Fix (2026-03-29)
-
-`BeltlineMapBilling.js` (and all billing services) use `window.Capacitor?.isNativePlatform?.()` to determine whether to route to native IAP or Stripe:
-
-```js
-const isNative = !!(window.Capacitor?.isNativePlatform?.());
-if (!isNative) return 'web'; // → Stripe checkout
-```
-
-**This means:**
-- ✅ Android Chrome / iOS Safari (mobile browser) → Stripe web checkout
-- ✅ Capacitor native shell (real app build) → native IAP (when implemented)
-- ❌ **Do NOT** use `navigator.userAgent` Android/iOS detection alone — that would incorrectly block mobile browser users from purchasing via Stripe
-
-### How It Will Work
-
-#### 1. Product Setup (One-time, before submission)
-
-**Apple App Store Connect:**
-- Log in to [appstoreconnect.apple.com](https://appstoreconnect.apple.com)
-- Navigate to your app → **In-App Purchases** → Create each product
-- Use Product IDs that match the `store_sku_ios` field in the `Product` entity (e.g. `com.timebendertours.neighborhoods`)
-
-**Google Play Console:**
-- Log in to [play.google.com/console](https://play.google.com/console)
-- Navigate to **Monetize → Products → In-app products**
-- Use Product IDs that match `store_sku_android` in the `Product` entity
-
-#### 2. Install the IAP Plugin
-
-```bash
-npm install @capgo/capacitor-purchases
-npx cap sync
-```
-
-This plugin provides a single unified API that wraps both **Apple StoreKit** and **Google Play Billing**.
-
-#### 3. Purchase Flow (Frontend)
-
-Replace the IAP stubs in `BeltlineMapBilling.js` (and other billing services) with a platform-aware version:
-
-```
-User taps "Buy"
-  → Detect platform: window.Capacitor?.isNativePlatform?.() → true/false
-  → Native iOS/Android: call Purchases.getProducts([store_sku]) → native payment sheet appears
-  → User completes payment (Apple/Google handle all UI and fraud)
-  → Plugin returns a receipt/purchase token
-  → App sends receipt to backend (validateMobilePurchase function)
-  → Backend validates with Apple/Google servers
-  → Backend writes UserEntitlement record (same as Stripe webhook does today)
-  → User sees content unlocked
-```
-
-#### 4. Backend Validation (To Be Built)
-
-Create a new backend function `functions/validateMobilePurchase.js`:
-
-- **iOS**: Send receipt to `https://buy.itunes.apple.com/verifyReceipt` with your shared secret
-- **Android**: Use Google Play Developer API to verify the purchase token
-- On success: create a `Purchase` record and `UserEntitlement` records — identical structure to what `stripeWebhook.js` does today
-
-#### 5. Entitlement Architecture (Already Compatible)
-
-The `UserEntitlement` entity already has a `source` field with values `ios`, `android`, `web`. No schema changes needed — the mobile purchases simply use the appropriate source value.
-
-| Platform | Payment Handler | Entitlement Source |
-|----------|----------------|-------------------|
-| Web / Mobile Browser | Stripe webhook | `web` |
-| iOS App (Capacitor native) | Apple StoreKit + `validateMobilePurchase` | `ios` |
-| Android App (Capacitor native) | Google Play Billing + `validateMobilePurchase` | `android` |
-
-#### 6. Implementation Checklist (When Ready)
-
-- [ ] Set up products in App Store Connect (match `store_sku_ios` values)
-- [ ] Set up products in Google Play Console (match `store_sku_android` values)
-- [ ] Install `@capgo/capacitor-purchases` and sync
-- [ ] Replace IAP stubs in billing services with `@capgo/capacitor-purchases` calls
-- [ ] Build `functions/validateMobilePurchase.js` backend function
-- [ ] Add Apple shared secret and Google service account key as secrets
-- [ ] Test on physical iOS device (StoreKit sandbox) and Android device (Play test track)
-- [ ] Confirm `UserEntitlement` records are created correctly post-purchase
-
-#### Important Notes
-
-- Apple takes **30%** (15% for small developers) and Google takes **15-30%** of every in-app purchase
-- Stripe cannot be used for digital content purchases within iOS/Android apps per Apple/Google policy — it can only be used for physical goods or web purchases
-- The web version (including mobile browsers) continues using Stripe indefinitely; only the native Capacitor app builds require native IAP
+**Last Updated:** January 2026  
+**Maintained By:** Base44 AI Assistant

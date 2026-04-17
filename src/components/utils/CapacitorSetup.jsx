@@ -1,182 +1,304 @@
-# Capacitor Setup Guide
+# Capacitor Setup Guide - Time Bender Tours
 
 ## Overview
+Time Bender Tours is built with React + Base44 backend, wrapped with Capacitor for native iOS and Android deployment.
 
-Time Bender Tours uses [Capacitor](https://capacitorjs.com/) to wrap the React web app as a native iOS/Android app. All native plugin calls use the wrappers in `components/utils/NativePlugins.js`, which include web fallbacks so the app works in both environments.
+## Prerequisites
+- Node.js 18+ and npm
+- iOS: Xcode 14+ and CocoaPods
+- Android: Android Studio with SDK 33+
+- Capacitor CLI: `npm install -g @capacitor/cli`
 
----
+## Initial Setup
 
-## Required Capacitor Plugins
-
-The following plugins must be installed in your Capacitor project:
-
+### 1. Install Capacitor
 ```bash
-npm install @capacitor/app
-npm install @capacitor/browser
+npm install @capacitor/core @capacitor/cli
+npx cap init "Time Bender Tours" "com.timebendertours.app" --web-dir=dist
+```
+
+### 2. Add Platforms
+```bash
+npm install @capacitor/ios @capacitor/android
+npx cap add ios
+npx cap add android
+```
+
+### 3. Required Capacitor Plugins
+
+Install all required plugins:
+```bash
+npm install @capacitor/geolocation
 npm install @capacitor/camera
 npm install @capacitor/filesystem
-npm install @capacitor/geolocation
+npm install @capacitor/app
 npm install @capacitor/haptics
-npm install @capacitor/push-notifications
+npm install @capacitor/status-bar
+npm install @capacitor/network
 npm install @capacitor/share
-npx cap sync
-
-# After syncing, register native plugins in your iOS AppDelegate / Android MainActivity:
-# iOS: npx cap open ios → let Xcode handle plugin registration automatically via Capacitor
-# Android: npx cap open android → same (auto-registered via Capacitor Gradle plugin)
+npm install @capacitor/browser
+npm install @capacitor/toast
+npm install @capacitor-community/speech-recognition
+npm install @capacitor/push-notifications
 ```
 
----
-
-## Key Utility Files
-
-### `components/utils/NativePlugins.js`
-Wrapper around all Capacitor plugins with web fallbacks. Always import from here — never call `window.Capacitor.Plugins.*` directly in components.
-
-| Export | Purpose |
-|--------|---------|
-| `Camera` | `takePicture()`, `pickFromGallery()` |
-| `Geolocation` | `getCurrentPosition()`, `watchPosition()`, `clearWatch()` |
-| `PushNotifications` | `requestPermission()`, `register()`, `addListener()` |
-| `App` | `getInfo()`, `exitApp()`, `addListener()` |
-| `Share` | `share({ title, text, url })` |
-| `Haptics` | `impact(style)`, `notification(type)` |
-| `Platform` | `isNative()`, `isIOS()`, `isAndroid()`, `isWeb()`, `getPlatform()` |
-
-**Usage example:**
-```js
-import { Camera, Platform } from '@/components/utils/NativePlugins';
-
-const photo = await Camera.takePicture({ quality: 90 });
-if (photo.success) { /* use photo.uri */ }
-```
-
----
-
-### `components/utils/AndroidBackHandler.jsx`
-Mounted once in `Layout.js`. Handles the Android hardware back button:
-- If a `[role="dialog"]` is open → attempts to close it
-- If not on root path → `navigate(-1)`
-- If on root with no history → `App.exitApp()`
-
-Only activates on Android Capacitor (`window.Capacitor.getPlatform() === 'android'`).
-
----
-
-### `components/utils/AppResumeHandler.jsx`
-Mounted once in `Layout.js`. Listens for `appStateChange` from `@capacitor/app`:
-- On app resume: refreshes auth state via `base44.auth.me()`
-- On app resume: checks for a `pendingCheckout` in `localStorage` (set when a Stripe checkout was opened in the system browser)
-- Calls `onAuthChange(user)` prop to update Layout's user state
-
-Only activates on native Capacitor.
-
----
-
-### `components/utils/SafeExternalUrl.js`
-Utility functions for safely opening external URLs without trapping the user in the WebView.
-
-| Function | Purpose |
-|----------|---------|
-| `openExternalUrl(url)` | Opens URL in system browser (native) or `window.location.href` (web) |
-| `openCheckout(url, productName)` | Opens Stripe checkout; stores `pendingCheckout` in localStorage on native |
-| `safeRedirectToLogin(auth, nextUrl)` | Opens login in system browser on native, or `auth.redirectToLogin()` on web |
-| `consumePendingCheckout()` | Reads + clears `pendingCheckout` from localStorage; invalid if > 30 min old |
-| `isNativePlatform()` | Returns `true` if running inside Capacitor native app |
-
-### Platform Detection in Billing Services
-
-> ⚠️ **Important**: All billing/payment services (e.g. `BeltlineMapBilling.js`) use `window.Capacitor?.isNativePlatform?.()` to detect whether to use native IAP vs Stripe web checkout. **Do NOT** rely on `navigator.userAgent` Android/iOS detection for payment routing — that would incorrectly block mobile browser users from Stripe checkout. The Capacitor flag is only `true` inside the actual native app shell.
-
----
-
-## Layout Integration
-
-`Layout.js` mounts all handlers once at the app root:
-
-```jsx
-<AndroidBackHandler />
-<AppResumeHandler onAuthChange={setUser} />
-<OfflineDetector />
-```
-
----
-
-## iOS / Android Permissions
-
-### iOS (`Info.plist`)
-```xml
-<key>NSCameraUsageDescription</key>
-<string>Time Bender Tours needs camera access to capture Then/Now photos.</string>
-<key>NSPhotoLibraryUsageDescription</key>
-<string>Time Bender Tours needs photo library access to let you pick images from your gallery.</string>
-<key>NSLocationWhenInUseUsageDescription</key>
-<string>Time Bender Tours uses your location to guide you through tours.</string>
-<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-<string>Time Bender Tours uses your location in the background to track your tour progress.</string>
-```
-
-> ⚠️ **App Store Requirement**: All four keys above are required. Missing `NSPhotoLibraryUsageDescription` or `NSLocationAlwaysAndWhenInUseUsageDescription` will cause App Store rejection if those features are exercised.
-
-### Android (`AndroidManifest.xml`)
-```xml
-<uses-permission android:name="android.permission.CAMERA" />
-<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-<uses-permission android:name="android.permission.VIBRATE" />
-<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-```
-
-> `READ_MEDIA_IMAGES` is required for Android 13+ (API 33+) gallery access. `READ_EXTERNAL_STORAGE` with `maxSdkVersion="32"` covers Android 12 and below. `VIBRATE` is required for `@capacitor/haptics`. `POST_NOTIFICATIONS` is required on Android 13+ for push notifications.
-
----
-
-## Build & Deploy
-
+For In-App Purchases (premium bundles):
 ```bash
-npm run build
-npx cap sync
-npx cap open ios      # opens Xcode
-npx cap open android  # opens Android Studio
+npm install @capacitor-community/in-app-purchases
 ```
 
----
+## Configuration Files
 
-## `capacitor.config.json` (required at project root)
-
+### capacitor.config.json
 ```json
 {
   "appId": "com.timebendertours.app",
   "appName": "Time Bender Tours",
   "webDir": "dist",
+  "bundledWebRuntime": false,
   "server": {
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "iosScheme": "https",
+    "hostname": "app.timebendertours.com"
   },
   "plugins": {
+    "Geolocation": {
+      "requestPermissions": true
+    },
+    "Camera": {
+      "requestPermissions": true,
+      "saveToGallery": false
+    },
+    "SplashScreen": {
+      "launchShowDuration": 2000,
+      "backgroundColor": "#e0e0e0",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "LIGHT",
+      "backgroundColor": "#e0e0e0"
+    },
     "PushNotifications": {
       "presentationOptions": ["badge", "sound", "alert"]
-    },
-    "Browser": {
-      "closeButtonText": "Done"
     }
+  },
+  "ios": {
+    "contentInset": "automatic"
+  },
+  "android": {
+    "allowMixedContent": true
   }
 }
 ```
 
-> ⚠️ `androidScheme: "https"` is required for Capacitor 4+ to avoid mixed-content issues on Android.
+## Platform-Specific Setup
 
----
+### iOS Configuration
 
-## Deep Link / Stripe Return URL
+#### Info.plist Permissions
+Add to `ios/App/App/Info.plist`:
+```xml
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>We need your location to show nearby tours and historical sites</string>
+<key>NSLocationAlwaysUsageDescription</key>
+<string>Allow location access to receive notifications about nearby points of interest</string>
+<key>NSCameraUsageDescription</key>
+<string>Take photos to identify historical locations and create tour memories</string>
+<key>NSPhotoLibraryUsageDescription</key>
+<string>Save your tour photos and discoveries</string>
+<key>NSMicrophoneUsageDescription</key>
+<string>Record audio for voice search and tour narration</string>
+<key>NSSpeechRecognitionUsageDescription</key>
+<string>Use voice commands to interact with your AI tour guide</string>
+```
 
-Stripe is currently in **Live Mode** — real payments are processed.
+#### Podfile Updates
+```ruby
+platform :ios, '13.0'
+use_frameworks!
 
-Stripe redirects back to `https://yourapp.base44.app/Success?session_id=...`. On native, this URL loads back in the WebView since it's the app's own domain — no special universal link or intent filter config is needed for this flow. The `AppResumeHandler` handles entitlement refresh on resume.
+# Add for In-App Purchases
+pod 'StoreKit'
+```
 
----
+Run after editing:
+```bash
+cd ios/App
+pod install
+```
 
-## Filesystem Plugin (Offline Packs)
+### Android Configuration
 
-`@capacitor/filesystem` is used for offline package caching. Files are stored in `Directory.Data` (app-private storage — no additional permissions needed on either platform).
+#### AndroidManifest.xml Permissions
+Add to `android/app/src/main/AndroidManifest.xml`:
+```xml
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+<uses-permission android:name="android.permission.CAMERA" />
+<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+<uses-permission android:name="android.permission.VIBRATE" />
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+<uses-feature android:name="android.hardware.camera" android:required="false" />
+<uses-feature android:name="android.hardware.location.gps" android:required="false" />
+```
+
+#### build.gradle Configuration
+In `android/app/build.gradle`:
+```gradle
+android {
+    compileSdkVersion 33
+    defaultConfig {
+        applicationId "com.timebendertours.app"
+        minSdkVersion 22
+        targetSdkVersion 33
+        versionCode 1
+        versionName "1.0"
+    }
+}
+```
+
+## Build & Deploy Commands
+
+### Development
+```bash
+# Build web assets
+npm run build
+
+# Sync with native projects
+npx cap sync
+
+# Open in IDE
+npx cap open ios
+npx cap open android
+```
+
+### iOS Release
+```bash
+npm run build
+npx cap sync ios
+npx cap open ios
+# In Xcode: Product > Archive > Distribute App
+```
+
+### Android Release
+```bash
+npm run build
+npx cap sync android
+npx cap open android
+# In Android Studio: Build > Generate Signed Bundle/APK
+```
+
+## Testing
+
+### Live Reload Development
+```bash
+# Start dev server
+npm run dev
+
+# Add server URL to capacitor.config.json
+{
+  "server": {
+    "url": "http://192.168.1.X:5173",
+    "cleartext": true
+  }
+}
+
+npx cap sync
+```
+
+### Device Testing
+- iOS: Test on physical device via Xcode
+- Android: Test via Android Studio or `adb install`
+
+## Troubleshooting
+
+### Common Issues
+
+**Plugin not found:**
+```bash
+npx cap sync
+cd ios/App && pod install
+```
+
+**Build errors:**
+```bash
+# Clean and rebuild
+npx cap sync
+# iOS
+cd ios/App && pod deintegrate && pod install
+# Android
+cd android && ./gradlew clean
+```
+
+**Permissions not working:**
+- Verify Info.plist/AndroidManifest.xml entries
+- Check capacitor.config.json plugin settings
+- Uninstall and reinstall app to reset permissions
+
+## Key Native Integrations
+
+### Current Native Features
+1. **Geolocation** - Tour navigation and proximity detection
+2. **Camera** - AI landmark identification
+3. **Haptics** - Feedback for tour interactions
+4. **Network Status** - Offline mode detection
+5. **Share API** - Social sharing of tours
+6. **Push Notifications** - Tour reminders and nearby POI alerts
+7. **In-App Purchases** - Premium tour bundles
+8. **Speech Recognition** - Voice interaction with AI guide
+9. **Status Bar** - Theme customization
+
+### Custom Native Components
+- `AndroidBackHandler.js` - Hardware back button navigation
+- `OfflineDetector.js` - Network connectivity monitoring
+- `PermissionRequest.js` - Unified permission handling
+- `NativePlugins.js` - Plugin initialization and checks
+
+## Environment Variables
+
+Set in `.env`:
+```
+VITE_APP_NAME=Time Bender Tours
+VITE_BASE44_API_URL=your_base44_url
+```
+
+## App Store Requirements
+
+### iOS App Store
+- App icon sizes: 1024x1024
+- Screenshots: iPhone 6.7", 6.5", 5.5"
+- Privacy policy URL required
+- Age rating: 4+
+
+### Google Play
+- Feature graphic: 1024x500
+- Screenshots: Phone and tablet sizes
+- Privacy policy URL required
+- Content rating: Everyone
+
+## Version Management
+
+Update versions in:
+1. `package.json` - version field
+2. `ios/App/App.xcodeproj` - CFBundleVersion
+3. `android/app/build.gradle` - versionCode and versionName
+
+## Next Steps
+
+After initial setup:
+1. Configure signing certificates (iOS: Apple Developer, Android: Keystore)
+2. Set up continuous deployment (Fastlane, Bitrise, etc.)
+3. Configure analytics and crash reporting
+4. Test on multiple device sizes and OS versions
+5. Implement deep linking for tour sharing
+
+## Resources
+
+- [Capacitor Docs](https://capacitorjs.com/docs)
+- [iOS Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/)
+- [Android Design Guidelines](https://developer.android.com/design)
+- [Base44 Platform Docs](https://base44.com/docs)
