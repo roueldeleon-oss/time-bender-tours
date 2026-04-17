@@ -86,8 +86,10 @@ function MapRecenter({ center, zoom }) {
 }
 
 export default function AtlantaMap() {
-  const { hasFullAccess, isPreview, isLoading: accessLoading, user, refresh: refreshAccess } = useBeltlineMapAccess();
-  const hasAccess = hasFullAccess;
+  const { user } = useBeltlineMapAccess();
+  const hasAccess = true;
+  const isPreview = false;
+  const accessLoading = false;
   const { language } = useLanguage();
   const t = getTranslations(language);
   const [activeFilters, setActiveFilters] = useState(['all']);
@@ -97,8 +99,7 @@ export default function AtlantaMap() {
   const mapRef = useRef(null);
   const [cityGeoJSON, setCityGeoJSON] = useState(null);
   const [beltlineGeoJSON, setBeltlineGeoJSON] = useState(null);
-  const [paywallOpen, setPaywallOpen] = useState(false);
-  const [paywallSource, setPaywallSource] = useState('paywall');
+
 
   // Fetch map layer assets
   const { data: mapLayers = [] } = useQuery({
@@ -110,14 +111,12 @@ export default function AtlantaMap() {
   const { data: neighborhoods = [] } = useQuery({
     queryKey: ['neighborhoods'],
     queryFn: () => base44.entities.Neighborhood.list(),
-    enabled: hasAccess,
   });
 
   // Fetch all POIs
   const { data: allPOIs = [] } = useQuery({
     queryKey: ['allPOIs'],
     queryFn: () => base44.entities.NeighborhoodPOI.filter({ status: 'open' }),
-    enabled: hasAccess,
   });
 
   // Fetch beltline-featured POIs (visible even without full access for filter panel)
@@ -130,7 +129,6 @@ export default function AtlantaMap() {
   const { data: routes = [] } = useQuery({
     queryKey: ['neighborhoodRoutes'],
     queryFn: () => base44.entities.NeighborhoodRoute.list(),
-    enabled: hasAccess,
   });
 
   // Load GeoJSON overlays from MapLayerAsset source_url
@@ -157,22 +155,8 @@ export default function AtlantaMap() {
 
   // Analytics
   useEffect(() => {
-    if (accessLoading) return;
-    base44.analytics.track({
-      eventName: hasAccess ? 'atlanta_map_viewed' : 'beltline_map_paywall_viewed',
-    });
-  }, [hasAccess, accessLoading]);
-
-  const openPaywall = (source = 'paywall') => {
-    setPaywallSource(source);
-    setPaywallOpen(true);
-    base44.analytics.track({ eventName: 'beltline_map_paywall_viewed', properties: { source_surface: source } });
-  };
-
-  const handlePaywallSuccess = async () => {
-    setPaywallOpen(false);
-    await refreshAccess();
-  };
+    base44.analytics.track({ eventName: 'atlanta_map_viewed' });
+  }, []);
 
   const handleFilterChange = (filters) => {
     setActiveFilters(filters);
@@ -189,11 +173,6 @@ export default function AtlantaMap() {
     base44.analytics.track({ eventName: 'atlanta_map_route_card_clicked', properties: { route_id: route.route_id, route_type: route.route_type } });
   };
 
-  const handleUnlockClick = (source = 'map_header') => {
-    if (!user) { base44.auth.redirectToLogin(window.location.href); return; }
-    openPaywall(source);
-  };
-
   const isAllActive = activeFilters.includes('all');
   const showNeighborhoods = isAllActive || activeFilters.includes('neighborhood');
 
@@ -205,9 +184,6 @@ export default function AtlantaMap() {
     if (poiFilters.length === 0) return false;
     return poiFilters.some(f => poi.primary_filter === f || poi.filter_tags?.includes(f));
   });
-
-  // Preview stop IDs — first 2 featured beltline POIs are sample stops
-  const previewStopIds = beltlinePOIs.slice(0, 2).map(p => p.poi_id || p.id);
 
   // Filter beltline POIs for the list below the map
   const filteredBeltlinePOIs = beltlinePOIs.filter(poi => {
@@ -249,10 +225,7 @@ export default function AtlantaMap() {
 
         </div>
 
-        {/* Preview Banner */}
-        {isPreview && !accessLoading && (
-          <BeltlinePreviewBanner onUnlock={() => openPaywall('preview_banner')} />
-        )}
+
 
         {/* Filter Bar */}
         <div className="mb-3">
@@ -307,62 +280,37 @@ export default function AtlantaMap() {
             ))}
 
             {/* POI pins: premium-full shows all; preview shows sample+locked indicators */}
-            {filteredPOIs.map(poi => {
-              const isPreviewStop = previewStopIds.includes(poi.poi_id || poi.id);
-              const canView = hasAccess || isPreviewStop;
-              return (
-                <Marker
-                  key={poi.poi_id || poi.id}
-                  position={[poi.latitude, poi.longitude]}
-                  icon={createPinIcon(poi.primary_filter, canView ? 1 : 0.35)}
-                  eventHandlers={{
-                    click: () => {
-                      if (!canView) {
-                        base44.analytics.track({ eventName: 'beltline_map_preview_locked_stop_tapped', properties: { stop_id: poi.poi_id } });
-                      } else {
-                        base44.analytics.track({ eventName: 'beltline_map_preview_stop_tapped', properties: { stop_id: poi.poi_id } });
-                      }
-                    }
-                  }}
-                >
-                  <Popup maxWidth={280} className="map-poi-popup">
-                    {canView
-                      ? <MapPOIPopup poi={poi} />
-                      : <BeltlineLockedStopPopup poi={poi} onUnlock={openPaywall} />
-                    }
-                  </Popup>
-                </Marker>
-              );
-            })}
+            {filteredPOIs.map(poi => (
+              <Marker
+                key={poi.poi_id || poi.id}
+                position={[poi.latitude, poi.longitude]}
+                icon={createPinIcon(poi.primary_filter)}
+              >
+                <Popup maxWidth={280} className="map-poi-popup">
+                  <MapPOIPopup poi={poi} />
+                </Popup>
+              </Marker>
+            ))}
 
             {/* Neighborhood center markers (shown when 'all' or 'neighborhood' filter active) */}
             {showNeighborhoods && neighborhoods.filter(n => n.center_lat && n.center_lon).map(n => (
               <Marker
                 key={n.neighborhood_id}
                 position={[n.center_lat, n.center_lon]}
-                icon={createPinIcon('neighborhood', hasAccess ? 1 : 0.4)}
+                icon={createPinIcon('neighborhood')}
               >
                 <Popup>
                   <div className="text-sm font-semibold text-gray-900">{n.name}</div>
                   <p className="text-xs text-gray-500 mt-1">{n.summary}</p>
-                  {hasAccess && (
-                    <Link to={createPageUrl(`NeighborhoodDetail?id=${n.neighborhood_id}`)} className="text-xs text-indigo-600 font-medium mt-1 block">
-                      View neighborhood →
-                    </Link>
-                  )}
+                  <Link to={createPageUrl(`NeighborhoodDetail?id=${n.neighborhood_id}`)} className="text-xs text-indigo-600 font-medium mt-1 block">
+                    View neighborhood →
+                  </Link>
                 </Popup>
               </Marker>
             ))}
           </MapContainer>
 
-          {/* Preview mode overlay — subtle, not blocking */}
-          {isPreview && (
-            <div className="absolute top-3 left-3 z-[400] pointer-events-none">
-              <Badge className="bg-green-700/90 text-white text-xs font-bold px-3 py-1.5 shadow-lg">
-                👁 Preview Mode
-              </Badge>
-            </div>
-          )}
+
         </div>
 
 
@@ -379,14 +327,7 @@ export default function AtlantaMap() {
           />
         )}
 
-        {/* Preview upgrade CTA */}
-        {isPreview && (
-          <BeltlineUpgradeCTA
-            onUnlock={openPaywall}
-            user={user}
-            sourceSurface="upgrade_cta"
-          />
-        )}
+
 
         {/* Legend */}
         {hasAccess && (
@@ -411,14 +352,7 @@ export default function AtlantaMap() {
         )}
       </div>
 
-      {/* Paywall modal */}
-      {paywallOpen && (
-        <BeltlinePaywall
-          sourceSurface={paywallSource}
-          onClose={() => setPaywallOpen(false)}
-          onSuccess={handlePaywallSuccess}
-        />
-      )}
+
     </div>
   );
 }

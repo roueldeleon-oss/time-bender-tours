@@ -51,7 +51,6 @@ import About from './pages/About';
 import Accessibility from './pages/Accessibility';
 import AccessibilitySettings from './pages/AccessibilitySettings';
 import Achievements from './pages/Achievements';
-import AddOns from './pages/AddOns';
 import AdminConsole from './pages/AdminConsole';
 import AdminQA from './pages/AdminQA';
 import AtlantaMap from './pages/AtlantaMap';
@@ -101,7 +100,6 @@ export const PAGES = {
     "Accessibility": Accessibility,
     "AccessibilitySettings": AccessibilitySettings,
     "Achievements": Achievements,
-    "AddOns": AddOns,
     "AdminConsole": AdminConsole,
     "AdminQA": AdminQA,
     "AtlantaMap": AtlantaMap,
