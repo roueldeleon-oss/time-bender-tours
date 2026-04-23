@@ -3,14 +3,17 @@ import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, ArrowLeft, UserCircle, LogOut, Eye, Settings, Award, TrendingUp, Download } from 'lucide-react';
+import { Loader2, ArrowLeft, UserCircle, LogOut, Eye, Settings, Award, TrendingUp, Download, Shield, Trash2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import BadgeDisplay from '../components/gamification/BadgeDisplay';
+import DeleteAccountModal from '../components/profile/DeleteAccountModal';
 
 export default function ProfilePage() {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [showDeleteModal, setShowDeleteModal] = useState(false);
+    const [deleted, setDeleted] = useState(false);
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -44,8 +47,21 @@ export default function ProfilePage() {
         return <div className="min-h-screen bg-[#e0e0e0] flex items-center justify-center"><Loader2 className="w-12 h-12 animate-spin text-blue-500" /></div>;
     }
 
+    if (deleted) {
+        return (
+            <div className="min-h-screen bg-[#e0e0e0] flex flex-col items-center justify-center p-6 text-center">
+                <div className="neumorphic-card p-10 rounded-2xl max-w-sm">
+                    <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <Trash2 className="w-8 h-8 text-green-500" />
+                    </div>
+                    <h2 className="text-2xl font-bold text-gray-800 mb-2">Account Deleted</h2>
+                    <p className="text-gray-600 text-sm">Your account has been permanently deleted. Thank you for using Time Bender Tours.</p>
+                </div>
+            </div>
+        );
+    }
+
     if (!user) {
-        // Redirect or show login message
         return <div className="min-h-screen bg-[#e0e0e0] p-6 text-center">...</div>;
     }
 
@@ -143,12 +159,37 @@ export default function ProfilePage() {
                     )}
                 </div>
 
+                {/* Privacy & Data */}
+                <div className="neumorphic-card p-8 rounded-2xl mt-6">
+                    <h3 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                        <Shield className="w-5 h-5 text-gray-600" />
+                        Privacy & Data
+                    </h3>
+                    <button
+                        onClick={() => setShowDeleteModal(true)}
+                        className="w-full flex items-center justify-between p-4 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 transition-colors text-left"
+                    >
+                        <div>
+                            <p className="font-semibold text-red-600">Delete Account</p>
+                            <p className="text-sm text-red-400">Permanently delete your account and all data</p>
+                        </div>
+                        <Trash2 className="w-5 h-5 text-red-500 flex-shrink-0" />
+                    </button>
+                </div>
+
                 <div className="text-center mt-8">
                     <Button onClick={handleLogout} className="neumorphic-button-secondary text-red-500">
                         <LogOut className="w-4 h-4 mr-2"/>Logout
                     </Button>
                 </div>
             </div>
+
+            {showDeleteModal && (
+                <DeleteAccountModal
+                    onClose={() => setShowDeleteModal(false)}
+                    onSuccess={() => { setShowDeleteModal(false); setDeleted(true); }}
+                />
+            )}
         </div>
     );
 }
