@@ -92,6 +92,15 @@ export const AuthProvider = ({ children }) => {
       // Now check if the user is authenticated
       setIsLoadingAuth(true);
       const currentUser = await base44.auth.me();
+      
+      // Block deleted accounts from accessing the app
+      if (currentUser?.role === 'deleted') {
+        base44.auth.logout();
+        setIsLoadingAuth(false);
+        setIsAuthenticated(false);
+        return;
+      }
+
       setUser(currentUser);
       setIsAuthenticated(true);
       setIsLoadingAuth(false);

@@ -34,15 +34,15 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Anonymize the user record so they can no longer use the account meaningfully
-    // (We update name only — email is managed by the platform auth layer)
+    // Mark the user as deleted so the app blocks access on next login
     try {
       await base44.asServiceRole.entities.User.update(user.id, {
         full_name: 'Deleted User',
+        role: 'deleted',
       });
-      console.log(`[deleteAccount] Anonymized user record for ${user.email}`);
+      console.log(`[deleteAccount] User record marked as deleted for ${user.email}`);
     } catch (e) {
-      console.warn(`[deleteAccount] Could not anonymize user record: ${e.message}`);
+      console.warn(`[deleteAccount] Could not update user record: ${e.message}`);
     }
 
     console.log(`[deleteAccount] Deletion complete for: ${user.email}`);
