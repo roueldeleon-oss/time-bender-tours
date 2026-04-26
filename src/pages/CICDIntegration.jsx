@@ -178,13 +178,7 @@ jobs:
                     <div>
                       <h4 className="font-semibold text-gray-900">Create Backend Functions</h4>
                       <p className="text-sm text-gray-600">Create functions to handle test run triggers and result reporting. See documentation for code examples.</p>
-                      <a 
-                        href="/components/qa/CICDIntegrationGuide.md" 
-                        className="text-sm text-indigo-600 hover:underline"
-                        target="_blank"
-                      >
-                        View Full Documentation →
-                      </a>
+
                     </div>
                   </div>
 

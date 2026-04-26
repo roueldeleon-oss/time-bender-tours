@@ -7,7 +7,7 @@ import { base44 } from '@/api/base44Client';
 const CONFIRM_WORD = 'DELETE';
 
 export default function DeleteAccountModal({ onClose, onSuccess }) {
-  const [step, setStep] = useState('warning'); // 'warning' | 'confirm'
+  const [step, setStep] = useState('warning'); // 'warning' | 'confirm' | 'success'
   const [confirmText, setConfirmText] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -21,6 +21,8 @@ export default function DeleteAccountModal({ onClose, onSuccess }) {
     try {
       await deleteAccount({});
       await base44.auth.logout();
+      setStep('success');
+      await new Promise(resolve => setTimeout(resolve, 3000));
       onSuccess();
     } catch (e) {
       console.error('Account deletion failed:', e);
@@ -78,6 +80,17 @@ export default function DeleteAccountModal({ onClose, onSuccess }) {
               </Button>
             </div>
           </>
+        )}
+
+        {step === 'success' && (
+          <div className="flex flex-col items-center text-center py-6">
+            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
+              <span className="text-3xl">✓</span>
+            </div>
+            <h2 className="text-2xl font-bold text-gray-800 mb-2">Account Deleted</h2>
+            <p className="text-gray-500 text-sm">Your account and all associated data have been permanently removed.</p>
+            <p className="text-gray-400 text-xs mt-3">Redirecting you home...</p>
+          </div>
         )}
 
         {step === 'confirm' && (
