@@ -35,6 +35,9 @@ export default function Home() {
     // Store signup intent in localStorage
     localStorage.setItem('signupIntent', JSON.stringify({ email, signupType, intendedPage: 'welcome' }));
 
+    // Wait 2 seconds so the user sees the success state before redirect
+    await new Promise(resolve => setTimeout(resolve, 2000));
+
     // Redirect to login — uses system browser on native to avoid WebView trap
     safeRedirectToLogin(base44.auth);
   };
