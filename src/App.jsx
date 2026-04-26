@@ -35,7 +35,28 @@ const AuthenticatedApp = () => {
 
   // Handle authentication errors
   if (authError) {
-    if (authError.type === 'user_not_registered') {
+    if (authError.type === 'deleted_account') {
+      return (
+        <div className="fixed inset-0 flex items-center justify-center bg-[#e0e0e0] p-6">
+          <div className="neumorphic-card p-8 max-w-sm w-full text-center">
+            <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
+              <span className="text-3xl">🚫</span>
+            </div>
+            <h2 className="text-xl font-bold text-gray-800 mb-2">Account Deleted</h2>
+            <p className="text-gray-600 mb-6">
+              This account has been permanently deleted and can no longer be accessed.
+              If you believe this is a mistake, please contact support.
+            </p>
+            <a
+              href="/support"
+              className="inline-block px-6 py-2 rounded-xl text-white font-medium neumorphic-button-coral"
+            >
+              Contact Support
+            </a>
+          </div>
+        </div>
+      );
+    } else if (authError.type === 'user_not_registered') {
       return <UserNotRegisteredError />;
     } else if (authError.type === 'auth_required') {
       // Redirect to login automatically

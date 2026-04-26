@@ -98,6 +98,10 @@ export const AuthProvider = ({ children }) => {
         base44.auth.logout();
         setIsLoadingAuth(false);
         setIsAuthenticated(false);
+        setAuthError({
+          type: 'deleted_account',
+          message: 'This account has been deleted.'
+        });
         return;
       }
 
