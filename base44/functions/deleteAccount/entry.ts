@@ -34,15 +34,12 @@ Deno.serve(async (req) => {
       }
     }
 
-    // Mark the user as deleted so the app blocks access on next login
+    // Permanently delete the user record so the email is freed up for re-registration
     try {
-      await base44.asServiceRole.entities.User.update(user.id, {
-        full_name: 'Deleted User',
-        role: 'deleted',
-      });
-      console.log(`[deleteAccount] User record marked as deleted for ${user.email}`);
+      await base44.asServiceRole.entities.User.delete(user.id);
+      console.log(`[deleteAccount] User permanently deleted for ${user.email}`);
     } catch (e) {
-      console.warn(`[deleteAccount] Could not update user record: ${e.message}`);
+      console.warn(`[deleteAccount] Could not delete user record: ${e.message}`);
     }
 
     console.log(`[deleteAccount] Deletion complete for: ${user.email}`);
