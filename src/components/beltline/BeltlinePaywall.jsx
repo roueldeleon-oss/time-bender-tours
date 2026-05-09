@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { MapPin, Lock, CheckCircle, RotateCcw, X, AlertCircle, Loader2 } from 'lucide-react';
-import { purchaseFeature, restorePurchases, PRICE_DISPLAY, getPlatform } from '../../services/BeltlineMapBilling';
+import { MapPin, Lock, CheckCircle, RotateCcw, X, AlertCircle, Loader2, Gift } from 'lucide-react';
+import { purchaseFeature, restorePurchases, claimFounderPass, PRICE_DISPLAY, getPlatform } from '../../services/BeltlineMapBilling';
 import { base44 } from '@/api/base44Client';
 
 const BULLETS = [
@@ -12,8 +12,8 @@ const BULLETS = [
   'Includes future updates to the Beltline Interactive Map',
 ];
 
-export default function BeltlinePaywall({ onClose, onSuccess, sourceSurface = 'paywall' }) {
-  const [state, setState] = useState('idle'); // idle | purchasing | success | failed | restoring | restore_done | restore_failed
+export default function BeltlinePaywall({ onClose, onSuccess, sourceSurface = 'paywall', showFounderClaim = false, founderClaimDeadline = null }) {
+  const [state, setState] = useState('idle'); // idle | purchasing | claiming | success | failed | restoring | restore_done | restore_failed | claim_done
   const [errorMsg, setErrorMsg] = useState('');
 
   const handleTrack = (eventName, extra = {}) => {
@@ -29,11 +29,9 @@ export default function BeltlinePaywall({ onClose, onSuccess, sourceSurface = 'p
     try {
       const result = await purchaseFeature({ sourceSurface });
       if (result?.redirecting) {
-        // User was sent to Stripe — reset so they can return and try again
         setState('idle');
         return;
       }
-      // Native IAP completed in-app
       setState('success');
       handleTrack('beltline_map_purchase_completed');
       setTimeout(() => onSuccess?.(), 1200);
@@ -42,6 +40,25 @@ export default function BeltlinePaywall({ onClose, onSuccess, sourceSurface = 'p
       setErrorMsg(err.message || 'unknown');
       setState('failed');
       handleTrack('beltline_map_purchase_failed', { reason: err.message });
+    }
+  };
+
+  const handleClaimFounderPass = async () => {
+    handleTrack('beltline_map_founder_pass_claimed');
+    setState('claiming');
+    try {
+      const result = await claimFounderPass();
+      if (result?.ok || result?.has_access) {
+        setState('claim_done');
+        setTimeout(() => onSuccess?.(), 1200);
+      } else {
+        setErrorMsg(result?.error || 'Could not claim Founder Pass');
+        setState('failed');
+      }
+    } catch (err) {
+      console.error('[BeltlinePaywall] claimFounderPass error:', err.message);
+      setErrorMsg(err.message || 'unknown');
+      setState('failed');
     }
   };
 
@@ -57,7 +74,11 @@ export default function BeltlinePaywall({ onClose, onSuccess, sourceSurface = 'p
     }
   };
 
-  const isWorking = state === 'purchasing' || state === 'restoring';
+  const isWorking = state === 'purchasing' || state === 'restoring' || state === 'claiming';
+
+  const founderDeadlineDisplay = founderClaimDeadline
+    ? new Date(founderClaimDeadline).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+    : null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-4">
@@ -70,19 +91,21 @@ export default function BeltlinePaywall({ onClose, onSuccess, sourceSurface = 'p
           </button>
         )}
 
-        {/* Success */}
-        {(state === 'success' || state === 'restore_done') && (
+        {/* Success states */}
+        {(state === 'success' || state === 'restore_done' || state === 'claim_done') && (
           <div className="text-center py-6">
             <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
             <h2 className="text-2xl font-bold text-gray-800 mb-2">
-              {state === 'restore_done' ? 'Access Restored!' : 'Unlocked!'}
+              {state === 'restore_done' ? 'Access Restored!' : state === 'claim_done' ? 'Founder Pass Claimed!' : 'Unlocked!'}
             </h2>
-            <p className="text-gray-600">Loading your full map experience…</p>
+            <p className="text-gray-600">
+              {state === 'claim_done' ? 'Welcome, Founder! Loading your full map experience…' : 'Loading your full map experience…'}
+            </p>
           </div>
         )}
 
         {/* Normal / failed / restore failed state */}
-        {state !== 'success' && state !== 'restore_done' && (
+        {state !== 'success' && state !== 'restore_done' && state !== 'claim_done' && (
           <>
             {/* Icon + badge */}
             <div className="flex items-center gap-3 mb-4">
@@ -98,6 +121,32 @@ export default function BeltlinePaywall({ onClose, onSuccess, sourceSurface = 'p
             <p className="text-gray-600 text-sm mb-4">
               Get the full premium map experience with clickable stops, deeper discovery, and an easier way to explore the Atlanta Beltline at your own pace.
             </p>
+
+            {/* Founder Pass Banner */}
+            {showFounderClaim && (
+              <div className="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-3 mb-4">
+                <div className="flex items-center gap-2 mb-1">
+                  <Gift className="w-4 h-4 text-amber-600 shrink-0" />
+                  <span className="text-sm font-bold text-amber-800">Founder Map Pass Available</span>
+                </div>
+                <p className="text-xs text-amber-700 mb-3">
+                  As an early supporter, you can claim free lifetime access.
+                  {founderDeadlineDisplay && ` Offer ends ${founderDeadlineDisplay}.`}
+                </p>
+                <Button
+                  onClick={handleClaimFounderPass}
+                  disabled={isWorking}
+                  className="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl py-2 text-sm"
+                >
+                  {state === 'claiming' ? (
+                    <><Loader2 className="w-4 h-4 animate-spin mr-2" /> Claiming…</>
+                  ) : (
+                    <><Gift className="w-4 h-4 mr-2" /> Claim Free Founder Pass</>
+                  )}
+                </Button>
+                <p className="text-center text-xs text-amber-600 mt-2">Or purchase below to support ongoing development</p>
+              </div>
+            )}
 
             {/* Price — always above fold */}
             <div className="neumorphic-card-inset rounded-2xl px-4 py-3 mb-5 text-center">
@@ -119,7 +168,9 @@ export default function BeltlinePaywall({ onClose, onSuccess, sourceSurface = 'p
             {(state === 'failed' || state === 'restore_failed') && (
               <div className="flex items-center gap-2 bg-red-50 border border-red-200 rounded-xl px-3 py-2 mb-4 text-sm text-red-700">
                 <AlertCircle className="w-4 h-4 shrink-0" />
-                {state === 'failed' ? `Purchase could not be completed: ${errorMsg || 'unknown error'}. Please try again.` : 'No eligible purchase found. Complete a purchase to unlock.'}
+                {state === 'failed'
+                  ? `Could not complete: ${errorMsg || 'unknown error'}. Please try again.`
+                  : 'No eligible purchase found. Complete a purchase to unlock.'}
               </div>
             )}
 

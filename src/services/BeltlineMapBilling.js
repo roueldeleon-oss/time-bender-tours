@@ -1,16 +1,30 @@
 /**
  * BeltlineMapBilling — purchase abstraction layer
- * Provider adapters: apple_iap | google_play | stripe_web | admin_grant
+ * Provider adapters: apple_iap | google_play | stripe_web | admin_grant | founder_pass
  * Add native StoreKit / Play Billing adapters here without touching the rest of the app.
  */
 import { base44 } from '@/api/base44Client';
 import { createCheckout } from '@/functions/createCheckout';
+import { checkBeltlineMapAccess } from '@/functions/checkBeltlineMapAccess';
+import { claimFounderMapPass } from '@/functions/claimFounderMapPass';
 
 export const FEATURE_KEY = 'beltline_interactive_map';
 export const ENTITLEMENT_ID = `feature:${FEATURE_KEY}`;
 export const PRICE_USD = 3.99;
 export const PRICE_DISPLAY = '$3.99';
 export const SKU = 'feature_beltline_interactive_map';
+
+// ─── Anonymous install ID (no-login users) ───────────────────────────────────
+const INSTALL_ID_KEY = 'tbt_install_id';
+
+export function getOrCreateInstallId() {
+  let installId = localStorage.getItem(INSTALL_ID_KEY);
+  if (!installId) {
+    installId = crypto.randomUUID();
+    localStorage.setItem(INSTALL_ID_KEY, installId);
+  }
+  return installId;
+}
 
 // ─── Product details ────────────────────────────────────────────────────────
 export function getProductDetails() {
@@ -27,34 +41,57 @@ export function getProductDetails() {
   };
 }
 
-// ─── Verify entitlement (server-side source of truth) ───────────────────────
+// ─── Verify entitlement via server-side access check ────────────────────────
 export async function verifyEntitlement() {
   try {
-    const user = await base44.auth.me();
-    if (!user) return { active: false, entitlement: null, user: null };
+    const installId = getOrCreateInstallId();
+    const response = await checkBeltlineMapAccess({ anonymous_install_id: installId });
+    const result = response?.data;
 
-    // Admin bypass
-    if (user.role === 'admin') return { active: true, entitlement: null, user, isAdmin: true };
-
-    const entitlements = await base44.entities.UserEntitlement.filter({
-      user_id: user.id,
-      status: 'active',
-    });
-
-    const match = entitlements.find(e =>
-      e.entitlement_id === ENTITLEMENT_ID ||
-      e.entitlement_id === 'feature:atlanta_interactive_map' // legacy compat
-    );
-
-    return { active: !!match, entitlement: match || null, user };
-  } catch {
-    return { active: false, entitlement: null, user: null };
+    return {
+      active: !!result?.has_access,
+      accessSource: result?.access_source || null,
+      showFounderClaim: !!result?.show_founder_claim,
+      founderClaimDeadline: result?.founder_claim_deadline || null,
+      requiresPurchase: !!result?.requires_purchase,
+      showRestorePurchase: !!result?.show_restore_purchase,
+      entitlement: null, // server-side only
+      user: null,
+      isAdmin: result?.access_source === 'admin_grant',
+    };
+  } catch (err) {
+    console.error('[BeltlineMapBilling] verifyEntitlement error:', err);
+    return {
+      active: false,
+      accessSource: null,
+      showFounderClaim: false,
+      founderClaimDeadline: null,
+      requiresPurchase: true,
+      showRestorePurchase: true,
+      entitlement: null,
+      user: null,
+      isAdmin: false,
+    };
   }
 }
 
 // ─── Sync / refresh entitlements ────────────────────────────────────────────
 export async function syncEntitlements() {
   return verifyEntitlement();
+}
+
+// ─── Claim Founder Map Pass ──────────────────────────────────────────────────
+export async function claimFounderPass({ email = null } = {}) {
+  const platform = detectPlatform();
+  const installId = getOrCreateInstallId();
+
+  const response = await claimFounderMapPass({
+    anonymous_install_id: installId,
+    platform,
+    email,
+  });
+
+  return response?.data;
 }
 
 // ─── Purchase (web: Stripe | native: IAP adapter) ───────────────────────────

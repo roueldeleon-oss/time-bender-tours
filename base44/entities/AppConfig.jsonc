@@ -1,0 +1,33 @@
+{
+  "name": "AppConfig",
+  "type": "object",
+  "properties": {
+    "config_key": {
+      "type": "string",
+      "description": "Unique key for feature/policy configuration (e.g., beltline_map_access)"
+    },
+    "config_value": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Flexible JSON object with rollout, price, deadline, and display values"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Only one active config per key should be used"
+    }
+  },
+  "required": [
+    "config_key",
+    "config_value",
+    "active"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

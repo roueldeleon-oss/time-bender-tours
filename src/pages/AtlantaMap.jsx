@@ -86,10 +86,9 @@ function MapRecenter({ center, zoom }) {
 }
 
 export default function AtlantaMap() {
-  const { user } = useBeltlineMapAccess();
-  const hasAccess = true;
-  const isPreview = false;
-  const accessLoading = false;
+  const { hasFullAccess, isPreview, isLoading: accessLoading, user, refresh: refreshAccess, showFounderClaim, founderClaimDeadline } = useBeltlineMapAccess();
+  const hasAccess = hasFullAccess;
+  const [showPaywall, setShowPaywall] = useState(false);
   const { language } = useLanguage();
   const t = getTranslations(language);
   const [activeFilters, setActiveFilters] = useState(['all']);
@@ -227,6 +226,11 @@ export default function AtlantaMap() {
 
 
 
+        {/* Preview / Founder Banner */}
+        {isPreview && (
+          <BeltlinePreviewBanner onUnlock={() => setShowPaywall(true)} />
+        )}
+
         {/* Filter Bar */}
         <div className="mb-3">
           <MapFilterBar activeFilters={activeFilters} onFilterChange={handleFilterChange} />
@@ -350,9 +354,26 @@ export default function AtlantaMap() {
             </div>
           </div>
         )}
+          {/* Upgrade CTA for preview users */}
+        {isPreview && (
+          <BeltlineUpgradeCTA
+            onUnlock={() => setShowPaywall(true)}
+            user={user}
+            sourceSurface="map_bottom_cta"
+          />
+        )}
       </div>
 
-
+      {/* Paywall Modal */}
+      {showPaywall && (
+        <BeltlinePaywall
+          onClose={() => setShowPaywall(false)}
+          onSuccess={() => { setShowPaywall(false); refreshAccess(); }}
+          sourceSurface="atlanta_map"
+          showFounderClaim={showFounderClaim}
+          founderClaimDeadline={founderClaimDeadline}
+        />
+      )}
     </div>
   );
 }

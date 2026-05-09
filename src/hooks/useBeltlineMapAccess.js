@@ -1,14 +1,13 @@
 /**
  * useBeltlineMapAccess — entitlement + preview state hook
- * Source of truth: server-side UserEntitlement (never local-only).
+ * Source of truth: server-side checkBeltlineMapAccess function.
  * access_level: 'loading' | 'free_preview' | 'premium_full'
  */
 import { useState, useEffect, useCallback } from 'react';
-import { verifyEntitlement, FEATURE_KEY } from '../services/BeltlineMapBilling';
+import { verifyEntitlement, FEATURE_KEY, getPlatform } from '../services/BeltlineMapBilling';
 import { base44 } from '@/api/base44Client';
 
 // IDs of sample stops free users can interact with in preview mode
-// These should correspond to real NeighborhoodPOI poi_ids
 export const PREVIEW_STOP_IDS = []; // populated at runtime from beltlinePOIs — first 3
 
 export function useBeltlineMapAccess() {
@@ -16,6 +15,8 @@ export function useBeltlineMapAccess() {
   const [user, setUser] = useState(null);
   const [entitlement, setEntitlement] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [showFounderClaim, setShowFounderClaim] = useState(false);
+  const [founderClaimDeadline, setFounderClaimDeadline] = useState(null);
 
   const refresh = useCallback(async () => {
     setAccessLevel('loading');
@@ -23,6 +24,8 @@ export function useBeltlineMapAccess() {
     setUser(result.user);
     setEntitlement(result.entitlement || null);
     setIsAdmin(!!result.isAdmin);
+    setShowFounderClaim(!!result.showFounderClaim);
+    setFounderClaimDeadline(result.founderClaimDeadline || null);
     setAccessLevel(result.active ? 'premium_full' : 'free_preview');
   }, []);
 
@@ -48,14 +51,8 @@ export function useBeltlineMapAccess() {
     user,
     entitlement,
     isAdmin,
+    showFounderClaim,
+    founderClaimDeadline,
     refresh,
   };
-}
-
-function getPlatform() {
-  if (typeof window === 'undefined') return 'web';
-  const ua = navigator.userAgent || '';
-  if (/iPhone|iPad|iPod/.test(ua)) return 'ios';
-  if (/Android/.test(ua)) return 'android';
-  return 'web';
 }
