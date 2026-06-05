@@ -257,28 +257,28 @@ export default function TourCreatorPage() {
     <div className="min-h-screen bg-[#e0e0e0] p-6">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-4">
+        <div className="mb-6">
+          <div className="flex items-center gap-4 mb-3">
             <Link to={createPageUrl('ToursDiscovery')}>
-              <Button className="neumorphic-button-secondary bg-[#e0e0e0] text-gray-700 rounded-xl px-4 py-2">
+              <Button className="neumorphic-button-secondary bg-[#e0e0e0] text-gray-700 rounded-xl px-4 py-2 flex-shrink-0">
                 <ArrowLeft className="w-4 h-4" />
               </Button>
             </Link>
             <div>
-              <h1 className="text-3xl font-bold text-gray-800">Create New Tour</h1>
-              <p className="text-gray-600">Share your favorite spots with the community</p>
+              <h1 className="text-2xl font-bold text-gray-800">Create New Tour</h1>
+              <p className="text-gray-600 text-sm">Share your favorite spots with the community</p>
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 flex-wrap">
             <Button
               onClick={() => setShowAIAssistant(!showAIAssistant)}
-              className="neumorphic-button bg-purple-500 text-white px-6 py-3 rounded-xl hover:bg-purple-600"
+              className="neumorphic-button bg-purple-500 text-white px-5 py-2 rounded-xl hover:bg-purple-600 text-sm"
             >
               AI Assistant
             </Button>
             <Button
               onClick={() => setShowAITools(!showAITools)}
-              className="neumorphic-button-secondary bg-[#e0e0e0] text-gray-700 px-6 py-3 rounded-xl"
+              className="neumorphic-button-secondary bg-[#e0e0e0] text-gray-700 px-5 py-2 rounded-xl text-sm"
             >
               {showAITools ? 'Hide Tools' : 'Advanced Tools'}
             </Button>
