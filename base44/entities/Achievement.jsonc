@@ -1,0 +1,83 @@
+{
+  "name": "Achievement",
+  "type": "object",
+  "properties": {
+    "achievement_id": {
+      "type": "string",
+      "description": "Unique achievement identifier"
+    },
+    "title": {
+      "type": "string",
+      "description": "Achievement title"
+    },
+    "description": {
+      "type": "string",
+      "description": "How to unlock it"
+    },
+    "icon": {
+      "type": "string",
+      "description": "Emoji or icon identifier"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "explorer",
+        "creator",
+        "social",
+        "streak",
+        "special"
+      ],
+      "description": "Achievement category"
+    },
+    "points": {
+      "type": "number",
+      "description": "Points awarded"
+    },
+    "unlock_criteria": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "count": {
+          "type": "number"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "description": "Criteria to unlock"
+    },
+    "is_secret": {
+      "type": "boolean",
+      "default": false,
+      "description": "Hidden until unlocked"
+    },
+    "rarity": {
+      "type": "string",
+      "enum": [
+        "common",
+        "rare",
+        "epic",
+        "legendary"
+      ],
+      "default": "common",
+      "description": "Achievement rarity"
+    }
+  },
+  "required": [
+    "achievement_id",
+    "title",
+    "description",
+    "category",
+    "points"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

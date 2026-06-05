@@ -1,0 +1,60 @@
+{
+  "name": "MemberPresence",
+  "type": "object",
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "description": "Reference to group session"
+    },
+    "user_id": {
+      "type": "string",
+      "description": "User ID"
+    },
+    "latitude": {
+      "type": "number",
+      "description": "Current latitude"
+    },
+    "longitude": {
+      "type": "number",
+      "description": "Current longitude"
+    },
+    "accuracy_m": {
+      "type": "number",
+      "description": "Location accuracy in meters"
+    },
+    "speed_mps": {
+      "type": "number",
+      "description": "Speed in meters per second"
+    },
+    "heading_deg": {
+      "type": "number",
+      "description": "Heading in degrees"
+    },
+    "battery_pct": {
+      "type": "number",
+      "description": "Battery percentage"
+    },
+    "visibility": {
+      "type": "string",
+      "enum": [
+        "precise",
+        "approximate",
+        "hidden"
+      ],
+      "default": "approximate",
+      "description": "Location visibility setting"
+    }
+  },
+  "required": [
+    "session_id",
+    "user_id",
+    "latitude",
+    "longitude"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "user_id": "{{user.id}}"
+    }
+  }
+}

@@ -1,0 +1,326 @@
+{
+  "name": "NeighborhoodPOI",
+  "type": "object",
+  "properties": {
+    "poi_id": {
+      "type": "string",
+      "description": "Unique identifier for this POI"
+    },
+    "neighborhood_id": {
+      "type": "string",
+      "description": "Reference to parent neighborhood"
+    },
+    "name": {
+      "type": "string",
+      "description": "Name of the location"
+    },
+    "category": {
+      "type": "string",
+      "description": "POI category"
+    },
+    "primary_filter": {
+      "type": "string",
+      "enum": [
+        "food",
+        "history",
+        "nightlife"
+      ],
+      "description": "Primary map filter tag for this POI"
+    },
+    "filter_tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "All applicable filter tags (food, history, nightlife)"
+    },
+    "short_blurb": {
+      "type": "string",
+      "description": "Short blurb for map popup (1-2 sentences)"
+    },
+    "poi_kind": {
+      "type": "string",
+      "enum": [
+        "place",
+        "venue"
+      ],
+      "default": "place",
+      "description": "Type: place (landmark) vs venue (restaurant/bar)"
+    },
+    "description": {
+      "type": "string",
+      "description": "What makes this spot special"
+    },
+    "photo_tip": {
+      "type": "string",
+      "description": "Photography suggestion for this location"
+    },
+    "best_modes": {
+      "type": "string",
+      "description": "Recommended transportation modes (comma-separated)"
+    },
+    "mode_notes": {
+      "type": "string",
+      "description": "Transportation notes for this neighborhood"
+    },
+    "latitude": {
+      "type": "number",
+      "description": "GPS latitude"
+    },
+    "longitude": {
+      "type": "number",
+      "description": "GPS longitude"
+    },
+    "radius_m": {
+      "type": "number",
+      "description": "Detection radius in meters",
+      "default": 100
+    },
+    "is_beltline_adjacent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this POI is along or adjacent to the BeltLine"
+    },
+    "is_map_featured": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether to feature this POI on the Atlanta map"
+    },
+    "route_ref_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "NeighborhoodRoute IDs this POI belongs to"
+    },
+    "popup_cta_label": {
+      "type": "string",
+      "description": "CTA button label in map popup (e.g., 'Open in Maps', 'View Tour')"
+    },
+    "popup_cta_url": {
+      "type": "string",
+      "description": "CTA button URL in map popup"
+    },
+    "google_place_id": {
+      "type": "string",
+      "description": "Google Place ID for Maps integration"
+    },
+    "map_url": {
+      "type": "string",
+      "description": "Direct Google Maps URL"
+    },
+    "visual_tags": {
+      "type": "string",
+      "description": "Comma-separated tags for vision matching"
+    },
+    "featured_in": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "family",
+          "nightlife"
+        ]
+      },
+      "description": "Which featured routes include this POI"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "temporarily_closed",
+        "permanently_closed"
+      ],
+      "default": "open",
+      "description": "Operational status"
+    },
+    "environment": {
+      "type": "string",
+      "enum": [
+        "indoor",
+        "outdoor",
+        "mixed"
+      ],
+      "description": "Indoor/outdoor status"
+    },
+    "hours": {
+      "type": "object",
+      "properties": {
+        "always_open": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "description": "Operating hours"
+    },
+    "entry_fee": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "free",
+            "paid",
+            "donation"
+          ]
+        },
+        "amount_text": {
+          "type": "string"
+        },
+        "ticket_url": {
+          "type": "string"
+        }
+      },
+      "description": "Entry fee information"
+    },
+    "accessibility": {
+      "type": "object",
+      "properties": {
+        "wheelchair_accessible": {
+          "type": "boolean"
+        },
+        "terrain_notes": {
+          "type": "string"
+        },
+        "stairs": {
+          "type": "string",
+          "enum": [
+            "none",
+            "some",
+            "many"
+          ]
+        },
+        "accessible_entrance_notes": {
+          "type": "string"
+        }
+      },
+      "description": "Accessibility information"
+    },
+    "family_friendly": {
+      "type": "boolean",
+      "description": "Suitable for families with children"
+    },
+    "restroom": {
+      "type": "string",
+      "enum": [
+        "on_site",
+        "nearby",
+        "none"
+      ],
+      "description": "Restroom availability"
+    },
+    "weather": {
+      "type": "object",
+      "properties": {
+        "ok_in_rain": {
+          "type": "boolean"
+        },
+        "shade_available": {
+          "type": "boolean"
+        },
+        "ac_available": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "description": "Weather considerations"
+    },
+    "quick_pivot_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Alternative POI IDs for weather pivots"
+    },
+    "food": {
+      "type": "object",
+      "properties": {
+        "price_tier": {
+          "type": "string",
+          "enum": [
+            "$",
+            "$$",
+            "$$$",
+            "$$$$"
+          ]
+        },
+        "cuisine_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dietary_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "kid_friendly": {
+          "type": "boolean"
+        },
+        "reservations_suggested": {
+          "type": "boolean"
+        }
+      },
+      "description": "Food venue details"
+    },
+    "audio": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "narration_id": {
+          "type": "string"
+        },
+        "narration_text": {
+          "type": "string"
+        }
+      },
+      "description": "Audio narration info"
+    },
+    "story_bites": {
+      "type": "object",
+      "properties": {
+        "one_liner": {
+          "type": "string"
+        },
+        "thirty_sec": {
+          "type": "string"
+        },
+        "two_min": {
+          "type": "string"
+        }
+      },
+      "description": "Story content variants"
+    },
+    "fun_facts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Interesting facts"
+    }
+  },
+  "required": [
+    "poi_id",
+    "neighborhood_id",
+    "name",
+    "category",
+    "latitude",
+    "longitude"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

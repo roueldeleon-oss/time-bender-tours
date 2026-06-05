@@ -1,0 +1,75 @@
+{
+  "name": "QuestPack",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "description": "Reference to event"
+    },
+    "title": {
+      "type": "string",
+      "description": "Quest pack title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Quest pack description"
+    },
+    "max_hints_per_user": {
+      "type": "number",
+      "default": 3,
+      "description": "Hint limit"
+    },
+    "points_per_stop": {
+      "type": "number",
+      "default": 100,
+      "description": "Points per quest"
+    },
+    "bonus_for_all": {
+      "type": "number",
+      "default": 500,
+      "description": "Bonus for completing all"
+    },
+    "quests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "quest_id": {
+            "type": "string"
+          },
+          "poi_id": {
+            "type": "string"
+          },
+          "riddle": {
+            "type": "string"
+          },
+          "hint_1": {
+            "type": "string"
+          },
+          "hint_2": {
+            "type": "string"
+          },
+          "badge_name": {
+            "type": "string"
+          },
+          "badge_icon": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "List of quests"
+    }
+  },
+  "required": [
+    "event_id",
+    "title"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

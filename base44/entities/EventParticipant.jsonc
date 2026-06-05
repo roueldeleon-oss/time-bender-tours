@@ -1,0 +1,104 @@
+{
+  "name": "EventParticipant",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "description": "Reference to event"
+    },
+    "user_id": {
+      "type": "string",
+      "description": "Reference to user"
+    },
+    "display_name": {
+      "type": "string",
+      "description": "Display name"
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "description": "Participant email"
+    },
+    "team_id": {
+      "type": "string",
+      "description": "Team assignment"
+    },
+    "checked_in": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether checked in"
+    },
+    "checkin_method": {
+      "type": "string",
+      "enum": [
+        "qr",
+        "link",
+        "code",
+        "manual"
+      ],
+      "description": "How they joined"
+    },
+    "checkin_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Check-in timestamp"
+    },
+    "checkin_lat": {
+      "type": "number",
+      "description": "Check-in latitude"
+    },
+    "checkin_lon": {
+      "type": "number",
+      "description": "Check-in longitude"
+    },
+    "stops_completed": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of stops completed"
+    },
+    "points": {
+      "type": "number",
+      "default": 0,
+      "description": "Points earned"
+    },
+    "badges": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Badges earned"
+    }
+  },
+  "required": [
+    "event_id",
+    "user_id",
+    "email"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "write": {
+      "$or": [
+        {
+          "user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

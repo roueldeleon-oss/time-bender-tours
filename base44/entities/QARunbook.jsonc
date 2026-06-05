@@ -1,0 +1,107 @@
+{
+  "name": "QARunbook",
+  "type": "object",
+  "properties": {
+    "runbook_id": {
+      "type": "string",
+      "description": "Unique runbook identifier"
+    },
+    "addon_id": {
+      "type": "string",
+      "description": "Reference to add-on"
+    },
+    "title": {
+      "type": "string",
+      "description": "Runbook title"
+    },
+    "version": {
+      "type": "string",
+      "default": "1.0.0",
+      "description": "Runbook version"
+    },
+    "release_target": {
+      "type": "string",
+      "description": "Target release version"
+    },
+    "environments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "dev",
+        "staging",
+        "prod_like"
+      ],
+      "description": "Test environments"
+    },
+    "required_device_matrix": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "iOS_latest",
+        "Android_latest"
+      ],
+      "description": "Required test devices"
+    },
+    "prechecks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Pre-test requirements"
+    },
+    "test_cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "case_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string",
+            "enum": [
+              "P0",
+              "P1",
+              "P2",
+              "P3"
+            ]
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expected": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "description": "Test cases"
+    }
+  },
+  "required": [
+    "runbook_id",
+    "addon_id",
+    "title",
+    "test_cases"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "name": "UnlockGrant",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "User who received the unlock"
+    },
+    "creator_id": {
+      "type": "string",
+      "description": "Creator who provided the content"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "tip_threshold",
+        "admin_grant",
+        "promo"
+      ],
+      "description": "How the unlock was granted"
+    },
+    "grants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "badge",
+              "layer",
+              "audio_pack",
+              "bonus_pois"
+            ]
+          },
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "List of granted items"
+    },
+    "revoked": {
+      "type": "boolean",
+      "default": false,
+      "description": "True if grant was revoked (refund)"
+    },
+    "revoked_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When grant was revoked"
+    }
+  },
+  "required": [
+    "user_id",
+    "creator_id",
+    "source",
+    "grants"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "write": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

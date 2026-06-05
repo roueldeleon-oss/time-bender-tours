@@ -1,0 +1,104 @@
+{
+  "name": "GroupSession",
+  "type": "object",
+  "properties": {
+    "tour_id": {
+      "type": "string",
+      "description": "Reference to tour"
+    },
+    "host_user_id": {
+      "type": "string",
+      "description": "User who created the session"
+    },
+    "invite_code": {
+      "type": "string",
+      "description": "6-digit code for joining"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "completed",
+        "expired"
+      ],
+      "default": "active",
+      "description": "Session status"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Auto-expire timestamp (6 hours)"
+    },
+    "share_live_location": {
+      "type": "boolean",
+      "default": true,
+      "description": "Allow live location sharing"
+    },
+    "location_update_seconds": {
+      "type": "number",
+      "default": 10,
+      "description": "Update frequency"
+    },
+    "privacy_mode": {
+      "type": "string",
+      "enum": [
+        "precise",
+        "approximate"
+      ],
+      "default": "approximate",
+      "description": "Location precision level"
+    },
+    "auto_reroute": {
+      "type": "boolean",
+      "default": false,
+      "description": "Auto-adjust routes to converge"
+    },
+    "midpoint_mode": {
+      "type": "string",
+      "enum": [
+        "walk",
+        "bike",
+        "transit",
+        "drive"
+      ],
+      "default": "walk",
+      "description": "Default midpoint routing mode"
+    },
+    "members": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "host",
+              "member"
+            ]
+          },
+          "team_id": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "List of session members"
+    }
+  },
+  "required": [
+    "tour_id",
+    "host_user_id",
+    "invite_code"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

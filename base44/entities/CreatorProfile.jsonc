@@ -1,0 +1,57 @@
+{
+  "name": "CreatorProfile",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "Reference to user who is the creator"
+    },
+    "display_name": {
+      "type": "string",
+      "description": "Public creator name"
+    },
+    "tip_jar_enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether tips are accepted"
+    },
+    "payout_account_id": {
+      "type": "string",
+      "description": "Payment provider account ID"
+    },
+    "unlock_rules": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Threshold-based unlocks (JSON)"
+    },
+    "total_tips_received_usd": {
+      "type": "number",
+      "default": 0,
+      "description": "Lifetime tips received"
+    },
+    "supporter_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of unique supporters"
+    }
+  },
+  "required": [
+    "user_id",
+    "display_name"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "$or": [
+        {
+          "user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

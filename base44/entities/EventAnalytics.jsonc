@@ -1,0 +1,69 @@
+{
+  "name": "EventAnalytics",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "description": "Reference to event"
+    },
+    "org_id": {
+      "type": "string",
+      "description": "Reference to organization"
+    },
+    "user_id": {
+      "type": "string",
+      "description": "User performing action"
+    },
+    "participant_id": {
+      "type": "string",
+      "description": "Participant ID"
+    },
+    "event_name": {
+      "type": "string",
+      "enum": [
+        "poi_enter",
+        "poi_exit",
+        "checkin",
+        "badge_earned",
+        "quest_complete",
+        "tour_start",
+        "tour_complete"
+      ],
+      "description": "Event type"
+    },
+    "tour_id": {
+      "type": "string",
+      "description": "Related tour"
+    },
+    "poi_id": {
+      "type": "string",
+      "description": "Related POI"
+    },
+    "latitude": {
+      "type": "number",
+      "description": "Event latitude"
+    },
+    "longitude": {
+      "type": "number",
+      "description": "Event longitude"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Additional event data"
+    }
+  },
+  "required": [
+    "event_id",
+    "org_id",
+    "event_name"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "write": true
+  }
+}

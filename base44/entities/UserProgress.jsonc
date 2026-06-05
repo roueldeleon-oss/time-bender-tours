@@ -1,0 +1,112 @@
+{
+  "name": "UserProgress",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "User's email"
+    },
+    "total_points": {
+      "type": "number",
+      "default": 0,
+      "description": "Lifetime points earned"
+    },
+    "level": {
+      "type": "number",
+      "default": 1,
+      "description": "User level (1-50)"
+    },
+    "tours_completed": {
+      "type": "number",
+      "default": 0,
+      "description": "Total tours completed"
+    },
+    "tours_created": {
+      "type": "number",
+      "default": 0,
+      "description": "Total tours created"
+    },
+    "reviews_written": {
+      "type": "number",
+      "default": 0,
+      "description": "Total reviews written"
+    },
+    "current_streak": {
+      "type": "number",
+      "default": 0,
+      "description": "Current daily streak"
+    },
+    "longest_streak": {
+      "type": "number",
+      "default": 0,
+      "description": "Longest daily streak"
+    },
+    "last_activity_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Last activity date"
+    },
+    "badges_earned": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Array of badge IDs earned"
+    },
+    "achievements_unlocked": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Array of achievement IDs"
+    },
+    "neighborhoods_explored": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Neighborhood IDs visited"
+    },
+    "total_distance_km": {
+      "type": "number",
+      "default": 0,
+      "description": "Total distance traveled on tours"
+    },
+    "favorite_theme": {
+      "type": "string",
+      "description": "Most completed tour theme"
+    }
+  },
+  "required": [
+    "user_email"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "write": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

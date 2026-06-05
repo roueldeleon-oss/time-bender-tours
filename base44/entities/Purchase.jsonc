@@ -1,0 +1,74 @@
+{
+  "name": "Purchase",
+  "type": "object",
+  "properties": {
+    "purchase_id": {
+      "type": "string",
+      "description": "Unique purchase identifier"
+    },
+    "user_id": {
+      "type": "string",
+      "description": "Reference to user who made purchase"
+    },
+    "platform": {
+      "type": "string",
+      "enum": [
+        "ios",
+        "android",
+        "web"
+      ],
+      "description": "Platform where purchase occurred"
+    },
+    "store_sku": {
+      "type": "string",
+      "description": "Store product SKU"
+    },
+    "store_transaction_id": {
+      "type": "string",
+      "description": "Store-provided transaction ID"
+    },
+    "receipt_or_token": {
+      "type": "string",
+      "description": "Store receipt or validation token"
+    },
+    "validated": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether purchase has been validated"
+    },
+    "validated_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When purchase was validated"
+    },
+    "raw_response": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Raw store response for debugging"
+    }
+  },
+  "required": [
+    "user_id",
+    "platform",
+    "store_sku"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "write": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

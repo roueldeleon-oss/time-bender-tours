@@ -1,0 +1,119 @@
+{
+  "name": "Neighborhood",
+  "type": "object",
+  "properties": {
+    "neighborhood_id": {
+      "type": "string",
+      "description": "Unique identifier (e.g., 'downtown', 'midtown')"
+    },
+    "name": {
+      "type": "string",
+      "description": "Display name (e.g., 'Downtown', 'Virginia Highland')"
+    },
+    "slug": {
+      "type": "string",
+      "description": "URL-safe slug for the neighborhood"
+    },
+    "summary": {
+      "type": "string",
+      "description": "Brief description of the neighborhood"
+    },
+    "location_hint": {
+      "type": "string",
+      "description": "Geographic context for users"
+    },
+    "interesting_fact": {
+      "type": "string",
+      "description": "A fun or historical fact about the neighborhood"
+    },
+    "mode_guidance": {
+      "type": "string",
+      "description": "Transportation tips for the neighborhood"
+    },
+    "is_free": {
+      "type": "boolean",
+      "default": false,
+      "description": "True for Downtown, Midtown, Buckhead"
+    },
+    "center_lat": {
+      "type": "number",
+      "description": "Center latitude for map display"
+    },
+    "center_lon": {
+      "type": "number",
+      "description": "Center longitude for map display"
+    },
+    "center_lng": {
+      "type": "number",
+      "description": "Center longitude alias for map (lng convention)"
+    },
+    "default_zoom": {
+      "type": "number",
+      "default": 15,
+      "description": "Default map zoom level for this neighborhood"
+    },
+    "hero_image_url": {
+      "type": "string",
+      "description": "Hero image URL for the neighborhood map card"
+    },
+    "sort_order": {
+      "type": "number",
+      "description": "Display sort order on map"
+    },
+    "is_map_featured": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether to feature this neighborhood on the Atlanta map"
+    },
+    "family_featured_8": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Array of 8 featured family-friendly stops"
+    },
+    "nightlife_featured_8": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Array of 8 featured nightlife stops"
+    }
+  },
+  "required": [
+    "neighborhood_id",
+    "name",
+    "summary",
+    "is_free"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

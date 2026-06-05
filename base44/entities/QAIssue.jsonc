@@ -1,0 +1,138 @@
+{
+  "name": "QAIssue",
+  "type": "object",
+  "properties": {
+    "source": {
+      "type": "string",
+      "enum": [
+        "test_result_fail",
+        "manual"
+      ],
+      "description": "Issue source"
+    },
+    "addon_id": {
+      "type": "string",
+      "description": "Related add-on"
+    },
+    "runbook_id": {
+      "type": "string",
+      "description": "Related runbook"
+    },
+    "runbook_title": {
+      "type": "string",
+      "description": "Runbook title for reference"
+    },
+    "test_run_id": {
+      "type": "string",
+      "description": "Related test run"
+    },
+    "case_id": {
+      "type": "string",
+      "description": "Test case ID"
+    },
+    "test_case_title": {
+      "type": "string",
+      "description": "Test case title"
+    },
+    "test_case_priority": {
+      "type": "string",
+      "description": "Test case priority (P0, P1, etc)"
+    },
+    "environment": {
+      "type": "string",
+      "description": "Test environment (dev, staging, prod_like)"
+    },
+    "device_info": {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "os_version": {
+          "type": "string"
+        },
+        "app_version": {
+          "type": "string"
+        }
+      },
+      "description": "Device and platform details"
+    },
+    "fail_report": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "expected": {
+          "type": "string"
+        },
+        "actual": {
+          "type": "string"
+        },
+        "frequency": {
+          "type": "string"
+        },
+        "suggested_fix_or_change": {
+          "type": "string"
+        }
+      },
+      "description": "Detailed failure report"
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Screenshots and video URLs"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "open",
+        "in_progress",
+        "fixed",
+        "accepted_risk",
+        "wont_fix"
+      ],
+      "default": "open",
+      "description": "Issue status"
+    },
+    "owner": {
+      "type": "string",
+      "description": "Assigned engineer"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Issue tags"
+    },
+    "linked_ticket": {
+      "type": "string",
+      "description": "External ticket ID"
+    },
+    "resolution_notes": {
+      "type": "string",
+      "description": "Resolution details"
+    }
+  },
+  "required": [
+    "source",
+    "addon_id",
+    "status"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

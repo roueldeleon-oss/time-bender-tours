@@ -1,0 +1,94 @@
+{
+  "name": "MapLayerAsset",
+  "type": "object",
+  "properties": {
+    "layer_id": {
+      "type": "string",
+      "description": "Unique layer identifier (e.g., 'atlanta_city_limits')"
+    },
+    "name": {
+      "type": "string",
+      "description": "Display name of the layer"
+    },
+    "slug": {
+      "type": "string",
+      "description": "URL-safe slug"
+    },
+    "layer_type": {
+      "type": "string",
+      "enum": [
+        "geojson_local",
+        "geojson_remote",
+        "tile",
+        "polyline"
+      ],
+      "description": "Type of map layer"
+    },
+    "source_url": {
+      "type": "string",
+      "description": "Remote URL for GeoJSON or tile source"
+    },
+    "local_asset_path": {
+      "type": "string",
+      "description": "Local asset path if stored in app"
+    },
+    "attribution_text": {
+      "type": "string",
+      "description": "Map attribution text for this layer"
+    },
+    "style_json": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Leaflet/GeoJSON style options (color, weight, opacity, etc.)"
+    },
+    "geometry_type": {
+      "type": "string",
+      "enum": [
+        "Polygon",
+        "MultiPolygon",
+        "LineString",
+        "MultiLineString",
+        "Point",
+        "MultiPoint"
+      ],
+      "description": "GeoJSON geometry type"
+    },
+    "enabled_default": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether this layer is ON by default"
+    },
+    "sort_order": {
+      "type": "number",
+      "description": "Render order on map (lower = rendered first)"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive",
+        "draft"
+      ],
+      "default": "active",
+      "description": "Layer availability status"
+    },
+    "version_label": {
+      "type": "string",
+      "description": "Data version label (e.g., '2024-Q1')"
+    }
+  },
+  "required": [
+    "layer_id",
+    "name",
+    "layer_type",
+    "status"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

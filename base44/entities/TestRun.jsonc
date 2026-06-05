@@ -1,0 +1,96 @@
+{
+  "name": "TestRun",
+  "type": "object",
+  "properties": {
+    "test_run_id": {
+      "type": "string",
+      "description": "Unique test run ID"
+    },
+    "runbook_id": {
+      "type": "string",
+      "description": "Reference to runbook"
+    },
+    "tester_user_id": {
+      "type": "string",
+      "description": "Tester performing run"
+    },
+    "environment": {
+      "type": "string",
+      "enum": [
+        "dev",
+        "staging",
+        "prod_like"
+      ],
+      "description": "Test environment"
+    },
+    "device": {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "os_version": {
+          "type": "string"
+        },
+        "app_version": {
+          "type": "string"
+        }
+      },
+      "description": "Device info"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Start timestamp"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Completion timestamp"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "in_progress",
+        "completed",
+        "abandoned"
+      ],
+      "default": "in_progress",
+      "description": "Run status"
+    }
+  },
+  "required": [
+    "runbook_id",
+    "tester_user_id",
+    "environment"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "tester_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "write": {
+      "$or": [
+        {
+          "tester_user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

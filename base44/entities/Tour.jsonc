@@ -1,0 +1,115 @@
+{
+  "name": "Tour",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Name of the tour"
+    },
+    "description": {
+      "type": "string",
+      "description": "Brief description of the tour"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "Hero image for the tour"
+    },
+    "theme": {
+      "type": "string",
+      "enum": [
+        "sports",
+        "unusual_funny",
+        "food_beverage",
+        "rooftop_lounges",
+        "black_history",
+        "historical",
+        "nightlife"
+      ],
+      "description": "Tour theme category"
+    },
+    "tour_type": {
+      "type": "string",
+      "enum": [
+        "premium",
+        "free",
+        "city_pack",
+        "user_created"
+      ],
+      "description": "Type of tour access"
+    },
+    "estimated_duration": {
+      "type": "object",
+      "properties": {
+        "walk": {
+          "type": "string"
+        },
+        "bike": {
+          "type": "string"
+        },
+        "marta": {
+          "type": "string"
+        },
+        "drive": {
+          "type": "string"
+        }
+      }
+    },
+    "clusters": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Tour clusters/sections"
+    },
+    "total_distance_km": {
+      "type": "number",
+      "description": "Total distance in kilometers"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether the tour is currently available"
+    },
+    "is_featured": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the tour should be featured"
+    },
+    "is_step_free": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether the tour route is fully step-free (accessible for wheelchair users)"
+    },
+    "creator_name": {
+      "type": "string",
+      "description": "Name of user who created the tour"
+    },
+    "average_rating": {
+      "type": "number",
+      "description": "Average rating from all reviews"
+    },
+    "total_ratings": {
+      "type": "number",
+      "default": 0,
+      "description": "Total number of ratings"
+    },
+    "popular_tags": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Count of each tag"
+    }
+  },
+  "required": [
+    "title",
+    "description",
+    "tour_type"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

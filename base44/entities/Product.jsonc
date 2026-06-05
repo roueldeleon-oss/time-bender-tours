@@ -1,0 +1,53 @@
+{
+  "name": "Product",
+  "type": "object",
+  "properties": {
+    "product_id": {
+      "type": "string",
+      "description": "Unique product identifier"
+    },
+    "store_sku_ios": {
+      "type": "string",
+      "description": "iOS App Store product ID"
+    },
+    "store_sku_android": {
+      "type": "string",
+      "description": "Google Play product ID"
+    },
+    "price_usd": {
+      "type": "number",
+      "description": "Display price in USD"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "non_consumable",
+        "consumable",
+        "subscription"
+      ],
+      "description": "Product type"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive"
+      ],
+      "default": "active",
+      "description": "Product availability status"
+    }
+  },
+  "required": [
+    "product_id",
+    "type",
+    "status"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

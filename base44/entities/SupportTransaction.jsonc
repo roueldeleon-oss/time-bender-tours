@@ -1,0 +1,91 @@
+{
+  "name": "SupportTransaction",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "User who tipped"
+    },
+    "creator_id": {
+      "type": "string",
+      "description": "Creator receiving tip"
+    },
+    "tour_id": {
+      "type": "string",
+      "description": "Related tour if applicable"
+    },
+    "amount_usd": {
+      "type": "number",
+      "description": "Tip amount in USD"
+    },
+    "currency": {
+      "type": "string",
+      "default": "USD",
+      "description": "Currency code"
+    },
+    "provider": {
+      "type": "string",
+      "enum": [
+        "ios_iap",
+        "android_iap",
+        "web"
+      ],
+      "description": "Payment provider"
+    },
+    "provider_receipt": {
+      "type": "string",
+      "description": "Store receipt or transaction ID"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "succeeded",
+        "failed",
+        "refunded"
+      ],
+      "default": "pending",
+      "description": "Transaction status"
+    },
+    "message": {
+      "type": "string",
+      "description": "Optional message to creator"
+    }
+  },
+  "required": [
+    "user_id",
+    "creator_id",
+    "amount_usd",
+    "provider",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_id": "{{user.id}}"
+        },
+        {
+          "creator_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "write": {
+      "$or": [
+        {
+          "user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

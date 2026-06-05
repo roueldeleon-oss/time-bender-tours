@@ -1,0 +1,52 @@
+{
+  "name": "LeaderboardEvent",
+  "type": "object",
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "description": "Reference to group session"
+    },
+    "user_id": {
+      "type": "string",
+      "description": "User who earned points"
+    },
+    "team_id": {
+      "type": "string",
+      "description": "Team ID if applicable"
+    },
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "checkin",
+        "photo",
+        "streak_bonus",
+        "first_finish",
+        "quiz_correct"
+      ],
+      "description": "Type of scoring event"
+    },
+    "points": {
+      "type": "number",
+      "description": "Points earned"
+    },
+    "poi_id": {
+      "type": "string",
+      "description": "Related POI if applicable"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "Additional event data"
+    }
+  },
+  "required": [
+    "session_id",
+    "user_id",
+    "event_type",
+    "points"
+  ],
+  "rls": {
+    "read": true,
+    "write": true
+  }
+}

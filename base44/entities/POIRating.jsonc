@@ -1,0 +1,50 @@
+{
+  "name": "POIRating",
+  "type": "object",
+  "properties": {
+    "poi_id": {
+      "type": "string",
+      "description": "Reference to NeighborhoodPOI"
+    },
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user who rated"
+    },
+    "overall_rating": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "1-5 star rating"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Selected review tags"
+    },
+    "review_text": {
+      "type": "string",
+      "description": "Optional text review"
+    },
+    "visited_date": {
+      "type": "string",
+      "format": "date",
+      "description": "When they visited"
+    },
+    "helpful_count": {
+      "type": "number",
+      "default": 0,
+      "description": "How many found it helpful"
+    }
+  },
+  "required": [
+    "poi_id",
+    "user_email",
+    "overall_rating"
+  ],
+  "rls": {
+    "read": true,
+    "write": true
+  }
+}

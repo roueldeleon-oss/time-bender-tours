@@ -1,0 +1,129 @@
+{
+  "name": "Organization",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Organization name"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "suspended",
+        "trial"
+      ],
+      "default": "trial",
+      "description": "Organization status"
+    },
+    "plan_product_id": {
+      "type": "string",
+      "description": "Reference to product"
+    },
+    "pricing_model": {
+      "type": "string",
+      "enum": [
+        "per_event",
+        "per_seat",
+        "monthly_subscription"
+      ],
+      "default": "per_event",
+      "description": "Billing model"
+    },
+    "billing_customer_id": {
+      "type": "string",
+      "description": "Stripe customer ID"
+    },
+    "max_events": {
+      "type": "number",
+      "default": 1,
+      "description": "Max concurrent events"
+    },
+    "max_participants_per_event": {
+      "type": "number",
+      "default": 500,
+      "description": "Max participants per event"
+    },
+    "license_starts_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "License start date"
+    },
+    "license_ends_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "License end date"
+    },
+    "brand_name": {
+      "type": "string",
+      "description": "Display brand name"
+    },
+    "logo_url": {
+      "type": "string",
+      "description": "Brand logo URL"
+    },
+    "primary_color": {
+      "type": "string",
+      "default": "#003366",
+      "description": "Primary brand color"
+    },
+    "accent_color": {
+      "type": "string",
+      "default": "#991933",
+      "description": "Accent brand color"
+    },
+    "hero_image_url": {
+      "type": "string",
+      "description": "Hero image URL"
+    },
+    "allowed_domains": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Email domains for SSO"
+    },
+    "features_enabled": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "branding",
+        "qr_join",
+        "analytics"
+      ],
+      "description": "Enabled features"
+    }
+  },
+  "required": [
+    "name",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "write": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "user_type": {
+      "type": "string",
+      "enum": [
+        "regular",
+        "tester"
+      ],
+      "default": "regular",
+      "description": "Custom user type - testers get access to QA runbooks, all tours, neighborhoods, and add-ons"
+    },
+    "unlocked_packs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "List of pack IDs the user has purchased"
+    },
+    "show_qa_runbook": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether QA runbook tools are visible to this user"
+    },
+    "qa_points": {
+      "type": "number",
+      "default": 0,
+      "description": "Total gamification points earned from QA activities"
+    },
+    "qa_badges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "badge_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "earned_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "default": [],
+      "description": "Badges earned by the user"
+    }
+  },
+  "required": []
+}

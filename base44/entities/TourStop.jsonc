@@ -1,0 +1,90 @@
+{
+  "name": "TourStop",
+  "type": "object",
+  "properties": {
+    "tour_id": {
+      "type": "string",
+      "description": "Reference to the parent tour"
+    },
+    "stop_name": {
+      "type": "string",
+      "description": "Name of the tour stop"
+    },
+    "stop_type": {
+      "type": "string",
+      "enum": [
+        "then_now_photo",
+        "poi",
+        "historic_context"
+      ],
+      "description": "Type of stop"
+    },
+    "cluster": {
+      "type": "string",
+      "description": "Which cluster this stop belongs to"
+    },
+    "order": {
+      "type": "number",
+      "description": "Order within the cluster"
+    },
+    "latitude": {
+      "type": "number",
+      "description": "GPS latitude"
+    },
+    "longitude": {
+      "type": "number",
+      "description": "GPS longitude"
+    },
+    "then_image_url": {
+      "type": "string",
+      "description": "Historical image URL for Then/Now spots"
+    },
+    "now_description": {
+      "type": "string",
+      "description": "Description of the current state"
+    },
+    "story_beat": {
+      "type": "string",
+      "description": "Main narrative for this stop"
+    },
+    "audio_script": {
+      "type": "string",
+      "description": "Audio narration script"
+    },
+    "did_you_know": {
+      "type": "string",
+      "description": "Interesting fact about the location"
+    },
+    "photo_prompts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Suggested photo compositions"
+    },
+    "nearby_pois": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Points of interest near this stop"
+    }
+  },
+  "required": [
+    "tour_id",
+    "stop_name",
+    "stop_type",
+    "cluster",
+    "order",
+    "latitude",
+    "longitude"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

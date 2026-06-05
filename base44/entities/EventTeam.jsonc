@@ -1,0 +1,49 @@
+{
+  "name": "EventTeam",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "description": "Reference to event"
+    },
+    "name": {
+      "type": "string",
+      "description": "Team name"
+    },
+    "color": {
+      "type": "string",
+      "default": "#991933",
+      "description": "Team color"
+    },
+    "member_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of members"
+    },
+    "points": {
+      "type": "number",
+      "default": 0,
+      "description": "Total team points"
+    },
+    "badges": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Team badges"
+    }
+  },
+  "required": [
+    "event_id",
+    "name"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

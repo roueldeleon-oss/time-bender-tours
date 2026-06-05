@@ -1,0 +1,89 @@
+{
+  "name": "AccessibilityProfile",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "Reference to user"
+    },
+    "high_contrast_ar": {
+      "type": "boolean",
+      "default": false,
+      "description": "Enable high-contrast AR overlays"
+    },
+    "large_type_maps": {
+      "type": "boolean",
+      "default": false,
+      "description": "Enable large-type map mode"
+    },
+    "enhanced_voiceover": {
+      "type": "boolean",
+      "default": false,
+      "description": "Enable enhanced voiceover descriptions"
+    },
+    "haptics_enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Enable haptic feedback"
+    },
+    "haptics_intensity": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "default": "medium",
+      "description": "Haptic feedback intensity"
+    },
+    "reduce_motion": {
+      "type": "boolean",
+      "default": false,
+      "description": "Reduce motion animations"
+    },
+    "reduce_transparency": {
+      "type": "boolean",
+      "default": false,
+      "description": "Reduce transparency in UI"
+    },
+    "text_scale_multiplier": {
+      "type": "number",
+      "default": 1.0,
+      "description": "Text size multiplier"
+    },
+    "map_label_scale_multiplier": {
+      "type": "number",
+      "default": 1.0,
+      "description": "Map label size multiplier"
+    }
+  },
+  "required": [
+    "user_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "write": {
+      "$or": [
+        {
+          "user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

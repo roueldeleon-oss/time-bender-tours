@@ -1,0 +1,101 @@
+{
+  "name": "TestResult",
+  "type": "object",
+  "properties": {
+    "test_run_id": {
+      "type": "string",
+      "description": "Reference to test run"
+    },
+    "case_id": {
+      "type": "string",
+      "description": "Test case ID"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pass",
+        "fail",
+        "skip",
+        "pending"
+      ],
+      "default": "pending",
+      "description": "Result status"
+    },
+    "notes": {
+      "type": "string",
+      "description": "General notes"
+    },
+    "fail_report": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "expected": {
+          "type": "string"
+        },
+        "actual": {
+          "type": "string"
+        },
+        "steps_to_reproduce": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "frequency": {
+          "type": "string"
+        },
+        "severity": {
+          "type": "string"
+        },
+        "suggested_fix_or_change": {
+          "type": "string"
+        },
+        "new_feature_idea": {
+          "type": "string"
+        }
+      },
+      "description": "Fail report details"
+    },
+    "attachments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Attachment URLs"
+    }
+  },
+  "required": [
+    "test_run_id",
+    "case_id",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "write": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

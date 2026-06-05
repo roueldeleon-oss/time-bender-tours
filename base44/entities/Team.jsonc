@@ -1,0 +1,54 @@
+{
+  "name": "Team",
+  "type": "object",
+  "properties": {
+    "session_id": {
+      "type": "string",
+      "description": "Reference to group session"
+    },
+    "name": {
+      "type": "string",
+      "description": "Team name"
+    },
+    "badge_level": {
+      "type": "number",
+      "default": 0,
+      "description": "Team badge tier"
+    },
+    "checkins": {
+      "type": "number",
+      "default": 0,
+      "description": "Total POI check-ins"
+    },
+    "photos": {
+      "type": "number",
+      "default": 0,
+      "description": "Total photos captured"
+    },
+    "distance_m": {
+      "type": "number",
+      "default": 0,
+      "description": "Total distance traveled in meters"
+    },
+    "time_active_s": {
+      "type": "number",
+      "default": 0,
+      "description": "Total active time in seconds"
+    },
+    "points": {
+      "type": "number",
+      "default": 0,
+      "description": "Total points earned"
+    }
+  },
+  "required": [
+    "session_id",
+    "name"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

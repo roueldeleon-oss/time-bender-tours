@@ -1,0 +1,69 @@
+{
+  "name": "TourRating",
+  "type": "object",
+  "properties": {
+    "tour_id": {
+      "type": "string",
+      "description": "Reference to the tour being rated"
+    },
+    "user_email": {
+      "type": "string",
+      "format": "email",
+      "description": "Email of the user who rated"
+    },
+    "overall_rating": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "Overall rating out of 5 stars"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "great_locations",
+          "accessible",
+          "unique",
+          "good_photos",
+          "informative",
+          "family_friendly",
+          "romantic",
+          "hidden_gems",
+          "well_organized",
+          "great_food"
+        ]
+      },
+      "description": "Positive tags selected by the user"
+    },
+    "review_text": {
+      "type": "string",
+      "description": "Optional written review"
+    },
+    "completed": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether user completed the tour"
+    }
+  },
+  "required": [
+    "tour_id",
+    "user_email",
+    "overall_rating"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

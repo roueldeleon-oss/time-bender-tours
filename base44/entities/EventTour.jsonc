@@ -1,0 +1,57 @@
+{
+  "name": "EventTour",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "description": "Reference to event"
+    },
+    "tour_id": {
+      "type": "string",
+      "description": "Reference to base tour"
+    },
+    "title_override": {
+      "type": "string",
+      "description": "Custom title for event"
+    },
+    "hero_override_url": {
+      "type": "string",
+      "description": "Custom hero image"
+    },
+    "description_override": {
+      "type": "string",
+      "description": "Custom description"
+    },
+    "callout_message": {
+      "type": "string",
+      "description": "Welcome message for participants"
+    },
+    "requires_checkin": {
+      "type": "boolean",
+      "default": true,
+      "description": "Require check-in to access"
+    },
+    "geo_fence_m": {
+      "type": "number",
+      "default": 250,
+      "description": "Check-in radius in meters"
+    },
+    "show_sponsors_layer": {
+      "type": "boolean",
+      "default": false,
+      "description": "Show sponsor layer on map"
+    }
+  },
+  "required": [
+    "event_id",
+    "tour_id"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

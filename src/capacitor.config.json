@@ -1,6 +1,6 @@
 {
   "appId": "com.timebendertours.app",
-  "appName": "Time Bender Tours",
+  "appName": "Time Bender Tours ATL",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"

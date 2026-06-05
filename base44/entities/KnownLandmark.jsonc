@@ -1,0 +1,43 @@
+{
+  "name": "KnownLandmark",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "The official name of the landmark."
+    },
+    "latitude": {
+      "type": "number",
+      "description": "The precise GPS latitude of the landmark."
+    },
+    "longitude": {
+      "type": "number",
+      "description": "The precise GPS longitude of the landmark."
+    },
+    "radius_meters": {
+      "type": "number",
+      "description": "The search radius in meters to consider this landmark 'nearby'."
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Keywords to help the AI identify the landmark (e.g., architectural style, alternate names)."
+    }
+  },
+  "required": [
+    "name",
+    "latitude",
+    "longitude",
+    "radius_meters"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "name": "NeighborhoodRoute",
+  "type": "object",
+  "properties": {
+    "route_id": {
+      "type": "string",
+      "description": "Unique route identifier"
+    },
+    "neighborhood_id": {
+      "type": "string",
+      "description": "Reference to parent neighborhood"
+    },
+    "route_type": {
+      "type": "string",
+      "enum": [
+        "food",
+        "history",
+        "nightlife"
+      ],
+      "description": "Filter category this route belongs to"
+    },
+    "title": {
+      "type": "string",
+      "description": "Route card title"
+    },
+    "summary": {
+      "type": "string",
+      "description": "Short description for route card"
+    },
+    "hero_image_url": {
+      "type": "string",
+      "description": "Hero image for route card"
+    },
+    "stop_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Ordered list of poi_id or TourStop IDs for this route"
+    },
+    "est_duration_text": {
+      "type": "string",
+      "description": "Estimated duration (e.g., '45 min')"
+    },
+    "est_distance_text": {
+      "type": "string",
+      "description": "Estimated distance (e.g., '1.2 miles')"
+    },
+    "default_center_lat": {
+      "type": "number",
+      "description": "Map center latitude when this route is selected"
+    },
+    "default_center_lng": {
+      "type": "number",
+      "description": "Map center longitude when this route is selected"
+    },
+    "default_zoom": {
+      "type": "number",
+      "default": 15,
+      "description": "Map zoom when this route is selected"
+    },
+    "is_featured": {
+      "type": "boolean",
+      "default": false,
+      "description": "Feature this route card prominently"
+    },
+    "is_premium": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this route requires paid access"
+    },
+    "sort_order": {
+      "type": "number",
+      "description": "Display order of route card"
+    }
+  },
+  "required": [
+    "route_id",
+    "neighborhood_id",
+    "route_type",
+    "title"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

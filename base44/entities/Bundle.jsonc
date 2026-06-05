@@ -1,0 +1,78 @@
+{
+  "name": "Bundle",
+  "type": "object",
+  "properties": {
+    "bundle_id": {
+      "type": "string",
+      "description": "Unique bundle identifier"
+    },
+    "name": {
+      "type": "string",
+      "description": "Bundle display name"
+    },
+    "subtitle": {
+      "type": "string",
+      "description": "Short subtitle for the bundle"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed bundle description"
+    },
+    "product_id": {
+      "type": "string",
+      "description": "Reference to Product entity"
+    },
+    "tour_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of tour IDs included in bundle"
+    },
+    "hero_image_url": {
+      "type": "string",
+      "description": "Bundle promotional image"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Bundle tags for categorization"
+    },
+    "price_display": {
+      "type": "string",
+      "description": "Formatted price string"
+    },
+    "paywall_title": {
+      "type": "string",
+      "description": "Title for paywall modal"
+    },
+    "paywall_body": {
+      "type": "string",
+      "description": "Body text for paywall modal"
+    },
+    "cta_primary": {
+      "type": "string",
+      "description": "Primary CTA button text"
+    },
+    "cta_secondary": {
+      "type": "string",
+      "description": "Secondary CTA button text"
+    }
+  },
+  "required": [
+    "bundle_id",
+    "name",
+    "product_id",
+    "tour_ids"
+  ],
+  "rls": {
+    "read": true,
+    "write": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

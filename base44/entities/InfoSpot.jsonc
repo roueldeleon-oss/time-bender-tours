@@ -1,0 +1,79 @@
+{
+  "name": "InfoSpot",
+  "type": "object",
+  "properties": {
+    "location_name": {
+      "type": "string",
+      "description": "Name of the location or landmark"
+    },
+    "description": {
+      "type": "string",
+      "description": "AI-generated description of the location"
+    },
+    "historical_content": {
+      "type": "string",
+      "description": "Historical information about the location"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "Historical",
+        "Sports",
+        "Unusual/Funny",
+        "Restaurants & Bars",
+        "Events/Conventions"
+      ],
+      "description": "Category of the content"
+    },
+    "image_url": {
+      "type": "string",
+      "description": "URL of the analyzed image"
+    },
+    "historical_image_url": {
+      "type": "string",
+      "description": "AI-generated historical/vintage depiction of the location for Then/Now split-view"
+    },
+    "ai_confidence": {
+      "type": "number",
+      "description": "AI confidence score for location identification"
+    },
+    "latitude": {
+      "type": "number",
+      "description": "GPS latitude if available"
+    },
+    "longitude": {
+      "type": "number",
+      "description": "GPS longitude if available"
+    }
+  },
+  "required": [
+    "location_name",
+    "description"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "write": {
+      "$or": [
+        {
+          "created_by": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
