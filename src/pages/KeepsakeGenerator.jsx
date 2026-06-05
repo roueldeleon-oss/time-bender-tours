@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -41,8 +42,12 @@ export default function KeepsakeGenerator() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedVideo, setGeneratedVideo] = useState(null);
 
-  const { data: tour } = base44.entities.Tour.filter({ id: tourId }).useQuery({
+  const { data: tour } = useQuery({
     queryKey: ['tour', tourId],
+    queryFn: async () => {
+      const results = await base44.entities.Tour.filter({ id: tourId });
+      return results[0] || null;
+    },
     enabled: !!tourId
   });
 
