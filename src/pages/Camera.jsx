@@ -657,7 +657,7 @@ export default function CameraPage() {
               </Button>
               <Button
                 onClick={() => handleCapture('gallery')}
-                className="neumorphic-button-secondary bg-[#e0e0e0] text-gray-700 px-8 py-4 rounded-2xl text-lg font-semibold transition-all duration-300 flex items-center gap-3"
+                className="neumorphic-button-secondary bg-[#e0e0e0] text-gray-900 px-8 py-4 rounded-2xl text-lg font-semibold transition-all duration-300 flex items-center gap-3 hover:text-gray-900"
               >
                 <Layers className="w-6 h-6" />
                 Choose from Gallery
