@@ -103,16 +103,7 @@ export async function purchaseFeature({ successUrl, cancelUrl, sourceSurface = '
     properties: { feature_key: FEATURE_KEY, platform, price: PRICE_DISPLAY, source_surface: sourceSurface },
   });
 
-  if (platform === 'ios') {
-    // Future: window.webkit.messageHandlers.iap.postMessage({ sku: SKU })
-    throw new Error('ios_iap_not_implemented');
-  }
-
-  if (platform === 'android') {
-    // Future: Android.purchaseProduct(SKU)
-    throw new Error('android_iap_not_implemented');
-  }
-
+  // Native IAP not yet implemented — fall through to Stripe web checkout on all platforms.
   // Web: Stripe checkout
   const response = await createCheckout({
     sku: SKU,
