@@ -10,7 +10,7 @@ import { createPageUrl } from '@/utils';
 import { motion } from 'framer-motion';
 import AISocialPostGenerator from '../components/social/AISocialPostGenerator';
 import AchievementUnlockModal from '../components/gamification/AchievementUnlockModal';
-import { awardTourCompletion } from '../components/utils/gamification';
+import { awardTourCompletion, awardPoints } from '../components/utils/gamification';
 
 const availableTags = [
   { id: 'great_locations', label: 'Great Locations', emoji: '📍' },
@@ -37,11 +37,26 @@ export default function TourCompletePage() {
   const [hasRated, setHasRated] = useState(false);
   const [unlockedAchievements, setUnlockedAchievements] = useState([]);
   const [currentAchievement, setCurrentAchievement] = useState(null);
+  const [completionAwarded, setCompletionAwarded] = useState(false);
   const queryClient = useQueryClient();
 
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => setUser(null));
   }, []);
+
+  // Award tour completion once when the page loads with a valid tour
+  useEffect(() => {
+    if (user?.email && tourId && !completionAwarded) {
+      setCompletionAwarded(true);
+      awardTourCompletion(user.email, { distance: 0 }).then((achievements) => {
+        if (achievements && achievements.length > 0) {
+          setUnlockedAchievements(achievements);
+          setCurrentAchievement(achievements[0]);
+        }
+        queryClient.invalidateQueries({ queryKey: ['userProgress', user.email] });
+      });
+    }
+  }, [user, tourId, completionAwarded]);
 
   const { data: tour, isLoading } = useQuery({
     queryKey: ['tour', tourId],
@@ -112,16 +127,10 @@ export default function TourCompletePage() {
         }
       });
 
-      // Award gamification progress
+      // Award review points
       if (user?.email) {
-        const achievements = await awardTourCompletion(user.email, {
-          distance: tour?.total_distance_km || 0
-        });
-        
-        if (achievements && achievements.length > 0) {
-          setUnlockedAchievements(achievements);
-          setCurrentAchievement(achievements[0]);
-        }
+        await awardPoints(user.email, 25, 'review_written');
+        queryClient.invalidateQueries({ queryKey: ['userProgress', user.email] });
       }
     },
     onSuccess: () => {

@@ -150,9 +150,24 @@ export async function checkAchievements(userEmail) {
 export async function awardTourCompletion(userEmail, tourData) {
   try {
     const progressResults = await base44.entities.UserProgress.filter({ user_email: userEmail });
-    const progress = progressResults[0];
+    let progress = progressResults[0];
     
-    if (!progress) return [];
+    if (!progress) {
+      progress = await base44.entities.UserProgress.create({
+        user_email: userEmail,
+        total_points: 0,
+        level: 1,
+        tours_completed: 0,
+        tours_created: 0,
+        reviews_written: 0,
+        current_streak: 0,
+        longest_streak: 0,
+        badges_earned: [],
+        achievements_unlocked: [],
+        neighborhoods_explored: [],
+        total_distance_km: 0
+      });
+    }
 
     await base44.entities.UserProgress.update(progress.id, {
       tours_completed: progress.tours_completed + 1,
