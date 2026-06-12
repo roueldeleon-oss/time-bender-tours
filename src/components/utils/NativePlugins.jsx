@@ -37,25 +37,13 @@ export const Camera = {
   },
 
   async pickFromGallery(options = {}) {
-    if (window.Capacitor?.Plugins?.Camera) {
-      try {
-        const photo = await window.Capacitor.Plugins.Camera.getPhoto({
-          quality: options.quality || 90,
-          allowEditing: options.allowEditing || false,
-          resultType: 'Uri',
-          source: 'Photos'
-        });
-        return { success: true, uri: photo.webPath || photo.path };
-      } catch (error) {
-        return { success: false, error: error.message };
-      }
-    }
-    
-    // Web fallback
+    // Always use a direct file input with image/* — this opens the system gallery/media
+    // picker directly on both native and web, without showing a camera/files bottom sheet.
     return new Promise((resolve) => {
       const input = document.createElement('input');
       input.type = 'file';
       input.accept = 'image/*';
+      // Do NOT set input.capture — that would trigger the camera instead of gallery
       input.onchange = (e) => {
         const file = e.target.files[0];
         if (file) {
