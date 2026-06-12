@@ -48,6 +48,7 @@
  * The mainPage value must match a key in the PAGES object exactly.
  */
 import About from './pages/About';
+import AddOns from './pages/AddOns';
 import Accessibility from './pages/Accessibility';
 import AccessibilitySettings from './pages/AccessibilitySettings';
 import Achievements from './pages/Achievements';
@@ -97,6 +98,7 @@ import __Layout from './Layout.jsx';
 
 export const PAGES = {
     "About": About,
+    "AddOns": AddOns,
     "Accessibility": Accessibility,
     "AccessibilitySettings": AccessibilitySettings,
     "Achievements": Achievements,
