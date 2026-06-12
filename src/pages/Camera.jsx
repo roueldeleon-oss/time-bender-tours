@@ -494,7 +494,7 @@ export default function CameraPage() {
           <div>
             <h1 className="text-3xl font-bold text-gray-800">Time Bender Camera</h1>
             <p className="text-gray-600">Discover the stories around you</p>
-            <p className="text-xs text-amber-600 mt-1">📍 Our AI tour guide currently knows Atlanta best. More cities are coming soon.</p>
+            <p className="text-xs text-amber-800 font-medium mt-1">📍 Our AI tour guide currently knows Atlanta best. More cities are coming soon.</p>
           </div>
         </div>
 
@@ -595,12 +595,12 @@ export default function CameraPage() {
           </div>
           
           <h2 className="text-2xl font-bold text-gray-800 mb-4">Capture a Location</h2>
-          <p className="text-gray-600 mb-2">
+          <p className="text-gray-700 mb-2">
             Take a photo of a landmark, building, or area to discover its {selectedPresets.length === 1 ? selectedPresets[0].toLowerCase() : 'selected'} stories
           </p>
-          <p className="text-xs text-amber-600 mb-4">📍 Our AI tour guide currently knows Atlanta best. More cities are coming soon.</p>
-          <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-6 text-left">
-            <p className="text-xs text-amber-800 leading-relaxed">
+          <p className="text-xs text-amber-700 font-medium mb-4">📍 Our AI tour guide currently knows Atlanta best. More cities are coming soon.</p>
+          <div className="bg-amber-100 border border-amber-300 rounded-xl px-4 py-3 mb-6 text-left">
+            <p className="text-xs text-amber-900 leading-relaxed">
               <span className="font-semibold">⚠️ AI Disclaimer:</span> Our AI does its best to identify locations and provide historical context, but results may not always be accurate. Please verify important details independently. Confidence scores are estimates only.
             </p>
           </div>
@@ -665,10 +665,10 @@ export default function CameraPage() {
             </div>
           )}
           
-          <p className="text-xs text-gray-500 mt-4">
+          <p className="text-xs text-gray-600 mt-4 font-medium">
             For best results, allow location access and capture the entire front of the building.
           </p>
-          <p className="text-xs text-amber-700 mt-2">
+          <p className="text-xs text-amber-800 mt-2 font-medium">
             ⚠️ AI identifications are best-effort estimates and may contain errors. Always verify with a secondary source.
           </p>
         </div>
@@ -823,7 +823,7 @@ export default function CameraPage() {
         {/* Demo Message */}
         {infospots.length === 0 && !isProcessing && (
           <div className="neumorphic-card p-6 rounded-2xl text-center">
-            <p className="text-gray-600">
+            <p className="text-gray-700 font-medium">
               No discoveries yet! Try taking a photo of a landmark or building to get started.
             </p>
           </div>
