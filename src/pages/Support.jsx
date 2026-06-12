@@ -100,20 +100,30 @@ export default function Support() {
 
   base44.analytics.track({ eventName: 'support_page_viewed' });
 
+  const openMailto = (subject, body) => {
+    const url = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}${body ? `&body=${encodeURIComponent(body)}` : ''}`;
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
+
   const handleEmailSupport = () => {
     base44.analytics.track({ eventName: 'support_email_clicked' });
-    window.location.href = `mailto:${SUPPORT_EMAIL}?subject=Time%20Bender%20Tours%20Support`;
+    openMailto('Time Bender Tours Support', '');
   };
 
   const handleReportIssue = () => {
     base44.analytics.track({ eventName: 'support_report_issue_clicked' });
-    const body = encodeURIComponent('Device:\nApp version:\nTour or map:\nWhat happened:');
-    window.location.href = `mailto:${SUPPORT_EMAIL}?subject=Issue%20Report%20-%20Time%20Bender%20Tours&body=${body}`;
+    openMailto('Issue Report - Time Bender Tours', 'Device:\nApp version:\nTour or map:\nWhat happened:');
   };
 
   const handleSendFeedback = () => {
     base44.analytics.track({ eventName: 'support_feedback_clicked' });
-    window.location.href = `mailto:${SUPPORT_EMAIL}?subject=Feedback%20-%20Time%20Bender%20Tours`;
+    openMailto('Feedback - Time Bender Tours', '');
   };
 
   const handleRestorePurchases = async () => {
