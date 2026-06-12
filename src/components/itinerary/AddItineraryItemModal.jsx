@@ -17,7 +17,7 @@ export default function AddItineraryItemModal({ itineraryId, day, onClose }) {
     location: '',
     start_time: '',
     duration_minutes: 60,
-    cost: 0,
+    cost: '',
     notes: '',
     booking_url: ''
   });
@@ -79,7 +79,8 @@ export default function AddItineraryItemModal({ itineraryId, day, onClose }) {
     addItemMutation.mutate({
       item_type: itemType,
       tour_id: itemType === 'tour' ? selectedTourId : null,
-      ...formData
+      ...formData,
+      cost: formData.cost === '' ? 0 : Number(formData.cost)
     });
   };
 
@@ -169,8 +170,9 @@ export default function AddItineraryItemModal({ itineraryId, day, onClose }) {
               <label className="text-sm text-gray-600 mb-1 block">Cost ($)</label>
               <Input
                 type="number"
+                placeholder="0"
                 value={formData.cost}
-                onChange={(e) => setFormData({...formData, cost: Number(e.target.value)})}
+                onChange={(e) => setFormData({...formData, cost: e.target.value})}
               />
             </div>
           </div>

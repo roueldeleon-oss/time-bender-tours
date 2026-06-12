@@ -26,7 +26,7 @@ export default function ItineraryBuilder() {
     start_date: '',
     end_date: '',
     total_days: 1,
-    estimated_budget: 0,
+    estimated_budget: '',
     notes: '',
     tags: []
   });
@@ -60,7 +60,7 @@ export default function ItineraryBuilder() {
         start_date: itinerary.start_date || '',
         end_date: itinerary.end_date || '',
         total_days: itinerary.total_days || 1,
-        estimated_budget: itinerary.estimated_budget || 0,
+        estimated_budget: itinerary.estimated_budget || '',
         notes: itinerary.notes || '',
         tags: itinerary.tags || []
       });
@@ -93,7 +93,10 @@ export default function ItineraryBuilder() {
       alert('Please add a title');
       return;
     }
-    saveItineraryMutation.mutate(itineraryData);
+    saveItineraryMutation.mutate({
+      ...itineraryData,
+      estimated_budget: itineraryData.estimated_budget === '' ? 0 : Number(itineraryData.estimated_budget)
+    });
   };
 
   const handleDateChange = (field, value) => {
@@ -208,7 +211,7 @@ export default function ItineraryBuilder() {
                       type="number"
                       placeholder="0"
                       value={itineraryData.estimated_budget}
-                      onChange={(e) => setItineraryData({...itineraryData, estimated_budget: Number(e.target.value)})}
+                      onChange={(e) => setItineraryData({...itineraryData, estimated_budget: e.target.value})}
                     />
                   </div>
                 </div>
