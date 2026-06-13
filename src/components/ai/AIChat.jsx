@@ -265,7 +265,7 @@ User question: ${userMessage}`;
       )}
 
       {/* Input */}
-      <div className="p-4 border-t">
+      <div className="p-4 border-t" style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))' }}>
         <div className="flex gap-2">
           <Textarea
             value={input}
