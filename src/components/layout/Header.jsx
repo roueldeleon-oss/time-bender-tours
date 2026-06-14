@@ -26,9 +26,12 @@ export default function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-[#e0e0e0]/80 backdrop-blur-sm">
+      <header
+        className="sticky top-0 z-40 bg-[#e0e0e0]/80 backdrop-blur-sm"
+        style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
+      >
         <div className="max-w-7xl mx-auto px-6">
-          <div className="neumorphic-card-inset flex items-center justify-between p-2 my-4 rounded-2xl">
+          <div className="neumorphic-card-inset flex items-center justify-between p-2 mb-4 rounded-2xl">
             <Link to={createPageUrl('Home')} className="flex items-center gap-3">
               <img 
                 src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/user_68aa3dfb2f82d754791c6b4b/c779be5f6_TimeBenderTours1.png"
