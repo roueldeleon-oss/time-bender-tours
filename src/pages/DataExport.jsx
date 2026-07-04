@@ -18,17 +18,12 @@ const ENTITY_NAMES = [
 ];
 
 function flattenRecord(record) {
+  // The SDK returns records with all data fields at the top level
+  // (e.g. record.title, record.status) alongside system fields (id, created_date, etc.)
   const flat = {};
-  // Top-level built-in fields
-  ['id', 'created_date', 'updated_date', 'created_by_id', 'created_by', 'is_deleted'].forEach(k => {
-    if (record[k] !== undefined) flat[k] = record[k];
+  Object.keys(record).forEach(k => {
+    flat[k] = record[k];
   });
-  // Data payload fields
-  if (record.data && typeof record.data === 'object') {
-    Object.keys(record.data).forEach(k => {
-      flat[k] = record.data[k];
-    });
-  }
   return flat;
 }
 
