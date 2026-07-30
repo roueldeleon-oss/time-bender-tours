@@ -1,0 +1,44 @@
+{
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 3 * * *",
+      "one_time_date": null,
+      "timezone": "America/New_York",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Nightly Lint & Security Scan",
+  "description": "Runs at 3 AM ET every night \u2014 scans all entity schemas for RLS security gaps and uses LLM analysis to detect security flaws and code/data quality issues, logging results to AuditEvent.",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "nightly_lint_security",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "run_scan": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "lintSecurity"
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Run lint & security scan",
+            "description": "Scans all entity schemas for RLS gaps and security flaws"
+          }
+        }
+      }
+    ]
+  }
+}
