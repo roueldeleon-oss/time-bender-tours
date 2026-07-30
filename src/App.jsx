@@ -11,6 +11,7 @@ import Support from './pages/Support';
 import MapPage from './pages/Map';
 import TermsOfUse from './pages/TermsOfUse';
 import DataExport from './pages/DataExport';
+import LintScanner from './pages/LintScanner';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 
@@ -89,6 +90,7 @@ const AuthenticatedApp = () => {
       <Route path="/map" element={<LayoutWrapper currentPageName="Map"><MapPage /></LayoutWrapper>} />
       <Route path="/terms-of-use" element={<LayoutWrapper currentPageName="TermsOfUse"><TermsOfUse /></LayoutWrapper>} />
       <Route path="/data-export" element={<LayoutWrapper currentPageName="DataExport"><DataExport /></LayoutWrapper>} />
+      <Route path="/lint-scanner" element={<LayoutWrapper currentPageName="LintScanner"><LintScanner /></LayoutWrapper>} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

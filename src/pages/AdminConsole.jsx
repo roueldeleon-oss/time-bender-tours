@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
-import { Loader2, Shield, BarChart2, Map, Users, FileText, ShieldAlert, FlaskConical } from 'lucide-react';
+import { Loader2, Shield, BarChart2, Map, Users, FileText, ShieldAlert, FlaskConical, ScanSearch } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import AnalyticsDashboard from '../components/admin/AnalyticsDashboard';
@@ -69,6 +69,11 @@ export default function AdminConsolePage() {
                     <Link to={createPageUrl('SecurityReview')}>
                         <Button className="neumorphic-button-secondary">
                             <ShieldAlert className="w-4 h-4 mr-2"/>Security Review
+                        </Button>
+                    </Link>
+                    <Link to="/lint-scanner">
+                        <Button className="neumorphic-button-secondary">
+                            <ScanSearch className="w-4 h-4 mr-2"/>Lint Scanner
                         </Button>
                     </Link>
                     <Button onClick={() => setActiveTab('testcleanup')} className={activeTab === 'testcleanup' ? 'neumorphic-button bg-blue-500 text-white' : 'neumorphic-button-secondary'}>
