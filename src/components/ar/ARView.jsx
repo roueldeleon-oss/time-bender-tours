@@ -8,6 +8,7 @@ export default function ARView({ onClose, location, tourStop }) {
   const videoRef = useRef(null);
   const canvasRef = useRef(null);
   const [stream, setStream] = useState(null);
+  const streamRef = useRef(null);
   const [isStreaming, setIsStreaming] = useState(false);
   const [selectedPeriod, setSelectedPeriod] = useState(tourStop?.then_image_url ? 'historical' : null);
   const [overlayOpacity, setOverlayOpacity] = useState(0.7);
@@ -36,6 +37,7 @@ export default function ARView({ onClose, location, tourStop }) {
         }
       });
       
+      streamRef.current = mediaStream;
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
         setStream(mediaStream);
@@ -48,8 +50,9 @@ export default function ARView({ onClose, location, tourStop }) {
   };
 
   const stopCamera = () => {
-    if (stream) {
-      stream.getTracks().forEach(track => track.stop());
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
     }
   };
 

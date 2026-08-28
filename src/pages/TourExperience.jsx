@@ -45,6 +45,17 @@ export default function TourExperiencePage() {
     fetchUser();
   }, [tourId]);
 
+  // Stop any in-progress audio narration when leaving the page
+  useEffect(() => {
+    return () => {
+      try {
+        window.speechSynthesis?.cancel();
+      } catch (e) {
+        // speechSynthesis may be unavailable in some environments
+      }
+    };
+  }, []);
+
   const { data: tour, isLoading: loadingTour } = useQuery({
     queryKey: ['tour', tourId],
     queryFn: async () => {
