@@ -39,15 +39,23 @@ export default function AppResumeHandler({ onAuthChange }) {
     };
 
     let listener;
+    let cancelled = false;
     if (window.Capacitor?.Plugins?.App) {
       window.Capacitor.Plugins.App.addListener('appStateChange', (state) => {
         if (state.isActive) {
           handleResume();
         }
-      }).then(l => { listener = l; });
+      }).then(l => {
+        if (cancelled) {
+          l.remove();
+        } else {
+          listener = l;
+        }
+      });
     }
 
     return () => {
+      cancelled = true;
       if (listener) listener.remove();
     };
   }, [onAuthChange]);
