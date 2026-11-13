@@ -46,7 +46,7 @@ export default function HeroSection({ onCTAClick }) {
           <Link to="/map">
             <Button className="neumorphic-button bg-[#e0e0e0] text-gray-700 px-6 py-3 text-base font-semibold flex items-center gap-2 mx-auto">
               <Map className="w-5 h-5 text-blue-500" />
-              View Discovery Map
+              View My Discovery Map
               <ArrowRight className="w-4 h-4" />
             </Button>
           </Link>
