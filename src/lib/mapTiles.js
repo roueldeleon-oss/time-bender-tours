@@ -1,15 +1,20 @@
 // Shared basemap tiles for every Leaflet map in the app.
 //
-// IMPORTANT: do NOT point Leaflet back at tile.openstreetmap.org.
-// Those servers are run by volunteers for low-volume/editor use only, and they
-// return HTTP 403 "Access blocked" for production apps like this one.
+// Provider history (don't regress):
+//   • tile.openstreetmap.org  → HTTP 403, volunteer servers block production apps.
+//   • *.basemaps.cartocdn.com → now returns "API KEY REQUIRED" watermark tiles.
+//   • Esri ArcGIS (current)   → serves real raster tiles with no key, verified
+//                               working from z15 through z19.
 //
-// CARTO's basemaps are the drop-in raster replacement and are free to use as
-// long as the attribution below stays visible on the map. Keep the credit.
+// Esri needs its credit line visible on the map. Keep the attribution.
+//
+// If you later want a provider with a guaranteed SLA, get a free API key from
+// MapTiler or Stadia and change MAP_TILE_URL below — nothing else in the app
+// references a tile URL.
 export const MAP_TILE_URL =
-  'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+  'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
 
 export const MAP_TILE_ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+  'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 export const MAP_TILE_MAX_ZOOM = 19;
