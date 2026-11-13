@@ -10,6 +10,7 @@ import { User } from '@/entities/User';
 import { AuditEvent } from '@/entities/AuditEvent';
 import { Link } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
+import { isInAtlanta } from '@/lib/atlantaBounds';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import ProPackOffer from '../components/camera/ProPackOffer';
 import ProPhotoToolsPaywall from '../components/camera/ProPhotoToolsPaywall';
@@ -214,6 +215,9 @@ export default function CameraPage() {
       if (cancelledRef.current) return;
       // Step 3: Generate historical image + save in parallel
       setProcessingStep('saving');
+      // Only persist coordinates for discoveries actually in Atlanta, so a device
+      // outside the city can't save a pin anywhere else on the map.
+      const atlantaLocation = isInAtlanta(location?.latitude, location?.longitude) ? location : null;
       const newInfospot = await Promise.all([
         InfoSpot.create({
           location_name: aiResult.location_name,
@@ -223,8 +227,8 @@ export default function CameraPage() {
           image_url: file_url,
           historical_image_url: null,
           ai_confidence: aiResult.confidence,
-          latitude: location?.latitude,
-          longitude: location?.longitude
+          latitude: atlantaLocation?.latitude,
+          longitude: atlantaLocation?.longitude
         }),
         GenerateImage({
           prompt: `A vintage sepia-toned historical photograph or illustration of ${aiResult.location_name} in Atlanta, Georgia. Aged photo style, 1920s-1950s era aesthetic, architectural details visible, nostalgic and authentic-looking.`
@@ -240,7 +244,7 @@ export default function CameraPage() {
       });
       const newInfospotFinal = newInfospot;
 
-      AuditEvent.create({ event_name: 'infospot_created', user_email: currentUser?.email, properties: { categories: selectedPresets.join(','), confidence: aiResult.confidence, with_location: !!location } });
+      AuditEvent.create({ event_name: 'infospot_created', user_email: currentUser?.email, properties: { categories: selectedPresets.join(','), confidence: aiResult.confidence, with_location: !!atlantaLocation } });
 
       setInfospots(prev => [newInfospotFinal, ...prev]);
       setSelectedInfospot(newInfospotFinal);

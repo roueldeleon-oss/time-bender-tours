@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { ATLANTA_BOUNDS, isInAtlanta } from '@/lib/atlantaBounds';
 
 // Fix default leaflet marker icons
 delete L.Icon.Default.prototype._getIconUrl;
@@ -25,14 +26,12 @@ const customIcon = L.divIcon({
 });
 
 // Atlanta metro bounds — this app is Atlanta/BeltLine specific, so a discovery
-// outside this box is treated as a bad geocode and kept off the map (a single
-// stray pin previously zoomed the whole view out to the globe).
-const ATLANTA_BOUNDS = L.latLngBounds([33.55, -84.65], [34.02, -84.15]);
-
-const isInAtlanta = (lat, lng) =>
-  typeof lat === 'number' &&
-  typeof lng === 'number' &&
-  ATLANTA_BOUNDS.contains([lat, lng]);
+// outside this box is kept off the map (a single stray pin previously zoomed
+// the whole view out to the globe).
+const ATLANTA_LATLNG_BOUNDS = L.latLngBounds(
+  [ATLANTA_BOUNDS.south, ATLANTA_BOUNDS.west],
+  [ATLANTA_BOUNDS.north, ATLANTA_BOUNDS.east]
+);
 
 function FitBounds({ spots }) {
   const map = useMap();
@@ -101,7 +100,7 @@ export default function MapPage() {
             zoom={12}
             style={{ height: '100%', width: '100%' }}
             zoomControl={true}
-            maxBounds={ATLANTA_BOUNDS}
+            maxBounds={ATLANTA_LATLNG_BOUNDS}
             maxBoundsViscosity={1.0}
             minZoom={11}
           >
