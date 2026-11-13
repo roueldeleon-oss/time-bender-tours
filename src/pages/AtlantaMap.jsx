@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { MapContainer, TileLayer, GeoJSON, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
+import { MAP_TILE_URL, MAP_TILE_ATTRIBUTION, MAP_TILE_MAX_ZOOM } from '@/lib/mapTiles';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, MapPin, ExternalLink } from 'lucide-react';
@@ -237,7 +238,6 @@ export default function AtlantaMap() {
         </div>
 
         {/* Map + Layer Toggle */}
-        <style>{`.leaflet-control-attribution { display: none !important; }`}</style>
         <div className="relative rounded-2xl overflow-hidden shadow-lg mb-4" style={{ height: '55vh', minHeight: 320, zIndex: 0, isolation: 'isolate' }}>
           <MapContainer
             center={ATL_CENTER}
@@ -246,8 +246,9 @@ export default function AtlantaMap() {
             zoomControl={true}
           >
             <TileLayer
-              url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-              attribution=''
+              url={MAP_TILE_URL}
+              attribution={MAP_TILE_ATTRIBUTION}
+              maxZoom={MAP_TILE_MAX_ZOOM}
             />
 
             {mapCenter && <MapRecenter center={mapCenter} zoom={mapZoom} />}

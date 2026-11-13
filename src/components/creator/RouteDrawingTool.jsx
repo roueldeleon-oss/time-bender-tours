@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Map, Trash2, Download, Upload, MapPin } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
+import { MAP_TILE_URL, MAP_TILE_ATTRIBUTION, MAP_TILE_MAX_ZOOM } from '@/lib/mapTiles';
 
 // Fix Leaflet default icon issue
 delete L.Icon.Default.prototype._getIconUrl;
@@ -145,8 +146,9 @@ export default function RouteDrawingTool({ onRouteCreated }) {
             style={{ height: '100%', width: '100%' }}
           >
             <TileLayer
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+              url={MAP_TILE_URL}
+              attribution={MAP_TILE_ATTRIBUTION}
+              maxZoom={MAP_TILE_MAX_ZOOM}
             />
             <RouteDrawer waypoints={waypoints} onAddWaypoint={handleAddWaypoint} />
             

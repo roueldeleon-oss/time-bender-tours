@@ -10,6 +10,7 @@ import { createPageUrl } from '@/utils';
 import AIRouteOptimizer from '../maps/AIRouteOptimizer';
 import SmartMapInsights from '../maps/SmartMapInsights';
 import 'leaflet/dist/leaflet.css';
+import { MAP_TILE_URL, MAP_TILE_ATTRIBUTION, MAP_TILE_MAX_ZOOM } from '@/lib/mapTiles';
 import L from 'leaflet';
 
 delete L.Icon.Default.prototype._getIconUrl;
@@ -397,10 +398,10 @@ export default function TourNavigator({ stops, allStops = [], skippedStops = [],
             scrollWheelZoom={true}
           >
             <TileLayer
-              url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-              attribution=''
+              url={MAP_TILE_URL}
+              attribution={MAP_TILE_ATTRIBUTION}
               minZoom={3}
-              maxZoom={19}
+              maxZoom={MAP_TILE_MAX_ZOOM}
             />
             <InvalidateMapSize />
             <RecenterMap center={mapCenter} />

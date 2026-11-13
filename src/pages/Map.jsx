@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { ATLANTA_BOUNDS, isInAtlanta } from '@/lib/atlantaBounds';
+import { MAP_TILE_URL, MAP_TILE_ATTRIBUTION, MAP_TILE_MAX_ZOOM } from '@/lib/mapTiles';
 
 // Fix default leaflet marker icons
 delete L.Icon.Default.prototype._getIconUrl;
@@ -105,8 +106,9 @@ export default function MapPage() {
             minZoom={11}
           >
             <TileLayer
-              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              attribution={MAP_TILE_ATTRIBUTION}
+              url={MAP_TILE_URL}
+              maxZoom={MAP_TILE_MAX_ZOOM}
             />
             <FitBounds spots={mappable} />
             {mappable.map(spot => (
