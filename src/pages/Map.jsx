@@ -24,6 +24,16 @@ const customIcon = L.divIcon({
   className: '',
 });
 
+// Atlanta metro bounds — this app is Atlanta/BeltLine specific, so a discovery
+// outside this box is treated as a bad geocode and kept off the map (a single
+// stray pin previously zoomed the whole view out to the globe).
+const ATLANTA_BOUNDS = L.latLngBounds([33.55, -84.65], [34.02, -84.15]);
+
+const isInAtlanta = (lat, lng) =>
+  typeof lat === 'number' &&
+  typeof lng === 'number' &&
+  ATLANTA_BOUNDS.contains([lat, lng]);
+
 function FitBounds({ spots }) {
   const map = useMap();
   useEffect(() => {
@@ -47,7 +57,9 @@ export default function MapPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  const mappable = infospots.filter(s => s.latitude && s.longitude);
+  const withCoords = infospots.filter(s => s.latitude && s.longitude);
+  const mappable = withCoords.filter(s => isInAtlanta(s.latitude, s.longitude));
+  const outsideCount = withCoords.length - mappable.length;
 
   return (
     <div className="min-h-screen bg-[#e0e0e0]">
@@ -60,7 +72,10 @@ export default function MapPage() {
         </Link>
         <div>
           <h1 className="text-2xl font-bold text-gray-800">Discovery Map</h1>
-          <p className="text-gray-500 text-sm">{mappable.length} location{mappable.length !== 1 ? 's' : ''} discovered</p>
+          <p className="text-gray-500 text-sm">
+            {mappable.length} Atlanta location{mappable.length !== 1 ? 's' : ''} discovered
+            {outsideCount > 0 && ` · ${outsideCount} outside Atlanta hidden`}
+          </p>
         </div>
       </div>
 
@@ -86,6 +101,9 @@ export default function MapPage() {
             zoom={12}
             style={{ height: '100%', width: '100%' }}
             zoomControl={true}
+            maxBounds={ATLANTA_BOUNDS}
+            maxBoundsViscosity={1.0}
+            minZoom={11}
           >
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
